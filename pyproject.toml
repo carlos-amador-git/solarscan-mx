@@ -66,6 +66,7 @@ ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 addopts = "-q --strict-markers --strict-config"
 markers = [
     "remote_data: tests requiring external API calls (PVGIS, OSM)",
