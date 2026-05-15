@@ -18,6 +18,13 @@ En curso: ejecución secuencial de 8 sprints autónomos en branch `sprint-implem
   - Endpoint convierte input → `CFEReceiptExtraction` con `data_source='html'`,
     `tariff_category_confidence='medium'`, deriva `estimated_annual_kwh` del histórico
   - 15 tests, **cov api/main.py 91%** (de 90%)
+- **Sprint 3B.2 (P0.8 frontend)** — tabs XML/Manual:
+  - `ExtractionReview.tsx` extraído del `ReceiptUploader`
+  - `XmlIngestForm.tsx` nuevo (lógica dropzone aislada)
+  - `ManualIngestForm.tsx` nuevo: select tariff + state/muni opc + 6 inputs kWh
+  - `ReceiptUploader.tsx` reescrito como wrapper con tabs + consent global
+  - `postCfeManual()` añadido a `lib/api.ts`
+  - Build verde, **First Load 163 kB** (de 162, < 180 kB target)
 
 ## Done — Sprint 2 (2026-05-08, post `/sprint-implement`)
 - **P0.4 Endpoint `/detect`** — cerrado:

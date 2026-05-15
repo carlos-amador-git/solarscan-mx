@@ -98,3 +98,32 @@ export async function postCfeXmls(
   }
   return res.json();
 }
+
+export type ManualPeriodEntry = {
+  period_label: string;
+  year: number;
+  month_end: number;
+  kwh: number;
+};
+
+export type ManualIngestRequest = {
+  tariff_category: "1" | "1A" | "1B" | "1C" | "1D" | "1E" | "1F" | "DAC";
+  state?: string | null;
+  municipality?: string | null;
+  periods: ManualPeriodEntry[];
+};
+
+export async function postCfeManual(
+  req: ManualIngestRequest,
+): Promise<CFEReceiptExtraction> {
+  const res = await fetch(`${API_BASE}/ingest/cfe-manual`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(body.detail ?? `HTTP ${res.status}`);
+  }
+  return res.json();
+}

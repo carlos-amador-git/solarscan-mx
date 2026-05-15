@@ -101,7 +101,7 @@ descargarlo — capturan los datos a mano.
 **Dependencias:** P0.1 ✓, **Sprint 5A** (lookup municipios) si decidimos
 inferir tarifa desde municipio cuando no la pasen
 
-### Sprint 3B.2 — Frontend tabs XML/Manual (1 h)
+### Sprint 3B.2 — Frontend tabs XML/Manual (1 h) ✅ CERRADO 2026-05-15
 
 **Archivos a tocar:**
 - `web/src/components/ManualIngestForm.tsx` — NUEVO
