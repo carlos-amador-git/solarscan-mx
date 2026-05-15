@@ -215,7 +215,7 @@ sesiones futuras sepan capacidades.
 
 ---
 
-## Sprint 8 — Audit-full ≥80 (1.5 h) [P1.3]
+## Sprint 8 — Audit-full ≥80 (1.5 h) [P1.3] ✅ CERRADO 2026-05-15 (score 92/100)
 
 **Objetivo:** cierre formal del MVP defendible. ÚLTIMO sprint.
 
