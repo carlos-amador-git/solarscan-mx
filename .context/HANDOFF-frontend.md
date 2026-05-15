@@ -49,11 +49,18 @@ npm run dev        # desarrollo localhost:3000
 - ESLint integrado con Next 15 (rules from `eslint-config-next`)
 - Sin tests automatizados todavía — llegan en Sprint 4 (Playwright)
 
+## Resultados Sprint 4 + Sprint 7 (2026-05-15)
+
+- **Playwright E2E**: 2 specs verdes en ~10s (`npm run e2e`), screenshots en
+  `web/test-results/screenshots/`
+- **Lighthouse desktop** (`docs/lighthouse-2026-05-15.report.html`):
+  - Performance **98**, Accessibility **100**, Best Practices **100**, SEO **100**
+- **Latencia p95 /estimate** (`bench/latest_p95.json`): 40 ms con cache
+  PVGIS TMY caliente; warmup descartado. Target original <10s, cumplido 250×.
+
 ## Próximos pasos del área
 
-- **Sprint 4 (P0.2)**: instalar `@playwright/test`, crear `e2e/full-flow.spec.ts`
-  que recorra home → bbox → upload XMLs → resultados con screenshots
-- **Sprint 7 (P1.4)**: reporte Lighthouse (≥85 perf, ≥95 a11y) +
-  `bench/measure_estimate.py` con p95 <10s
 - **Futuro**: mapa interactivo de bbox (Leaflet o MapLibre); selector de
   fecha o filtro temporal del TMY
+- **Futuro**: Lighthouse mobile preset cuando agreguemos viewport responsive
+  específico (hoy 164 kB First Load es OK para mobile pero conviene verificar)

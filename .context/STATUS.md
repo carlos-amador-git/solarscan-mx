@@ -55,6 +55,12 @@ En curso: ejecución secuencial de 8 sprints autónomos en branch `sprint-implem
   - Screenshots de evidencia en `test-results/screenshots/`
   - Decisión: sin stubs/mocks, números en pantalla son auténticos
   - `npm run e2e` ejecuta los 2 specs en ~10s total
+- **Sprint 7 (P1.4)** — Lighthouse + p95 time-to-result:
+  - `bench/measure_estimate.py` con 30 muestras (10 × 3 presets) reporta
+    **p95 = 40 ms** (target <10s cumplido 250×, cache PVGIS TMY caliente)
+  - Lighthouse desktop: **perf 98, a11y 100, best-practices 100, SEO 100**
+    (`docs/lighthouse-2026-05-15.report.html` + `.scores.json`)
+  - `web/devDeps`: `lighthouse@^12.8.2`
 
 ## Done — Sprint 2 (2026-05-08, post `/sprint-implement`)
 - **P0.4 Endpoint `/detect`** — cerrado:

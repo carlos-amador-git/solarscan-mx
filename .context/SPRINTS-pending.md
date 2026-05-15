@@ -196,7 +196,7 @@ sesiones futuras sepan capacidades.
 
 ---
 
-## Sprint 7 — Lighthouse + time-to-result p95 (1.5 h) [P1.4]
+## Sprint 7 — Lighthouse + time-to-result p95 (1.5 h) [P1.4] ✅ CERRADO 2026-05-15
 
 **Objetivo:** métricas externas de UX prometidas al BID.
 
