@@ -55,6 +55,9 @@ npm run dev        # desarrollo localhost:3000
   `web/test-results/screenshots/`
 - **Lighthouse desktop** (`docs/lighthouse-2026-05-15.report.html`):
   - Performance **98**, Accessibility **100**, Best Practices **100**, SEO **100**
+- **Lighthouse mobile** (`docs/lighthouse-2026-05-15-mobile.report.html`):
+  - Performance **95**, Accessibility **100**, Best Practices **100**, SEO **100**
+  - Core Web Vitals: FCP 1.0s, LCP 2.6s, CLS 0, TBT 170ms, Speed Index 1.7s
 - **Latencia p95 /estimate** (`bench/latest_p95.json`): 40 ms con cache
   PVGIS TMY caliente; warmup descartado. Target original <10s, cumplido 250×.
 

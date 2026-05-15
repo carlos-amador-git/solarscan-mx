@@ -1,0 +1,25 @@
+{
+  "fecha": "2026-05-15",
+  "tool": "lighthouse",
+  "lighthouse_version": "12.8.2",
+  "preset": "mobile",
+  "target_url": "http://localhost:3000/",
+  "fetch_time": "2026-05-15T20:14:08.400Z",
+  "scores": {
+    "performance": 95,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+  },
+  "core_web_vitals": {
+    "fcp": "1.0 s",
+    "lcp": "2.6 s",
+    "speed_index": "1.7 s",
+    "cls": "0",
+    "tbt": "170 ms"
+  },
+  "targets_cumplidos": {
+    "performance_>=_85": true,
+    "accessibility_>=_95": true
+  }
+}
