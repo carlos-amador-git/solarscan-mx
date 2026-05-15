@@ -117,7 +117,7 @@ inferir tarifa desde municipio cuando no la pasen
 
 ---
 
-## Sprint 4 — Playwright E2E (2.5 h) [P0.2]
+## Sprint 4 — Playwright E2E (2.5 h) [P0.2] ✅ CERRADO 2026-05-15
 
 **Objetivo:** verificación live de la demo desde browser, no solo tests
 unitarios.

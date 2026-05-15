@@ -46,6 +46,15 @@ En curso: ejecución secuencial de 8 sprints autónomos en branch `sprint-implem
   - `HANDOFF-frontend.md`, `HANDOFF-backend.md`, `HANDOFF-pv.md`,
     `HANDOFF-economics.md` (todos ≤100 líneas)
   - Estructura: capacidades, decisiones, NO disponible, tests, próximos pasos
+- **Sprint 4 (P0.2)** — Playwright E2E live demo:
+  - `@playwright/test` + chromium instalados
+  - `web/playwright.config.ts` con dual `webServer` (uvicorn + next dev)
+  - `web/e2e/full-flow.spec.ts`: 2 specs con APIs reales (PVGIS + Overpass)
+    - Spec 1: home → preset Nicolás Romero → estimar → resultado + disclaimer (3.0s)
+    - Spec 2: tabs XML/Manual → form manual → /ingest/cfe-manual (1.1s)
+  - Screenshots de evidencia en `test-results/screenshots/`
+  - Decisión: sin stubs/mocks, números en pantalla son auténticos
+  - `npm run e2e` ejecuta los 2 specs en ~10s total
 
 ## Done — Sprint 2 (2026-05-08, post `/sprint-implement`)
 - **P0.4 Endpoint `/detect`** — cerrado:
