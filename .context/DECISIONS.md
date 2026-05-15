@@ -117,3 +117,69 @@ temperatura como fallback. Los 2,469 completos van a P3.5.
    para MVP defendible.
 
 **Referencias:** BLOCKERS.md "Datos CFE oficiales"; PLAN-current.md P1.1.
+
+---
+
+## 2026-05-15 · Sprint 5A REWRITE con A/064 verificado (revertido extrapolación)
+
+**Decisión:** revertir el CSV original de Sprint 5A (que asignaba categorías
+1/1A–1F a 73 municipios) y cargar SÓLO datos verificables contra el Anexo
+Único del Acuerdo CRE A/064/2018.
+
+**Razón:**
+1. El CEO ordenó: "no quiero datos inventados de ningún tipo. No se trata de
+   quedar bien sino de hacer las cosas bien".
+2. Auditoría del CSV original encontró que 66 de 73 asignaciones eran
+   extrapolaciones mías (zona templada / cálida) sin verificación textual.
+3. Al recibir el PDF del A/064, descubrí dos hallazgos:
+   - El A/064 reorganiza el suministro en **17 divisiones tarifarias
+     geográficas**, no en categorías térmicas 1A–1F.
+   - El A/064 NO trae mapeo municipio → 1A–1F (vive en acuerdos previos
+     que aún no integramos).
+
+**Acción:**
+- Borrar `data/cfe_zona_tarifaria_municipios_v1.csv` (extrapolado).
+- Crear `data/cfe_divisiones_a064_2018.csv` (230 filas verificadas).
+- Reescribir `municipio_lookup.py` con `TariffDivision` (datos del A/064)
+  separado de `TariffCategory` 1A–1F (heurística temperatura, regla CFE).
+- Crear `scripts/extract_a064_divisions.py` para regenerar el CSV desde
+  el PDF; cada bloque referencia su rango de líneas para verificación.
+- 62 tests, todos verificables contra el texto del PDF.
+- OCR-fix documentado: "Útil" → "Átil" (Sonora — error de pdftotext).
+
+**Consecuencia:**
+- Para asignar 1A–1F a un usuario sin XML, la app le pide la categoría o
+  usa `infer_by_temperature(temp_min_verano_c)` con la regla CFE oficial.
+- Pendiente: localizar acuerdo de transición (probable A/058/2018) con el
+  mapeo histórico 1A–1F por municipio.
+
+**Principio reforzado:** ante duda sobre la fuente de un dato, NUNCA
+cargarlo. Reportar vacío y dejar al usuario completar manualmente. Mejor
+una matriz parcial pero correcta que una grande con asignaciones dudosas.
+
+**Referencias:** PDF Anexo Único A/064/2018 (DOF 28-dic-2018); commit del
+rewrite; `HANDOFF-economics.md`.
+
+---
+
+## 2026-05-15 · Sprint 4 (Playwright E2E) — APIs reales, sin mocks
+
+**Decisión:** el test E2E debe arrancar uvicorn real + next dev real y
+hacer requests contra PVGIS/Overpass online. No inyectar stubs ni
+`SOLARSCAN_DEMO_MODE`.
+
+**Razón:** un primer plan para Sprint 4 incluía `demo_mocks.py` que
+devolvía números fijos (annual_kwh=8000, polígonos=30) para que el E2E
+pudiera correr offline. Esos números aparecerían en pantalla durante el
+test y son inventados; viola la regla de "no datos inventados aunque sean
+para test".
+
+**Trade-off:** corrida más lenta (~30s), depende de internet, puede
+ser flaky en CI. Aceptable como test "live" opcional fuera del pipeline
+obligatorio. Si CI lo necesita determinista, se evaluarán fixtures con
+respuestas REALES capturadas y versionadas (no inventadas).
+
+**Estado:** Sprint 4 pausado, pending. Se retomará después de cerrar 5A v2.
+
+**Referencias:** PLAN-current.md P0.2; SPRINTS-pending.md Sprint 4.
+

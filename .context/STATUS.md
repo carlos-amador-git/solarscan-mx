@@ -9,10 +9,22 @@ En curso: ejecución secuencial de 8 sprints autónomos en branch `sprint-implem
 ## Done — Sprint 3 (2026-05-15, /sprint-implement)
 - **Paso 0** — baseline check + git init + branch: 180 tests verdes, Next build 162 kB,
   `.gitignore` ampliado, commit baseline + branch `sprint-implement-2026-05-15`
-- **Sprint 5A (P1.1)** — mapeo municipios 5 estados piloto:
-  - 73 municipios CSV (CDMX 16, EdoMex 18, Yuc 11, Sonora 14, NL 14) con columna `fuente`
-  - `economics/municipio_lookup.py`: lookup + heurística temperatura + aliases
-  - 33 tests, 100% cov del módulo. Hermosillo→T1F, CDMX→T1 (Gemini criterio b)
+- **Sprint 5A (P1.1) ↺ REWRITE 2026-05-15** — extrapolaciones detectadas y
+  revertidas. Cargado dato verificable contra fuente oficial:
+  - PDF Acuerdo CRE A/064/2018 extraído con `pdftotext -layout`
+  - `data/cfe_divisiones_a064_2018.csv` (230 filas): municipio → división
+    tarifaria (17 divisiones del Anexo Único, Tablas 25, 31, 33, 36, 38-40)
+  - Cobertura textualmente verificada: NL (51 munis), Sonora (72), Yuc (todos
+    los munis vía flag), CDMX (16 alcaldías repartidas en VM Sur/Centro/Norte),
+    Edomex (83 entries con duplicados intencionales en 3 divisiones)
+  - `economics/municipio_lookup.py`: enum `TariffDivision` + `lookup_divisions()`
+    (multi-division por municipio) + `infer_by_temperature()` para 1A–1F
+  - 62 tests verifican CADA municipio contra el texto del PDF
+  - `scripts/extract_a064_divisions.py` permite regenerar desde el PDF
+  - OCR-fix documentado: PDF dice "Útil", INEGI/oficial es "Átil" (Sonora)
+  - **Versión previa (extrapolada) borrada**: el CSV original asignaba
+    categorías 1/1A-1F a 73 municipios extrapolando del Acuerdo sin
+    verificación textual. El A/064 NO trae ese mapeo (sólo divisiones).
 - **Sprint 3B.1 (P0.8 backend)** — endpoint `/ingest/cfe-manual`:
   - `ManualIngestRequest` + `ManualPeriodEntry` en `api/schemas.py`
   - Endpoint convierte input → `CFEReceiptExtraction` con `data_source='html'`,
@@ -62,8 +74,8 @@ En curso: ejecución secuencial de 8 sprints autónomos en branch `sprint-implem
   - Verifica que `tariff_category` y `estimated_annual_kwh` derivados del XML
     alimentan correctamente al endpoint `/estimate`
 
-## Métricas (post Sprint 3B.1)
-- **228 tests verdes** (180 → 228, +48 hoy: 33 Sprint 5A + 15 Sprint 3B.1)
+## Métricas (post Sprint 5A v2 + 3B + 3A + 5B)
+- **257 tests verdes** (180 → 257, +77 hoy: 62 Sprint 5A v2 + 15 Sprint 3B.1)
 - **Cobertura 95%+ global** (sostenida)
 - `municipio_lookup.py` 100% (nuevo), `api/main.py` **91%** (de 90%),
   `cfdi_parser.py` 98%, `detection/detect.py` 98%, `ingestion/privacy.py` 100%

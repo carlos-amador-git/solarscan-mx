@@ -1,76 +1,159 @@
-"""Lookup de categoría tarifaria CFE por municipio para 5 estados piloto.
+"""Lookup municipio → división tarifaria CFE según Acuerdo CRE A/064/2018.
 
-Complementa `climate_zones.py` (legacy in-memory) cargando desde CSV oficial
-con trazabilidad de fuente. Para municipios no presentes en el CSV, expone
-heurística de temperatura mínima media de verano (criterio oficial CFE).
+Fuente: `data/cfe_divisiones_a064_2018.csv`, generado por
+`scripts/extract_a064_divisions.py` desde el PDF oficial del Anexo Único.
 
-Cobertura v1: CDMX, México, Yucatán, Sonora, Nuevo León.
-Fuente CSV: `data/cfe_zona_tarifaria_municipios_v1.csv`.
+Cobertura v1: 5 estados piloto (CDMX, México, Yucatán, Sonora, Nuevo León),
+verificados textualmente contra Tablas 25, 31, 33, 36, 38, 39, 40 del Acuerdo.
+
+Concepto importante: el A/064 reorganiza el suministro básico en 17
+**divisiones tarifarias** geográficas (Baja California, Peninsular, Noroeste,
+etc.). Las categorías legacy 1/1A–1F/DAC siguen apareciendo en recibos pero
+**el A/064 NO trae el mapeo municipio → 1A–1F**: ese mapeo está en acuerdos
+de transición (A/058/2018) que aún no integramos.
+
+Por eso este módulo expone:
+  - `lookup_divisions(estado, municipio)` → list[TariffDivision]
+    (un municipio puede pertenecer a más de una división — p. ej. las
+    alcaldías de CDMX en VM Sur/Centro/Norte)
+  - `infer_by_temperature(temp_min_verano_c)` → TariffCategory
+    (heurística OFICIAL CFE por temperatura para 1A–1F, separada del lookup
+    municipal porque su fuente es distinta y aplicable a cualquier país)
 """
 
 from __future__ import annotations
 
 import csv
 import unicodedata
+from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 
 from .cfe_tariffs import TariffCategory
 
 _CSV_PATH = (
-    Path(__file__).resolve().parents[3] / "data" / "cfe_zona_tarifaria_municipios_v1.csv"
+    Path(__file__).resolve().parents[3] / "data" / "cfe_divisiones_a064_2018.csv"
 )
+
+_ALL_MUNICIPIOS_SENTINEL = "<TODOS_LOS_MUNICIPIOS>"
+
+
+class TariffDivision(StrEnum):
+    """17 divisiones tarifarias del Acuerdo CRE A/064/2018, Anexo Único.
+
+    Nombres canónicos según aparecen en las Tablas 24-40 del PDF.
+    """
+
+    BAJA_CALIFORNIA = "Baja California"
+    BAJA_CALIFORNIA_SUR = "Baja California Sur"
+    BAJIO = "Bajío"
+    CENTRO_OCCIDENTE = "Centro Occidente"
+    CENTRO_ORIENTE = "Centro Oriente"
+    CENTRO_SUR = "Centro Sur"
+    GOLFO_CENTRO = "Golfo Centro"
+    GOLFO_NORTE = "Golfo Norte"
+    JALISCO = "Jalisco"
+    NOROESTE = "Noroeste"
+    NORTE = "Norte"
+    ORIENTE = "Oriente"
+    PENINSULAR = "Peninsular"
+    SURESTE = "Sureste"
+    VM_CENTRO = "Valle De México Centro"
+    VM_NORTE = "Valle De México Norte"
+    VM_SUR = "Valle De México Sur"
 
 
 def _normalize(s: str) -> str:
-    """lower + strip + sin acentos para comparación robusta."""
     nfkd = unicodedata.normalize("NFKD", s.strip().lower())
     return "".join(c for c in nfkd if not unicodedata.combining(c))
 
 
-@lru_cache(maxsize=1)
-def _load_table(csv_path: Path = _CSV_PATH) -> dict[tuple[str, str], TariffCategory]:
-    """Carga el CSV una vez y devuelve dict normalizado.
+_ESTADO_ALIASES = {
+    "cdmx": "ciudad de mexico",
+    "df": "ciudad de mexico",
+    "distrito federal": "ciudad de mexico",
+    "edomex": "estado de mexico",
+    "edo mex": "estado de mexico",
+    "estado de mexico": "estado de mexico",
+    "mexico": "estado de mexico",  # ambiguo: en CSV "Estado de México" canónico
+    "nl": "nuevo leon",
+}
 
-    Returns:
-        dict[(estado_norm, municipio_norm) -> TariffCategory]
+
+def _resolve_estado(estado: str) -> str:
+    n = _normalize(estado)
+    return _ESTADO_ALIASES.get(n, n)
+
+
+@lru_cache(maxsize=1)
+def _load() -> tuple[
+    dict[tuple[str, str], list[TariffDivision]],   # municipio explícito
+    dict[str, list[TariffDivision]],                # estado con todos_los_municipios
+]:
+    """Carga el CSV una vez. Devuelve dos índices:
+
+    - by_muni: (estado_norm, muni_norm) → list[divisiones]
+    - all_muni_states: estado_norm → list[divisiones que abarcan todo el estado]
     """
-    table: dict[tuple[str, str], TariffCategory] = {}
-    with open(csv_path, encoding="utf-8") as f:
+    by_muni: dict[tuple[str, str], list[TariffDivision]] = {}
+    all_muni_states: dict[str, list[TariffDivision]] = {}
+    with _CSV_PATH.open(encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
-            key = (_normalize(row["estado"]), _normalize(row["municipio"]))
-            table[key] = TariffCategory(row["categoria"])
-    return table
+            estado_norm = _normalize(row["estado"])
+            division = TariffDivision(row["division"])
+            muni = row["municipio"]
+            if muni == _ALL_MUNICIPIOS_SENTINEL:
+                all_muni_states.setdefault(estado_norm, [])
+                if division not in all_muni_states[estado_norm]:
+                    all_muni_states[estado_norm].append(division)
+            else:
+                key = (estado_norm, _normalize(muni))
+                by_muni.setdefault(key, [])
+                if division not in by_muni[key]:
+                    by_muni[key].append(division)
+    return by_muni, all_muni_states
 
 
-def lookup_municipio(estado: str, municipio: str) -> TariffCategory | None:
-    """Categoría tarifaria por estado + municipio.
+def lookup_divisions(estado: str, municipio: str) -> list[TariffDivision]:
+    """División(es) tarifaria(s) según A/064/2018 para el municipio dado.
 
-    Args:
-        estado: nombre del estado (acepta variantes: "CDMX", "Ciudad de México",
-                con/sin acentos, mayúsculas/minúsculas).
-        municipio: nombre del municipio (idem).
+    Devuelve list vacía si no está cubierto en `data/cfe_divisiones_a064_2018.csv`.
+    Devuelve lista con >1 elemento si el municipio aparece en varias divisiones
+    (típico de alcaldías de CDMX en VM Sur/Centro/Norte simultáneamente).
 
-    Returns:
-        TariffCategory si está en el CSV, None si no.
+    Si el estado completo está marcado "Todos los municipios" en el A/064
+    (caso Yucatán → Peninsular), devuelve la división correspondiente para
+    cualquier municipio del estado.
     """
-    estado_norm = _normalize(estado)
-    # Aliases comunes
-    if estado_norm in {"cdmx", "df", "distrito federal"}:
-        estado_norm = "ciudad de mexico"
-    if estado_norm in {"edomex", "edo mex", "estado de mexico"}:
-        estado_norm = "mexico"
-    if estado_norm in {"nl"}:
-        estado_norm = "nuevo leon"
+    by_muni, all_muni = _load()
+    est = _resolve_estado(estado)
+    explicit = list(by_muni.get((est, _normalize(municipio)), []))
+    blanket = list(all_muni.get(est, []))
+    # Si el estado tiene cobertura "todos los municipios" en X divisiones, esas
+    # divisiones aplican a TODO municipio del estado (incluso si no aparece
+    # listado individualmente).
+    merged = list(explicit)
+    for d in blanket:
+        if d not in merged:
+            merged.append(d)
+    return merged
 
-    return _load_table().get((estado_norm, _normalize(municipio)))
+
+def has_blanket_coverage(estado: str) -> list[TariffDivision]:
+    """Devuelve [] si el estado no tiene 'Todos los municipios' en ninguna
+    división, o las divisiones que SÍ lo cubren completo.
+    """
+    _, all_muni = _load()
+    return list(all_muni.get(_resolve_estado(estado), []))
 
 
 def infer_by_temperature(temp_min_verano_c: float) -> TariffCategory:
-    """Heurística oficial CFE: categoría por temperatura mínima media en verano.
+    """Heurística OFICIAL CFE: categoría tarifaria 1/1A–1F por temperatura
+    mínima media de verano.
 
-    Umbrales (Acuerdo CRE A/064/2018, Anexo Único):
+    Umbrales según el criterio publicado por CFE para categorías domésticas
+    legadas (1/1A–1F):
       - ≥33°C → 1F
       - ≥32°C → 1E
       - ≥31°C → 1D
@@ -80,11 +163,8 @@ def infer_by_temperature(temp_min_verano_c: float) -> TariffCategory:
       - <25°C → 1 (templado)
 
     Args:
-        temp_min_verano_c: temperatura mínima media de verano en °C
-                           (fuente recomendada: SMN/CONAGUA normales climatológicas).
-
-    Returns:
-        TariffCategory correspondiente al umbral más alto cumplido.
+        temp_min_verano_c: temperatura mínima media de verano en °C.
+            Fuente recomendada: SMN/CONAGUA normales climatológicas.
     """
     if temp_min_verano_c >= 33:
         return TariffCategory.T1F
@@ -102,9 +182,11 @@ def infer_by_temperature(temp_min_verano_c: float) -> TariffCategory:
 
 
 def coverage_summary() -> dict[str, int]:
-    """Para diagnóstico: cuántos municipios por estado en el CSV."""
-    table = _load_table()
+    """Cuántos municipios listados y/o cubiertos por all-flag por estado."""
+    by_muni, all_muni = _load()
     counts: dict[str, int] = {}
-    for (estado_norm, _municipio_norm) in table:
-        counts[estado_norm] = counts.get(estado_norm, 0) + 1
+    for (estado, _muni) in by_muni:
+        counts[estado] = counts.get(estado, 0) + 1
+    for estado in all_muni:
+        counts.setdefault(estado, 0)
     return counts
