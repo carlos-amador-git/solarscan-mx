@@ -161,7 +161,7 @@ heurística temperatura para el resto.
 
 ---
 
-## Sprint 5B — HANDOFFs por área (1 h) [P2.4]
+## Sprint 5B — HANDOFFs por área (1 h) [P2.4] ✅ CERRADO 2026-05-15
 
 **Objetivo:** Protocol v5 incumplido — crear HANDOFFs por área para que
 sesiones futuras sepan capacidades.

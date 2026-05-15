@@ -30,6 +30,10 @@ En curso: ejecución secuencial de 8 sprints autónomos en branch `sprint-implem
   - Expandible muestra ciudades de calibración + recomendación de descuento
   - Integrado en `EstimatorForm.tsx` dentro de la card de resultados
   - Build verde, First Load **164 kB** (de 163, +1 kB)
+- **Sprint 5B (P2.4)** — 4 HANDOFFs por área (Protocol v5):
+  - `HANDOFF-frontend.md`, `HANDOFF-backend.md`, `HANDOFF-pv.md`,
+    `HANDOFF-economics.md` (todos ≤100 líneas)
+  - Estructura: capacidades, decisiones, NO disponible, tests, próximos pasos
 
 ## Done — Sprint 2 (2026-05-08, post `/sprint-implement`)
 - **P0.4 Endpoint `/detect`** — cerrado:
