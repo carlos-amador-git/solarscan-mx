@@ -10,12 +10,14 @@ En curso: ejecución secuencial de 8 sprints autónomos en branch `sprint-implem
 - **Paso 0** — baseline check + git init + branch: 180 tests verdes, Next build 162 kB,
   `.gitignore` ampliado, commit baseline + branch `sprint-implement-2026-05-15`
 - **Sprint 5A (P1.1)** — mapeo municipios 5 estados piloto:
-  - `data/cfe_zona_tarifaria_municipios_v1.csv` con 73 municipios (CDMX 16, EdoMex 18,
-    Yuc 11, Sonora 14, NL 14) y columna `fuente` de trazabilidad
-  - `economics/municipio_lookup.py`: `lookup_municipio()` + `infer_by_temperature()`
-    (heurística oficial CFE) + `coverage_summary()` + normalización acentos/aliases
-  - 33 tests verdes, **100% cobertura** del nuevo módulo
-  - Hermosillo→T1F y CDMX→T1 explícitos (Gemini criterio b)
+  - 73 municipios CSV (CDMX 16, EdoMex 18, Yuc 11, Sonora 14, NL 14) con columna `fuente`
+  - `economics/municipio_lookup.py`: lookup + heurística temperatura + aliases
+  - 33 tests, 100% cov del módulo. Hermosillo→T1F, CDMX→T1 (Gemini criterio b)
+- **Sprint 3B.1 (P0.8 backend)** — endpoint `/ingest/cfe-manual`:
+  - `ManualIngestRequest` + `ManualPeriodEntry` en `api/schemas.py`
+  - Endpoint convierte input → `CFEReceiptExtraction` con `data_source='html'`,
+    `tariff_category_confidence='medium'`, deriva `estimated_annual_kwh` del histórico
+  - 15 tests, **cov api/main.py 91%** (de 90%)
 
 ## Done — Sprint 2 (2026-05-08, post `/sprint-implement`)
 - **P0.4 Endpoint `/detect`** — cerrado:
@@ -44,11 +46,11 @@ En curso: ejecución secuencial de 8 sprints autónomos en branch `sprint-implem
   - Verifica que `tariff_category` y `estimated_annual_kwh` derivados del XML
     alimentan correctamente al endpoint `/estimate`
 
-## Métricas (post Sprint 5A)
-- **213 tests verdes** (180 → 213, +33 del Sprint 5A)
+## Métricas (post Sprint 3B.1)
+- **228 tests verdes** (180 → 228, +48 hoy: 33 Sprint 5A + 15 Sprint 3B.1)
 - **Cobertura 95%+ global** (sostenida)
-- `municipio_lookup.py` 100% (nuevo), `cfdi_parser.py` 98%, `api/main.py` 90%,
-  `detection/detect.py` 98%, `detection/cache.py` 94%, `ingestion/privacy.py` 100%
+- `municipio_lookup.py` 100% (nuevo), `api/main.py` **91%** (de 90%),
+  `cfdi_parser.py` 98%, `detection/detect.py` 98%, `ingestion/privacy.py` 100%
 - ruff clean
 - Next.js build verde (162 kB First Load)
 

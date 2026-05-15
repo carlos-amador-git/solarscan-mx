@@ -97,3 +97,39 @@ class DetectResponse(BaseModel):
     usable_area_m2: float
     count_above_50m2: int
     cache_hit: bool
+
+
+class ManualPeriodEntry(BaseModel):
+    """Un bimestre capturado manualmente (sin XML CFDI)."""
+
+    period_label: str = Field(..., min_length=1, max_length=40, description='Ej. "MAR 2026"')
+    year: int = Field(..., ge=2015, le=2050)
+    month_end: int = Field(..., ge=1, le=12)
+    kwh: float = Field(..., ge=0, description="Consumo bimestral en kWh")
+
+
+class ManualIngestRequest(BaseModel):
+    """Captura manual del recibo CFE para usuarios sin XML.
+
+    Devuelve el mismo `CFEReceiptExtraction` que la ruta XML, marcando cada
+    período con `data_source='html'` y `tariff_category_confidence='medium'`
+    (el usuario afirma su categoría — no la inferimos del recibo).
+    """
+
+    tariff_category: TariffCategoryStr = Field(
+        ..., description="Categoría tarifaria CFE (1, 1A–1F, DAC)."
+    )
+    state: str | None = Field(None, max_length=80, description="Estado (opcional, sólo informativo)")
+    municipality: str | None = Field(None, max_length=80, description="Municipio (opcional)")
+    periods: list[ManualPeriodEntry] = Field(
+        ..., min_length=1, max_length=6,
+        description="1 a 6 bimestres, de más reciente a más antiguo.",
+    )
+
+    @field_validator("periods")
+    @classmethod
+    def _at_most_six(cls, v: list[ManualPeriodEntry]) -> list[ManualPeriodEntry]:
+        # pydantic min_length/max_length ya cubre, pero mensaje explícito ayuda al UX.
+        if not 1 <= len(v) <= 6:
+            raise ValueError("periods debe tener entre 1 y 6 bimestres")
+        return v

@@ -82,7 +82,7 @@ P0.3 (revisión experto) sigue BLOCKER.
 
 (Gemini gap c: 2h backend+UI propenso a errores → split en 3B.1 y 3B.2)
 
-### Sprint 3B.1 — Backend `/ingest/cfe-manual` (1 h)
+### Sprint 3B.1 — Backend `/ingest/cfe-manual` (1 h) ✅ CERRADO 2026-05-15
 
 **Objetivo:** dar salida a usuarios que no tienen XML CFE ni saben dónde
 descargarlo — capturan los datos a mano.

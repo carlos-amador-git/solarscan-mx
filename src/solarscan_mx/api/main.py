@@ -12,7 +12,7 @@ from ..economics.billing import annual_savings_with_pv_mxn, get_default_dataset
 from ..economics.cfe_tariffs import TariffCategory
 from ..ingestion.cfdi_parser import CFDIParseError, parse_cfdi_xmls
 from ..ingestion.privacy import AVISO_PRIVACIDAD_TEXT, AvisoPrivacidad
-from ..ingestion.schemas import CFEReceiptExtraction
+from ..ingestion.schemas import CFEReceiptExtraction, ConsumptionPeriod
 from ..pv_calculation.pvgis_tmy import get_tmy
 from ..pv_calculation.pvwatts_chain import SystemSpec, simulate_annual
 from .schemas import (
@@ -21,6 +21,7 @@ from .schemas import (
     EconomicsPayload,
     EstimateRequest,
     EstimateResponse,
+    ManualIngestRequest,
     PVResultPayload,
 )
 
@@ -237,3 +238,35 @@ async def ingest_cfe_xml(
         return parse_cfdi_xmls(xml_bytes_list)
     except CFDIParseError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+@app.post("/ingest/cfe-manual", response_model=CFEReceiptExtraction)
+def ingest_cfe_manual(req: ManualIngestRequest) -> CFEReceiptExtraction:
+    """Captura manual del recibo CFE para usuarios sin XML.
+
+    Convierte la entrada en el mismo `CFEReceiptExtraction` que `/ingest/cfe-xml`,
+    marcando los períodos como `data_source='html'`. No persiste nada a disco.
+    """
+    history = [
+        ConsumptionPeriod(
+            period_label=p.period_label,
+            year=p.year,
+            month_end=p.month_end,
+            kwh=p.kwh,
+            data_source="html",
+        )
+        for p in req.periods
+    ]
+
+    extraction = CFEReceiptExtraction(
+        tariff_category=req.tariff_category,
+        tariff_category_confidence="medium",
+        state=req.state,
+        municipality=req.municipality,
+        consumption_history=history,
+        notes="Captura manual sin XML CFDI — datos declarados por el usuario.",
+    )
+    annual, conf = extraction.derive_annual_kwh()
+    extraction.estimated_annual_kwh = annual
+    extraction.estimated_annual_kwh_confidence = conf
+    return extraction
