@@ -1,0 +1,112 @@
+"""PVWatts ModelChain — cálculo anual de generación PV.
+
+Modelo NREL PVWatts v5 (mismo que Project Sunroof y SAM): simplificación
+físicamente fundamentada que evita las suposiciones rotas del notebook
+sunscan-app (~8800 kWh constante en cualquier latitud del planeta).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+
+@dataclass(frozen=True)
+class SystemSpec:
+    """Especificación técnica del sistema PV.
+
+    Defaults representativos de una instalación residencial mexicana
+    (módulos monocristalinos típicos 2024–2025).
+    """
+
+    capacity_kw: float
+    tilt_deg: float = 20.0          # promedio MX (similar a latitud baja)
+    azimuth_deg: float = 180.0      # sur (hemisferio norte)
+    losses_frac: float = 0.14       # PVWatts default (14% pérdidas DC→AC sistema)
+    inverter_eff: float = 0.96      # eficiencia inversor moderno
+    pdc0_per_kw: float = 1.0        # 1 kW DC → 1 kW STC nameplate
+
+    def __post_init__(self) -> None:
+        if self.capacity_kw <= 0:
+            raise ValueError(f"capacity_kw debe ser > 0, recibido {self.capacity_kw}")
+        if not 0 <= self.tilt_deg <= 90:
+            raise ValueError(f"tilt_deg fuera de [0, 90]: {self.tilt_deg}")
+        if not 0 <= self.azimuth_deg <= 360:
+            raise ValueError(f"azimuth_deg fuera de [0, 360]: {self.azimuth_deg}")
+        if not 0 <= self.losses_frac < 1:
+            raise ValueError(f"losses_frac fuera de [0, 1): {self.losses_frac}")
+
+
+@dataclass(frozen=True)
+class AnnualResult:
+    """Resultado anual de simulación PV."""
+
+    annual_kwh: float
+    specific_yield_kwh_per_kw: float  # kWh/kWp/año — métrica clave para sanity-check
+    capacity_factor: float            # generación real / generación teórica continua
+
+
+def simulate_annual(
+    lat: float,
+    lon: float,
+    system: SystemSpec,
+    tmy: pd.DataFrame,
+) -> AnnualResult:
+    """Corre PVWatts ModelChain anual.
+
+    Args:
+        lat, lon: ubicación del sistema (decimal degrees).
+        system: SystemSpec con capacidad y geometría.
+        tmy: DataFrame TMY de PVGIS (`get_tmy()`), con ghi/dni/dhi/temp_air/wind_speed.
+
+    Returns:
+        AnnualResult con kWh, yield específico y capacity factor.
+    """
+    from pvlib.location import Location
+    from pvlib.modelchain import ModelChain
+    from pvlib.pvsystem import PVSystem
+    from pvlib.temperature import TEMPERATURE_MODEL_PARAMETERS
+
+    location = Location(latitude=lat, longitude=lon, tz="UTC")
+
+    pdc0_w = system.capacity_kw * 1000.0  # kW → W
+    pv_system = PVSystem(
+        surface_tilt=system.tilt_deg,
+        surface_azimuth=system.azimuth_deg,
+        module_parameters={"pdc0": pdc0_w, "gamma_pdc": -0.004},
+        inverter_parameters={"pdc0": pdc0_w, "eta_inv_nom": system.inverter_eff},
+        # close_mount: panel pegado al techo, peor disipación térmica.
+        # Más realista para residencial que open_rack (instalación racks ground-mount).
+        temperature_model_parameters=TEMPERATURE_MODEL_PARAMETERS["sapm"]["close_mount_glass_glass"],
+        losses_parameters={"soiling": 2, "shading": 3, "snow": 0, "mismatch": 2,
+                           "wiring": 2, "connections": 0.5, "lid": 1.5,
+                           "nameplate_rating": 1, "age": 0, "availability": 3},
+    )
+
+    # losses_model="pvwatts" obligatorio para que se apliquen las pérdidas
+    # definidas en losses_parameters (sin esto se ignoran y los kWh se inflan ~15%).
+    chain = ModelChain(
+        pv_system,
+        location,
+        aoi_model="physical",
+        spectral_model="no_loss",
+        losses_model="pvwatts",
+    )
+
+    # PVWatts DC + losses + inversor
+    chain.run_model(tmy)
+
+    # ac es Series horaria en W; sumamos y convertimos a kWh
+    ac_kwh = chain.results.ac.fillna(0).sum() / 1000.0
+    annual_kwh = float(ac_kwh)
+    specific_yield = annual_kwh / system.capacity_kw
+    capacity_factor = annual_kwh / (system.capacity_kw * 8760)
+
+    return AnnualResult(
+        annual_kwh=annual_kwh,
+        specific_yield_kwh_per_kw=specific_yield,
+        capacity_factor=capacity_factor,
+    )

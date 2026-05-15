@@ -1,0 +1,40 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+.env
+.env.local
+data/cache/
+data/outputs/
+*.tif
+*.shp
+*.dbf
+*.shx
+*.prj
+*.cpg
+*.zip
+*.xlsx
+.DS_Store
+.idea/
+.vscode/
+node_modules/
+
+# CFDI XML fixtures con PII real (gitignored)
+tests/fixtures/cfdi/cfdi_*.xml
+
+# Caches y outputs
+cache/
+.spec-workflow/
+
+# Next.js / Playwright artifacts
+web/.next/
+web/test-results/
+web/playwright-report/
+
+# Logs
+*.log

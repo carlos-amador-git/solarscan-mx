@@ -1,0 +1,100 @@
+export const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE ?? "http://127.0.0.1:8000";
+
+export type EstimateRequest = {
+  lat: number;
+  lon: number;
+  capacity_kw: number;
+  tilt_deg: number;
+  azimuth_deg: number;
+};
+
+export type EstimateResponse = {
+  location: { lat: number; lon: number };
+  pv: {
+    annual_kwh: number;
+    specific_yield_kwh_per_kw: number;
+    capacity_factor: number;
+  };
+  economics: {
+    annual_savings_mxn: number | null;
+    tariff_category: string | null;
+    note: string | null;
+  };
+};
+
+export async function postEstimate(
+  req: EstimateRequest,
+): Promise<EstimateResponse> {
+  const res = await fetch(`${API_BASE}/estimate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(`HTTP ${res.status}: ${detail}`);
+  }
+  return res.json();
+}
+
+export type ConsumptionPeriod = {
+  period_label: string;
+  year: number;
+  month_end: number;
+  kwh: number | null;
+  amount_mxn: number | null;
+  days_in_period: number | null;
+  is_estimated: boolean | null;
+  data_source: "xml_cfdi" | "pdf" | "html" | "unknown" | null;
+};
+
+export type CFEReceiptExtraction = {
+  service_number: string | null;
+  address_raw: string | null;
+  municipality: string | null;
+  state: string | null;
+  tariff_category: "1" | "1A" | "1B" | "1C" | "1D" | "1E" | "1F" | "DAC" | null;
+  tariff_category_confidence: "high" | "medium" | "low";
+  current_period_start: string | null;
+  current_period_end: string | null;
+  current_period_kwh: number | null;
+  current_period_amount_mxn: number | null;
+  consumption_history: ConsumptionPeriod[];
+  estimated_annual_kwh: number | null;
+  estimated_annual_kwh_confidence: "high" | "medium" | "low";
+  missing_fields: string[];
+  notes: string | null;
+};
+
+export type AvisoPrivacidad = {
+  version: string;
+  text: string;
+  contact_email: string;
+};
+
+export async function getAvisoPrivacidad(): Promise<AvisoPrivacidad> {
+  const res = await fetch(`${API_BASE}/legal/aviso-privacidad`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export async function postCfeXmls(
+  files: File[],
+  consent: boolean,
+): Promise<CFEReceiptExtraction> {
+  const fd = new FormData();
+  for (const f of files) {
+    fd.append("files", f);
+  }
+  fd.append("consent", consent ? "true" : "false");
+  const res = await fetch(`${API_BASE}/ingest/cfe-xml`, {
+    method: "POST",
+    body: fd,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(body.detail ?? `HTTP ${res.status}`);
+  }
+  return res.json();
+}

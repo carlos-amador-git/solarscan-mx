@@ -1,0 +1,167 @@
+{
+  "scraped_at": "2026-04-27",
+  "month": "abril",
+  "year": 2026,
+  "source": "app.cfe.mx/Aplicaciones/CCFE/Tarifas/TarifasCRECasa",
+  "iva_included": false,
+  "currency": "MXN",
+  "tariffs": {
+    "1": {
+      "url": "https://app.cfe.mx/aplicaciones/ccfe/tarifas/TarifasCRECasa/Tarifas/Tarifa1.aspx",
+      "blocks": [
+        {"label": "básico",     "upper_kwh_cumulative": 75,  "price_mxn_per_kwh": 1.119},
+        {"label": "intermedio", "upper_kwh_cumulative": 140, "price_mxn_per_kwh": 1.361},
+        {"label": "excedente",  "upper_kwh_cumulative": null,"price_mxn_per_kwh": 3.98}
+      ],
+      "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+    },
+    "1A": {
+      "url": "https://app.cfe.mx/aplicaciones/ccfe/tarifas/TarifasCRECasa/Tarifas/Tarifa1A.aspx",
+      "summer": {
+        "blocks": [
+          {"label": "básico",     "upper_kwh_cumulative": 100, "price_mxn_per_kwh": 1.001},
+          {"label": "intermedio", "upper_kwh_cumulative": 150, "price_mxn_per_kwh": 1.159},
+          {"label": "excedente",  "upper_kwh_cumulative": null,"price_mxn_per_kwh": 3.98}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      },
+      "out_of_summer": {
+        "blocks": [
+          {"label": "básico",     "upper_kwh_cumulative": 75,  "price_mxn_per_kwh": 1.144},
+          {"label": "intermedio", "upper_kwh_cumulative": 150, "price_mxn_per_kwh": 1.389},
+          {"label": "excedente",  "upper_kwh_cumulative": null,"price_mxn_per_kwh": 4.067}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      }
+    },
+    "1B": {
+      "url": "https://app.cfe.mx/aplicaciones/ccfe/tarifas/TarifasCRECasa/Tarifas/Tarifa1B.aspx",
+      "summer": {
+        "blocks": [
+          {"label": "básico",     "upper_kwh_cumulative": 125, "price_mxn_per_kwh": 1.001},
+          {"label": "intermedio", "upper_kwh_cumulative": 225, "price_mxn_per_kwh": 1.159},
+          {"label": "excedente",  "upper_kwh_cumulative": null,"price_mxn_per_kwh": 3.98}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      },
+      "out_of_summer": {
+        "blocks": [
+          {"label": "básico",     "upper_kwh_cumulative": 75,  "price_mxn_per_kwh": 1.144},
+          {"label": "intermedio", "upper_kwh_cumulative": 175, "price_mxn_per_kwh": 1.389},
+          {"label": "excedente",  "upper_kwh_cumulative": null,"price_mxn_per_kwh": 4.067}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      }
+    },
+    "1C": {
+      "url": "https://app.cfe.mx/aplicaciones/ccfe/tarifas/TarifasCRECasa/Tarifas/Tarifa1C.aspx",
+      "summer": {
+        "blocks": [
+          {"label": "básico",          "upper_kwh_cumulative": 150, "price_mxn_per_kwh": 1.001},
+          {"label": "intermedio bajo", "upper_kwh_cumulative": 300, "price_mxn_per_kwh": 1.159},
+          {"label": "intermedio alto", "upper_kwh_cumulative": 450, "price_mxn_per_kwh": 1.490},
+          {"label": "excedente",       "upper_kwh_cumulative": null,"price_mxn_per_kwh": 3.98}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      },
+      "out_of_summer": {
+        "blocks": [
+          {"label": "básico",     "upper_kwh_cumulative": 75,  "price_mxn_per_kwh": 1.144},
+          {"label": "intermedio", "upper_kwh_cumulative": 175, "price_mxn_per_kwh": 1.389},
+          {"label": "excedente",  "upper_kwh_cumulative": null,"price_mxn_per_kwh": 4.067}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      }
+    },
+    "1D": {
+      "url": "https://app.cfe.mx/aplicaciones/ccfe/tarifas/TarifasCRECasa/Tarifas/Tarifa1D.aspx",
+      "summer": {
+        "blocks": [
+          {"label": "básico",          "upper_kwh_cumulative": 175, "price_mxn_per_kwh": 1.001},
+          {"label": "intermedio bajo", "upper_kwh_cumulative": 400, "price_mxn_per_kwh": 1.159},
+          {"label": "intermedio alto", "upper_kwh_cumulative": 600, "price_mxn_per_kwh": 1.49},
+          {"label": "excedente",       "upper_kwh_cumulative": null,"price_mxn_per_kwh": 3.98}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      },
+      "out_of_summer": {
+        "blocks": [
+          {"label": "básico",     "upper_kwh_cumulative": 75,  "price_mxn_per_kwh": 1.144},
+          {"label": "intermedio", "upper_kwh_cumulative": 200, "price_mxn_per_kwh": 1.389},
+          {"label": "excedente",  "upper_kwh_cumulative": null,"price_mxn_per_kwh": 4.067}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      }
+    },
+    "1E": {
+      "url": "https://app.cfe.mx/aplicaciones/ccfe/tarifas/TarifasCRECasa/Tarifas/Tarifa1E.aspx",
+      "summer": {
+        "blocks": [
+          {"label": "básico",          "upper_kwh_cumulative": 300, "price_mxn_per_kwh": 0.836},
+          {"label": "intermedio bajo", "upper_kwh_cumulative": 750, "price_mxn_per_kwh": 1.036},
+          {"label": "intermedio alto", "upper_kwh_cumulative": 900, "price_mxn_per_kwh": 1.344},
+          {"label": "excedente",       "upper_kwh_cumulative": null,"price_mxn_per_kwh": 3.98}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      },
+      "out_of_summer": {
+        "blocks": [
+          {"label": "básico",     "upper_kwh_cumulative": 75,  "price_mxn_per_kwh": 1.144},
+          {"label": "intermedio", "upper_kwh_cumulative": 200, "price_mxn_per_kwh": 1.389},
+          {"label": "excedente",  "upper_kwh_cumulative": null,"price_mxn_per_kwh": 4.067}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      }
+    },
+    "1F": {
+      "url": "https://app.cfe.mx/aplicaciones/ccfe/tarifas/TarifasCRECasa/Tarifas/Tarifa1F.aspx",
+      "summer": {
+        "blocks": [
+          {"label": "básico",          "upper_kwh_cumulative": 300,  "price_mxn_per_kwh": 0.836},
+          {"label": "intermedio bajo", "upper_kwh_cumulative": 1200, "price_mxn_per_kwh": 1.036},
+          {"label": "intermedio alto", "upper_kwh_cumulative": 2500, "price_mxn_per_kwh": 2.518},
+          {"label": "excedente",       "upper_kwh_cumulative": null, "price_mxn_per_kwh": 3.98}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      },
+      "out_of_summer": {
+        "blocks": [
+          {"label": "básico",     "upper_kwh_cumulative": 75,  "price_mxn_per_kwh": 1.144},
+          {"label": "intermedio", "upper_kwh_cumulative": 200, "price_mxn_per_kwh": 1.389},
+          {"label": "excedente",  "upper_kwh_cumulative": null,"price_mxn_per_kwh": 4.067}
+        ],
+        "minimum_monthly": {"kwh": 25, "mxn": null, "missing_reason": null}
+      }
+    },
+    "DAC": {
+      "url": "https://app.cfe.mx/aplicaciones/ccfe/tarifas/TarifasCRECasa/Tarifas/TarifaDAC.aspx",
+      "fixed_charge_mxn": 144.95,
+      "price_mxn_per_kwh": null,
+      "missing_reason": "DAC no tiene un cargo único por kWh; se aplican tarifas regionales diferenciadas y con distinción verano/fuera de verano en Baja California y Baja California Sur. Se desglosan en el campo 'regional_prices'.",
+      "regional_prices": [
+        {"region": "Baja California",     "summer_price_mxn_per_kwh": 6.392, "out_of_summer_price_mxn_per_kwh": 5.490},
+        {"region": "Baja California Sur", "summer_price_mxn_per_kwh": 6.965, "out_of_summer_price_mxn_per_kwh": 5.490},
+        {"region": "Central",          "summer_price_mxn_per_kwh": null, "out_of_summer_price_mxn_per_kwh": null, "single_price_mxn_per_kwh": 6.574, "note": "Sin distinción de temporada"},
+        {"region": "Noroeste",         "summer_price_mxn_per_kwh": null, "out_of_summer_price_mxn_per_kwh": null, "single_price_mxn_per_kwh": 6.159, "note": "Sin distinción de temporada"},
+        {"region": "Norte y Noreste",  "summer_price_mxn_per_kwh": null, "out_of_summer_price_mxn_per_kwh": null, "single_price_mxn_per_kwh": 6.000, "note": "Sin distinción de temporada"},
+        {"region": "Sur y Peninsular", "summer_price_mxn_per_kwh": null, "out_of_summer_price_mxn_per_kwh": null, "single_price_mxn_per_kwh": 6.095, "note": "Sin distinción de temporada"}
+      ],
+      "minimum_consumption_kwh_monthly": 25,
+      "minimum_monthly_note": "Cargo fijo ($144.95) más el equivalente a 25 kWh"
+    }
+  },
+  "discrepancies": [
+    {
+      "tariff": "1A–1F",
+      "note": "El portal muestra UNA temporada a la vez según el mes consultado. Para capturar 'verano' se consultó ABRIL; para 'fuera de verano' se consultó NOVIEMBRE."
+    },
+    {
+      "tariff": "DAC",
+      "note": "La estructura del JSON original contemplaba un único cargo por kWh, pero la Tarifa DAC publica precios diferenciados por 6 regiones. Se amplió con 'regional_prices' para reflejar fielmente el portal."
+    },
+    {
+      "tariff": "1 (Tarifa base)",
+      "note": "Tarifa 1 no tiene distinción verano/fuera de verano; aplica una sola escala todo el año."
+    }
+  ]
+}

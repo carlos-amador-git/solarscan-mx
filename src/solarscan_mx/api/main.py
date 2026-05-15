@@ -1,0 +1,239 @@
+"""FastAPI app — endpoints del estimador solarscan-mx."""
+
+from __future__ import annotations
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+
+from ..detection.bbox import BoundingBox
+from ..detection.detect import DetectionEmptyError, detect_buildings
+from ..detection.geo_validation import OutsideMexicoError
+from ..economics.billing import annual_savings_with_pv_mxn, get_default_dataset
+from ..economics.cfe_tariffs import TariffCategory
+from ..ingestion.cfdi_parser import CFDIParseError, parse_cfdi_xmls
+from ..ingestion.privacy import AVISO_PRIVACIDAD_TEXT, AvisoPrivacidad
+from ..ingestion.schemas import CFEReceiptExtraction
+from ..pv_calculation.pvgis_tmy import get_tmy
+from ..pv_calculation.pvwatts_chain import SystemSpec, simulate_annual
+from .schemas import (
+    DetectRequest,
+    DetectResponse,
+    EconomicsPayload,
+    EstimateRequest,
+    EstimateResponse,
+    PVResultPayload,
+)
+
+# Tamaño máximo TOTAL del request multi-XML.
+# Cada XML CFE ≈ 25 KB → 6 XMLs ≈ 150 KB. Damos margen 1 MB total.
+MAX_XML_BYTES = 1 * 1024 * 1024
+MAX_XMLS = 6
+ALLOWED_XML_TYPES = frozenset({
+    "application/xml",
+    "text/xml",
+    "application/octet-stream",  # algunos browsers mandan así
+})
+
+app = FastAPI(
+    title="solarscan-mx",
+    version="0.2.0.dev0",
+    description="Estimador de potencial solar para techos en México",
+)
+
+# Dev: permitir Next.js localhost. Restringir en producción vía env var.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+
+
+def _compute_economics(
+    annual_pv_kwh: float,
+    annual_consumption_kwh: float | None,
+    category_str: str | None,
+    dac_region: str | None,
+) -> EconomicsPayload:
+    """Calcula factura/ahorro CFE si hay datos suficientes; si no, payload informativo."""
+    if annual_consumption_kwh is None or category_str is None:
+        return EconomicsPayload(
+            note=(
+                "Para calcular ahorro CFE: envía annual_consumption_kwh y "
+                "tariff_category (1, 1A–1F, DAC). Para DAC también dac_region."
+            )
+        )
+
+    try:
+        category = TariffCategory(category_str)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=f"tariff_category inválida: {e}") from e
+
+    if category == TariffCategory.DAC and not dac_region:
+        raise HTTPException(
+            status_code=422,
+            detail="DAC requiere dac_region (Baja California, Central, Noroeste, …).",
+        )
+
+    dataset = get_default_dataset()
+    try:
+        savings, bill_without, bill_with = annual_savings_with_pv_mxn(
+            annual_consumption_kwh=annual_consumption_kwh,
+            annual_pv_kwh=annual_pv_kwh,
+            dataset=dataset,
+            category=category,
+            dac_region=dac_region,
+        )
+    except (ValueError, KeyError) as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+    return EconomicsPayload(
+        annual_savings_mxn=round(savings, 2),
+        annual_bill_without_pv_mxn=round(bill_without, 2),
+        annual_bill_with_pv_mxn=round(bill_with, 2),
+        tariff_category=category.value,
+        dac_region=dac_region,
+        tariff_dataset_source=f"{dataset['source']} · {dataset['month']} {dataset['year']}",
+        note="Modelo PV con incertidumbre +13–33% vs PVGIS server-side (revisión PV pendiente).",
+    )
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok", "service": "solarscan-mx"}
+
+
+@app.post("/estimate", response_model=EstimateResponse)
+def estimate(req: EstimateRequest) -> EstimateResponse:
+    """Estima generación PV anual y ahorro CFE para un punto en México."""
+    try:
+        req.ensure_in_mexico()
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+    system = SystemSpec(
+        capacity_kw=req.capacity_kw,
+        tilt_deg=req.tilt_deg,
+        azimuth_deg=req.azimuth_deg,
+    )
+
+    try:
+        tmy = get_tmy(req.lat, req.lon)
+        pv_result = simulate_annual(req.lat, req.lon, system, tmy)
+    except Exception as e:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Error contactando PVGIS o calculando PV: {e}",
+        ) from e
+
+    economics = _compute_economics(
+        annual_pv_kwh=pv_result.annual_kwh,
+        annual_consumption_kwh=req.annual_consumption_kwh,
+        category_str=req.tariff_category,
+        dac_region=req.dac_region,
+    )
+
+    return EstimateResponse(
+        location={"lat": req.lat, "lon": req.lon},
+        pv=PVResultPayload(
+            annual_kwh=round(pv_result.annual_kwh, 1),
+            specific_yield_kwh_per_kw=round(pv_result.specific_yield_kwh_per_kw, 1),
+            capacity_factor=round(pv_result.capacity_factor, 4),
+        ),
+        economics=economics,
+    )
+
+
+@app.post("/detect", response_model=DetectResponse)
+def detect(req: DetectRequest) -> DetectResponse:
+    """Detecta techos en un bbox vía OSM y reporta área total + aprovechable.
+
+    `usable_area_m2` suma las áreas de polígonos ≥50 m² (criterio empírico de
+    techo viable para PV residencial). Cachea respuestas Overpass localmente
+    con TTL 7 días para mitigar rate-limit (key normalizada a 4 decimales).
+    """
+    try:
+        bbox = BoundingBox(
+            west=req.bbox.west,
+            south=req.bbox.south,
+            east=req.bbox.east,
+            north=req.bbox.north,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+    try:
+        result = detect_buildings(bbox)
+    except OutsideMexicoError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    except DetectionEmptyError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+    return DetectResponse(**result)
+
+
+@app.get("/legal/aviso-privacidad", response_model=AvisoPrivacidad)
+def aviso_privacidad() -> AvisoPrivacidad:
+    """Texto del Aviso de Privacidad (LFPDPPP) para mostrar antes de uploads."""
+    return AvisoPrivacidad(
+        version="2026-05-08",
+        text=AVISO_PRIVACIDAD_TEXT,
+        contact_email="marx@mdconsultoria.mx",
+    )
+
+
+@app.post("/ingest/cfe-xml", response_model=CFEReceiptExtraction)
+async def ingest_cfe_xml(
+    files: list[UploadFile] = File(  # noqa: B008
+        ...,
+        description="1-6 XML CFDI de recibos CFE (uno por bimestre, descarga "
+        "desde app.cfe.mx Mi Espacio → CFECONTIGO).",
+    ),
+    consent: bool = Form(  # noqa: B008
+        ...,
+        description="Confirmación opt-in del Aviso de Privacidad (LFPDPPP).",
+    ),
+) -> CFEReceiptExtraction:
+    """Parsea uno o más XML CFDI de CFE en memoria y devuelve extracción consolidada.
+
+    El parseo es 100% local con `xml.etree`: no se transmite a ningún proveedor
+    externo, no se persiste a disco/DB. Ver `/legal/aviso-privacidad`.
+    """
+    if not consent:
+        raise HTTPException(
+            status_code=422,
+            detail="Debes aceptar el Aviso de Privacidad antes de subir XMLs.",
+        )
+
+    if not files:
+        raise HTTPException(status_code=422, detail="Se requiere al menos 1 XML.")
+    if len(files) > MAX_XMLS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Máximo {MAX_XMLS} XMLs por petición (recibí {len(files)}).",
+        )
+
+    xml_bytes_list: list[bytes] = []
+    total_bytes = 0
+    for f in files:
+        if f.content_type and f.content_type not in ALLOWED_XML_TYPES:
+            raise HTTPException(
+                status_code=415,
+                detail=(
+                    f"Tipo de archivo no soportado: {f.content_type}. "
+                    f"Permitidos: {sorted(ALLOWED_XML_TYPES)}"
+                ),
+            )
+        data = await f.read()
+        total_bytes += len(data)
+        if total_bytes > MAX_XML_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Tamaño total excede {MAX_XML_BYTES // (1024 * 1024)} MB.",
+            )
+        xml_bytes_list.append(data)
+
+    try:
+        return parse_cfdi_xmls(xml_bytes_list)
+    except CFDIParseError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
