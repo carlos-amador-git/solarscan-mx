@@ -58,7 +58,7 @@ documentar la política como compliance LFPDPPP.
 
 ---
 
-## Sprint 3A — Disclaimer UI motor PV (1 h) [P0.6]
+## Sprint 3A — Disclaimer UI motor PV (1 h) [P0.6] ✅ CERRADO 2026-05-15
 
 **Objetivo:** comunicar al usuario la incertidumbre del motor PV mientras
 P0.3 (revisión experto) sigue BLOCKER.

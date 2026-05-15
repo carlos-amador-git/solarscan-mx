@@ -25,6 +25,11 @@ En curso: ejecución secuencial de 8 sprints autónomos en branch `sprint-implem
   - `ReceiptUploader.tsx` reescrito como wrapper con tabs + consent global
   - `postCfeManual()` añadido a `lib/api.ts`
   - Build verde, **First Load 163 kB** (de 162, < 180 kB target)
+- **Sprint 3A (P0.6)** — disclaimer UI sesgo PV:
+  - `EstimateDisclaimer.tsx` colapsable, amber-50 sutil con +13–33% en header
+  - Expandible muestra ciudades de calibración + recomendación de descuento
+  - Integrado en `EstimatorForm.tsx` dentro de la card de resultados
+  - Build verde, First Load **164 kB** (de 163, +1 kB)
 
 ## Done — Sprint 2 (2026-05-08, post `/sprint-implement`)
 - **P0.4 Endpoint `/detect`** — cerrado:
