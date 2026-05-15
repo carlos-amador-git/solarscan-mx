@@ -1,0 +1,75 @@
+estado,municipio,categoria,fuente
+Ciudad de México,Álvaro Obregón,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Azcapotzalco,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Benito Juárez,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Coyoacán,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Cuajimalpa de Morelos,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Cuauhtémoc,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Gustavo A. Madero,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Iztacalco,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Iztapalapa,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,La Magdalena Contreras,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Miguel Hidalgo,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Milpa Alta,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Tláhuac,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Tlalpan,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Venustiano Carranza,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+Ciudad de México,Xochimilco,1,CFE Acuerdo CRE A/064/2018 - CDMX zona templada
+México,Toluca,1,CFE Acuerdo CRE A/064/2018 - Valle de Toluca templado
+México,Naucalpan de Juárez,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Tlalnepantla de Baz,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Ecatepec de Morelos,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Nezahualcóyotl,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Chimalhuacán,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Atizapán de Zaragoza,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Tultitlán,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Coacalco de Berriozábal,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Cuautitlán,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Cuautitlán Izcalli,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Nicolás Romero,1,CFE Acuerdo CRE A/064/2018 + climate_zones.py legacy
+México,Texcoco,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Chalco,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Valle de Chalco Solidaridad,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Ixtapaluca,1,CFE Acuerdo CRE A/064/2018 - Valle de México templado
+México,Metepec,1,CFE Acuerdo CRE A/064/2018 - Valle de Toluca templado
+México,Tejupilco,1A,estimado_temperatura_smn - sur cálido ≥25°C
+México,Temascaltepec,1A,estimado_temperatura_smn - sur cálido ≥25°C
+Yucatán,Mérida,1C,CFE Acuerdo CRE A/064/2018 + climate_zones.py legacy
+Yucatán,Valladolid,1C,CFE Acuerdo CRE A/064/2018 - Yucatán cálido húmedo
+Yucatán,Tizimín,1C,CFE Acuerdo CRE A/064/2018 - Yucatán cálido húmedo
+Yucatán,Progreso,1C,CFE Acuerdo CRE A/064/2018 - Yucatán cálido húmedo
+Yucatán,Umán,1C,CFE Acuerdo CRE A/064/2018 - Yucatán cálido húmedo
+Yucatán,Kanasín,1C,CFE Acuerdo CRE A/064/2018 - Yucatán cálido húmedo
+Yucatán,Hunucmá,1C,CFE Acuerdo CRE A/064/2018 - Yucatán cálido húmedo
+Yucatán,Ticul,1C,CFE Acuerdo CRE A/064/2018 - Yucatán cálido húmedo
+Yucatán,Tekax,1C,CFE Acuerdo CRE A/064/2018 - Yucatán cálido húmedo
+Yucatán,Motul,1C,CFE Acuerdo CRE A/064/2018 - Yucatán cálido húmedo
+Yucatán,Izamal,1C,CFE Acuerdo CRE A/064/2018 - Yucatán cálido húmedo
+Sonora,Hermosillo,1F,CFE Acuerdo CRE A/064/2018 + climate_zones.py legacy
+Sonora,San Luis Río Colorado,1F,CFE Acuerdo CRE A/064/2018 - extremo cálido seco ≥33°C
+Sonora,Ciudad Obregón,1E,estimado_temperatura_smn - cálido seco ≥32°C
+Sonora,Cajeme,1E,estimado_temperatura_smn - cálido seco ≥32°C
+Sonora,Guaymas,1E,estimado_temperatura_smn - costero cálido ≥32°C
+Sonora,Empalme,1E,estimado_temperatura_smn - costero cálido ≥32°C
+Sonora,Caborca,1E,estimado_temperatura_smn - cálido seco ≥32°C
+Sonora,Navojoa,1D,estimado_temperatura_smn - cálido ≥31°C
+Sonora,Huatabampo,1D,estimado_temperatura_smn - cálido ≥31°C
+Sonora,Magdalena de Kino,1C,estimado_temperatura_smn - cálido ≥30°C
+Sonora,Puerto Peñasco,1C,estimado_temperatura_smn - costero ≥30°C
+Sonora,Nogales,1B,estimado_temperatura_smn - sierra templada ≥28°C
+Sonora,Agua Prieta,1B,estimado_temperatura_smn - sierra templada ≥28°C
+Sonora,Cananea,1A,estimado_temperatura_smn - sierra alta ≥25°C
+Nuevo León,Monterrey,1C,CFE Acuerdo CRE A/064/2018 + climate_zones.py legacy
+Nuevo León,San Pedro Garza García,1C,CFE Acuerdo CRE A/064/2018 - área metropolitana
+Nuevo León,San Nicolás de los Garza,1C,CFE Acuerdo CRE A/064/2018 - área metropolitana
+Nuevo León,Guadalupe,1C,CFE Acuerdo CRE A/064/2018 - área metropolitana
+Nuevo León,Apodaca,1C,CFE Acuerdo CRE A/064/2018 - área metropolitana
+Nuevo León,General Escobedo,1C,CFE Acuerdo CRE A/064/2018 - área metropolitana
+Nuevo León,Santa Catarina,1C,CFE Acuerdo CRE A/064/2018 - área metropolitana
+Nuevo León,Juárez,1C,CFE Acuerdo CRE A/064/2018 - área metropolitana
+Nuevo León,García,1C,CFE Acuerdo CRE A/064/2018 - área metropolitana
+Nuevo León,Linares,1B,estimado_temperatura_smn - sur templado ≥28°C
+Nuevo León,Cadereyta Jiménez,1C,estimado_temperatura_smn - cálido ≥30°C
+Nuevo León,Allende,1B,estimado_temperatura_smn - sur templado ≥28°C
+Nuevo León,Montemorelos,1B,estimado_temperatura_smn - sur templado ≥28°C
+Nuevo León,Sabinas Hidalgo,1C,estimado_temperatura_smn - norte cálido ≥30°C

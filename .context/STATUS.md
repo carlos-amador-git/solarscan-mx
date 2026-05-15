@@ -1,10 +1,21 @@
 # STATUS — solarscan-mx
-**Última actualización:** 2026-05-08 | **Fase activa:** ejecución plan v3 — Sprints 1+2 cerrados (P0.1, P0.4, P0.5, P0.7)
+**Última actualización:** 2026-05-15 | **Fase activa:** /sprint-implement modo autónomo — Sprint 5A cerrado (P1.1)
 
 ## Resumen
-MVP corre end-to-end: UI Next.js → FastAPI → pvlib + PVGIS. Tras decisión "no APIs de pago",
-se pivotó la ingesta CFE de extractor LLM (Anthropic Haiku) a parser local de XML CFDI con
-`xml.etree`. Cero costo, cero red, 100% reproducible.
+MVP corre end-to-end: UI Next.js → FastAPI → pvlib + PVGIS. Stack 100% local
+(parser XML CFDI con `xml.etree`, OSMnx, PVGIS TMY). Cero APIs de pago.
+En curso: ejecución secuencial de 8 sprints autónomos en branch `sprint-implement-2026-05-15`.
+
+## Done — Sprint 3 (2026-05-15, /sprint-implement)
+- **Paso 0** — baseline check + git init + branch: 180 tests verdes, Next build 162 kB,
+  `.gitignore` ampliado, commit baseline + branch `sprint-implement-2026-05-15`
+- **Sprint 5A (P1.1)** — mapeo municipios 5 estados piloto:
+  - `data/cfe_zona_tarifaria_municipios_v1.csv` con 73 municipios (CDMX 16, EdoMex 18,
+    Yuc 11, Sonora 14, NL 14) y columna `fuente` de trazabilidad
+  - `economics/municipio_lookup.py`: `lookup_municipio()` + `infer_by_temperature()`
+    (heurística oficial CFE) + `coverage_summary()` + normalización acentos/aliases
+  - 33 tests verdes, **100% cobertura** del nuevo módulo
+  - Hermosillo→T1F y CDMX→T1 explícitos (Gemini criterio b)
 
 ## Done — Sprint 2 (2026-05-08, post `/sprint-implement`)
 - **P0.4 Endpoint `/detect`** — cerrado:
@@ -33,11 +44,11 @@ se pivotó la ingesta CFE de extractor LLM (Anthropic Haiku) a parser local de X
   - Verifica que `tariff_category` y `estimated_annual_kwh` derivados del XML
     alimentan correctamente al endpoint `/estimate`
 
-## Métricas (post Sprint 2)
-- **180 tests verdes** (151 → 180, +29 del Sprint 2)
-- **Cobertura 95% global** (sostenida)
-- `cfdi_parser.py` 98%, `api/main.py` **90%** (de 88%), `detection/detect.py` 98%,
-  `detection/cache.py` 94%, `ingestion/privacy.py` 100%
+## Métricas (post Sprint 5A)
+- **213 tests verdes** (180 → 213, +33 del Sprint 5A)
+- **Cobertura 95%+ global** (sostenida)
+- `municipio_lookup.py` 100% (nuevo), `cfdi_parser.py` 98%, `api/main.py` 90%,
+  `detection/detect.py` 98%, `detection/cache.py` 94%, `ingestion/privacy.py` 100%
 - ruff clean
 - Next.js build verde (162 kB First Load)
 
@@ -50,17 +61,14 @@ F8 Docker + CI matrix 3.11/3.12.
 Datos CFE oficiales 2026-04 cargados en `data/cfe_tariffs_2026_abril.json`.
 
 ## Pendientes (ver SPRINTS-pending.md y PLAN-current.md v3)
+- **P0.8** fallback formulario manual sin XML — 1+1 h (Sprint 3B.1 + 3B.2) ← siguiente
 - **P0.6** disclaimer UI sesgo motor PV — 1 h (Sprint 3A)
-- **P0.8** fallback formulario manual sin XML — 1+1 h (Sprint 3B.1+3B.2)
-- **P0.2** verificación E2E live demo (Playwright) — 2.5 h, blocked_by P0.4 + P0.8
-- **P1.1** mapeo municipios 5 estados piloto — 2 h (Sprint 5A)
-- **P1.2** ground truth detección ≥30 polígonos — humano (Marx anota)
-- **P1.5** cobertura `api/main.py` ≥90% — **YA CUMPLIDO** (90% post Sprint 2A)
-- **P1.4** Lighthouse + time-to-result p95 — 1.5 h, blocked_by P0.2
-- **P1.3** audit-full ≥80 — 1.5 h (último)
-- **P2.1** pvgis_server.py 0% cov — 0.5 día
+- **P2.4** HANDOFFs por área (3 archivos faltantes) — 1 h (Sprint 5B)
+- **P0.2** verificación E2E live demo (Playwright) — 2.5 h (Sprint 4)
+- **P1.4** Lighthouse + time-to-result p95 — 1.5 h (Sprint 7)
+- **P1.3** audit-full ≥80 — 1.5 h (Sprint 8, último)
+- **P2.1** pvgis_server.py 0% cov — 0.5 día (diferido)
 - **P2.3** validar predicciones C1/C2/C3 — bloqueado por P0.3 humano
-- **P2.4** HANDOFFs por área (3 archivos faltantes) — 1 h
 
 ## Blockers humanos (no avanzan vía Claude)
 - **2026-04-27 ACTIVO**: revisión motor PV por experto (sesgo +13–33%). API sigue
@@ -70,8 +78,11 @@ Datos CFE oficiales 2026-04 cargados en `data/cfe_tariffs_2026_abril.json`.
   Mitigado parcialmente por pivote XML (camino D del blocker original) — el XML
   trae `TarifaSICOM` directo. P1.1 cubre fallback para usuarios sin XML.
 
-## Siguientes pasos
-1. Sprint 2: P0.4 `/detect` + P0.2 E2E + P0.6 disclaimer + P0.7 retención + P0.8 fallback
-2. Después P1.1 + P1.2 (paralelizables)
-3. P1.5 + P1.4
-4. Cierre: P1.3 audit-full
+## Siguientes pasos (orden /sprint-implement)
+1. **Sprint 3B.1** P0.8 backend `/ingest/cfe-manual` — 1 h
+2. **Sprint 3B.2** P0.8 frontend tabs XML/Manual — 1 h
+3. **Sprint 3A** P0.6 disclaimer UI sesgo PV — 1 h
+4. **Sprint 5B** P2.4 HANDOFFs por área (4 archivos) — 1 h
+5. **Sprint 4** P0.2 Playwright E2E live — 2.5 h
+6. **Sprint 7** P1.4 Lighthouse + p95 — 1.5 h
+7. **Sprint 8** P1.3 audit-full ≥80 — 1.5 h (último)

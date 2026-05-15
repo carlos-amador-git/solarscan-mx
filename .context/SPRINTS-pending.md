@@ -138,7 +138,7 @@ unitarios.
 
 ---
 
-## Sprint 5A — Mapeo municipios 5 estados piloto (2 h) [P1.1]
+## Sprint 5A — Mapeo municipios 5 estados piloto (2 h) [P1.1] ✅ CERRADO 2026-05-15
 
 **Objetivo:** fallback de `tariff_category` para usuarios sin XML, con
 heurística temperatura para el resto.
