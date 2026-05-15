@@ -37,13 +37,20 @@ class DetectionEmptyError(Exception):
 
 
 def _compute_polygon_payloads(gdf) -> list[dict]:
-    """Proyecta a CRS métrico y calcula área + centroide de cada polígono."""
+    """Proyecta a CRS métrico y calcula área + centroide de cada polígono.
+
+    Centroide se calcula sobre el CRS proyectado (EPSG:6372) para evitar
+    warning de geopandas sobre operaciones de centroide en CRS geográfico.
+    Luego se reproyecta a WGS84 (EPSG:4326) para que sea lat/lon usable
+    por el frontend.
+    """
     projected = gdf.to_crs(MEXICO_PROJECTED_CRS)
     areas = projected.geometry.area  # m² en CRS proyectado
+    # Calcular centroide en CRS proyectado (correcto matemáticamente),
+    # luego reproyectar a WGS84 para entregar lat/lon al frontend.
+    centroids_wgs84 = projected.geometry.centroid.to_crs("EPSG:4326")
     payloads: list[dict] = []
-    # Centroides en WGS84 (lat/lon) para que sean usables por el frontend
-    centroids = gdf.geometry.centroid
-    for area, centroid in zip(areas, centroids, strict=True):
+    for area, centroid in zip(areas, centroids_wgs84, strict=True):
         payloads.append(
             {
                 "area_m2": float(round(float(area), 1)),
