@@ -174,8 +174,9 @@ Brecha (-1):
 
 1. ~~`detection/detect.py:45` UserWarning sobre CRS geográfico en centroide.~~
    ✅ CERRADO. Centroide ahora se calcula en EPSG:6372 y se reproyecta a 4326.
-2. `pv_calculation/pvgis_server.py` con 0% cov (decidir: usar o borrar).
-   En progreso (Deuda C).
+2. ~~`pv_calculation/pvgis_server.py` con 0% cov~~ ✅ CERRADO Deuda C.
+   Decisión: no borrar (reservado para experto P0.3). Tests con mock
+   agregados, cobertura 100%. Suite global 265 tests verdes.
 3. ~~Lighthouse mobile preset no ejecutado.~~
    ✅ CERRADO. Reportes en `docs/lighthouse-2026-05-15-mobile.*`. Perf 95.
 4. ~~`STATUS.md` excede 100 líneas.~~ ✅ CERRADO en Sprint 8 (60 líneas ahora).
