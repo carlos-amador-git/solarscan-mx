@@ -2,36 +2,38 @@
 
 **Última actualización:** 2026-05-16
 **Stack de deploy:**
-- Backend (FastAPI + pvlib) → **Fly.io** vía `Dockerfile.api` + `fly.toml`
+- Backend (FastAPI + pvlib) → **Koyeb** (free, sin tarjeta) vía `Dockerfile.api` + `koyeb.yaml`
 - Frontend (Next.js 15) → **Vercel** (builder Next.js nativo)
-- Cache PVGIS-TMY: volumen Fly.io (`pvgis_cache`) montado en `/cache`
+- Cache PVGIS-TMY: disco efímero Koyeb en `/cache` (2.5 GB)
 
-**Nota:** Railway se descartó porque su trial expiró y requiere upgrade.
-Fly.io tier free (Hobby) es suficiente para demo y soporta scale-to-zero.
+**Historia de host:**
+- Railway: descartado, trial expirado.
+- Fly.io: descartado, requería tarjeta de crédito desde el primer recurso (sin tier free real desde 2024).
+- **Koyeb (actual):** tier free legítimo sin tarjeta — 1 nano service, 512 MB RAM, 0.1 vCPU, Docker, scale-to-zero.
 
 ## Pre-requisitos
 
-- CLIs instaladas: `fly` (0.4+), `vercel` (50.x+), `gh`.
-- Cuentas activas en Fly.io y Vercel.
-- `fly auth login` (browser-auth) y `vercel login` previamente hechos.
+- CLIs instaladas: `koyeb` (5.10+), `vercel` (50.x+), `gh`.
+- Cuentas activas en Koyeb (github.com OAuth recomendado) y Vercel.
+- `koyeb login` y `vercel login` previamente hechos.
 
-## Paso 1 — Backend en Fly.io
+## Paso 1 — Backend en Koyeb
 
 ```bash
 cd /Users/Marx/Projects/solarscan-mx
 
-# Launch app desde fly.toml existente (no genera uno nuevo).
-fly launch --no-deploy --copy-config --name solarscan-mx-api --region qro
+# Crear app desde manifest.
+koyeb app init solarscan-mx --file koyeb.yaml
 
-# Crear volumen persistente para cache PVGIS (1 GB suficiente).
-fly volumes create pvgis_cache --size 1 --region qro --yes
+# Validar deploy — tarda ~6-10 min (GDAL infla el build).
+koyeb service logs solarscan-mx/api --follow
 
-# Deploy. Tarda ~5-8 min por GDAL.
-fly deploy
+# Cuando el log muestre "Uvicorn running on http://0.0.0.0:8000":
+koyeb service get solarscan-mx/api -o json | jq -r '.public_domain // .domains[0].name'
+# → solarscan-mx-<random>.koyeb.app
 
 # Validar
-fly status
-curl https://solarscan-mx-api.fly.dev/health
+curl https://<koyeb-domain>/health
 # {"status":"ok","service":"solarscan-mx"}
 ```
 
@@ -40,12 +42,12 @@ curl https://solarscan-mx-api.fly.dev/health
 ```bash
 cd /Users/Marx/Projects/solarscan-mx/web
 
-# Linkear proyecto a Vercel
+# Linkear proyecto
 vercel link --yes
 
-# Setear env var apuntando a Fly.io
+# Setear env var apuntando a Koyeb
 vercel env add NEXT_PUBLIC_API_BASE production
-# Pegar: https://solarscan-mx-api.fly.dev
+# Pegar: https://<koyeb-domain>
 
 # Deploy
 vercel --prod
@@ -64,11 +66,13 @@ curl -I https://<vercel-domain>/evaluacion
 ```bash
 cd /Users/Marx/Projects/solarscan-mx
 
-# Actualizar Fly.io con dominio Vercel real
-fly secrets set SOLARSCAN_ALLOWED_ORIGINS="https://<vercel-domain>,https://*.vercel.app"
+# Editar koyeb.yaml: cambiar SOLARSCAN_ALLOWED_ORIGINS al dominio Vercel real.
+# Luego:
+koyeb service update solarscan-mx/api --file koyeb.yaml
 
-# Trigger redeploy backend (secrets cambian → restart automático)
-fly deploy
+# O via CLI directa:
+koyeb service update solarscan-mx/api \
+  --env SOLARSCAN_ALLOWED_ORIGINS=https://<vercel-domain>,https://*.vercel.app
 ```
 
 Validar end-to-end:
@@ -80,46 +84,44 @@ Validar end-to-end:
 
 | Servicio | Plan | Costo mensual |
 |---|---|---|
-| Fly.io | Hobby (free $5 crédito) | $0 con scale-to-zero |
-| Vercel Hobby | Free (no commercial) | $0 |
+| Koyeb | Hobby Starter (free) | $0 |
+| Vercel | Hobby (free) | $0 |
 
-Total: **$0/mes** mientras se mantenga el uso bajo.
-Si tráfico sube, Fly.io factura por máquina-hora (~$2-5/mes para 1 vm 512mb 24/7).
+Total: **$0/mes**. Sin tarjeta requerida.
+
+Si el tráfico sube y necesitas más recursos: Koyeb "Starter" $2/mes nano.
 
 ## CORS — bug típico
 
 Si el experto reporta "no funciona", revisar:
-1. `SOLARSCAN_ALLOWED_ORIGINS` en Fly.io contiene el dominio Vercel exacto (sin trailing slash, con `https://`).
+1. `SOLARSCAN_ALLOWED_ORIGINS` en Koyeb contiene el dominio Vercel exacto (sin trailing slash, con `https://`).
 2. Devtools → Network → request a `/v1/expert-estimate` debe tener `Origin: https://<vercel>` y response `Access-Control-Allow-Origin: https://<vercel>`.
-3. Vercel hace preview deploys con dominio diferente cada push — Fly debe incluir `https://*.vercel.app` en allowed origins.
+3. Vercel hace preview deploys con dominio diferente cada push — Koyeb debe incluir `https://*.vercel.app` en allowed origins.
 
 ## Cache PVGIS-TMY
 
-Cada llamada a `/estimate` o `/v1/expert-estimate` descarga TMY de PVGIS la primera vez para esa lat/lon (~3-5 segundos), luego cachea localmente en `/cache`. Fly.io monta el volumen `pvgis_cache` — el cache sobrevive a redeploys.
+Cada llamada a `/estimate` o `/v1/expert-estimate` descarga TMY de PVGIS la primera vez (~3-5 s), luego cachea en `/cache`. **Importante en Koyeb free**: el disco es efímero — al hacer redeploy o cuando la VM se reinicia, el cache se borra. Aceptable para demo; producción real necesitaría Postgres/S3 para cache persistente.
 
 ## Scale-to-zero
 
-`fly.toml` está configurado con `auto_stop_machines = "stop"` y
-`min_machines_running = 0`. Si no hay tráfico por 5-10 min, la máquina
-se apaga (cero costo). Primera request post-stop tarda ~5-10s en
-arrancar (cold start con GDAL). Para evitarlo durante demo en vivo,
-temporalmente:
+`koyeb.yaml` tiene `scalings.min = 0` → la máquina se apaga tras ~5 min sin tráfico. Primera request post-stop tarda ~10-30 s (cold start con GDAL).
 
+Para evitarlo durante demo en vivo:
 ```bash
-fly scale count 1 --region qro
+koyeb service update solarscan-mx/api --min-scale 1
 ```
 
 Y al terminar:
 ```bash
-fly scale count 0 --region qro
+koyeb service update solarscan-mx/api --min-scale 0
 ```
 
 ## Rollback
 
 ```bash
 # Backend
-fly releases                 # listar
-fly releases rollback <id>   # rollback a versión anterior
+koyeb deployment list --service solarscan-mx/api
+koyeb service redeploy solarscan-mx/api --deployment <id-anterior>
 
 # Frontend
 vercel rollback <deployment-id>
@@ -127,8 +129,8 @@ vercel rollback <deployment-id>
 
 ## Recreación desde cero
 
-Si pierdes los proyectos Fly.io/Vercel, todo el config está en el repo:
-- `fly.toml` → app config + región + volume + healthcheck + concurrency
+Si pierdes los proyectos Koyeb/Vercel, todo el config está en el repo:
+- `koyeb.yaml` → app config completo
 - `Dockerfile.api` → imagen API completa con GDAL
 - `web/vercel.json` → framework Next.js
 - `.env.example` → env vars documentadas
