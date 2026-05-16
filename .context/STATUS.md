@@ -1,5 +1,6 @@
 # STATUS — solarscan-mx
-**Última actualización:** 2026-05-16 (post Sprint E expert-eval) | **Fase:** producción-ready · 4 capas acumuladas: 8+4+6+7+4+5 sprints
+**Última actualización:** 2026-05-16 (post /audit-full) | **Fase:** producción-ready · score audit 79/100
+**Audit full:** `.context/AUDIT-FULL-2026-05-16.md` · Gemini ajusta a ~65 por calidad de dominio PV
 
 ## Resumen
 Branch `feature/landing-eval-experto-2026-05-16` completa 5 sprints
