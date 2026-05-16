@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="solarscan-mx maskable">
+  <!-- maskable: contenido en la safe zone 80% (40px..472px) -->
+  <rect width="512" height="512" fill="#059669"/>
+  <circle cx="256" cy="220" r="48" fill="#fbbf24" stroke="#f59e0b" stroke-width="4"/>
+  <g stroke="#fbbf24" stroke-width="8" stroke-linecap="round">
+    <line x1="256" y1="148" x2="256" y2="120"/>
+    <line x1="256" y1="320" x2="256" y2="292"/>
+    <line x1="184" y1="220" x2="156" y2="220"/>
+    <line x1="356" y1="220" x2="328" y2="220"/>
+  </g>
+  <g transform="translate(160 326) skewX(-15)">
+    <rect width="200" height="64" rx="4" fill="#ffffff" opacity="0.95"/>
+    <line x1="66" y1="0" x2="66" y2="64" stroke="#059669" stroke-width="2"/>
+    <line x1="133" y1="0" x2="133" y2="64" stroke="#059669" stroke-width="2"/>
+    <line x1="0" y1="32" x2="200" y2="32" stroke="#059669" stroke-width="2"/>
+  </g>
+</svg>

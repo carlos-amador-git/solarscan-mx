@@ -11,6 +11,8 @@
  * endpoint /estimate. Cuando está cerrado, no se envía nada y el response
  * trae `financial: null`.
  */
+import { useTranslations } from "next-intl";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -34,6 +36,7 @@ type Props = {
 };
 
 export function FinancialForm({ values, onChange }: Props) {
+  const t = useTranslations("financialForm");
   const set = <K extends keyof FinancialFormState>(
     key: K,
     val: FinancialFormState[K],
@@ -42,13 +45,12 @@ export function FinancialForm({ values, onChange }: Props) {
   return (
     <div className="space-y-4 rounded-md border border-emerald-100 bg-emerald-50/30 p-4">
       <p className="text-xs text-muted-foreground">
-        Defaults verificables: Banxico CETES 28d, DOF acuerdos CRE, NREL Jordan/Kurtz 2012.
-        Puedes sobrescribir cualquier valor.
+        {t("intro")}
       </p>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
           <Label htmlFor="fin-discount" className="text-xs">
-            Tasa de descuento (%)
+            {t("discountRate")}
           </Label>
           <Input
             id="fin-discount"
@@ -62,7 +64,7 @@ export function FinancialForm({ values, onChange }: Props) {
         </div>
         <div className="space-y-1">
           <Label htmlFor="fin-inflation" className="text-xs">
-            Inflación CFE anual (%)
+            {t("inflationRate")}
           </Label>
           <Input
             id="fin-inflation"
@@ -76,7 +78,7 @@ export function FinancialForm({ values, onChange }: Props) {
         </div>
         <div className="space-y-1">
           <Label htmlFor="fin-lifetime" className="text-xs">
-            Vida útil (años)
+            {t("lifetime")}
           </Label>
           <Input
             id="fin-lifetime"
@@ -90,7 +92,7 @@ export function FinancialForm({ values, onChange }: Props) {
         </div>
         <div className="space-y-1">
           <Label htmlFor="fin-degradation" className="text-xs">
-            Degradación anual (%)
+            {t("degradation")}
           </Label>
           <Input
             id="fin-degradation"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,11 @@ const LeadForm = dynamic(
   () => import("./LeadForm").then((m) => ({ default: m.LeadForm })),
   { ssr: false },
 );
+const QuoteComparison = dynamic(
+  () =>
+    import("./QuoteComparison").then((m) => ({ default: m.QuoteComparison })),
+  { ssr: false },
+);
 
 const PRESETS = [
   { name: "Nicolás Romero", lat: 19.62, lon: -99.32 },
@@ -34,6 +40,7 @@ const PRESETS = [
 ];
 
 export function EstimatorForm() {
+  const t = useTranslations("estimator");
   const [lat, setLat] = useState("19.62");
   const [lon, setLon] = useState("-99.32");
   const [capacity, setCapacity] = useState("5");
@@ -87,10 +94,10 @@ export function EstimatorForm() {
       <Card className="border-none shadow-lg">
         <CardHeader>
           <CardTitle className="text-2xl font-light tracking-tight">
-            Parámetros del sistema
+            {t("card.title")}
           </CardTitle>
           <CardDescription>
-            Coordenadas WGS84 dentro de México continental.
+            {t("card.description")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -114,18 +121,18 @@ export function EstimatorForm() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="lat">Latitud</Label>
+                <Label htmlFor="lat">{t("fields.lat")}</Label>
                 <Input id="lat" value={lat} onChange={(e) => setLat(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="lon">Longitud</Label>
+                <Label htmlFor="lon">{t("fields.lon")}</Label>
                 <Input id="lon" value={lon} onChange={(e) => setLon(e.target.value)} />
               </div>
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="text-sm">Mapa interactivo</Label>
+                <Label className="text-sm">{t("map.label")}</Label>
                 <Button
                   type="button"
                   variant="ghost"
@@ -134,7 +141,7 @@ export function EstimatorForm() {
                   aria-expanded={showMap}
                   aria-controls="location-map"
                 >
-                  {showMap ? "← Ocultar mapa" : "Elegir en mapa"}
+                  {showMap ? t("map.hide") : t("map.show")}
                 </Button>
               </div>
               {showMap && (
@@ -148,14 +155,14 @@ export function EstimatorForm() {
                     }}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Click en el mapa para fijar la ubicación. OSM &amp; CC-BY-SA.
+                    {t("map.help")}
                   </p>
                 </div>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="capacity">Capacidad instalada (kWp)</Label>
+              <Label htmlFor="capacity">{t("fields.capacity")}</Label>
               <Input
                 id="capacity"
                 type="number"
@@ -167,7 +174,7 @@ export function EstimatorForm() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="tilt">Inclinación (°)</Label>
+                <Label htmlFor="tilt">{t("fields.tilt")}</Label>
                 <Input
                   id="tilt"
                   type="number"
@@ -176,7 +183,7 @@ export function EstimatorForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="azimuth">Acimut (° desde N)</Label>
+                <Label htmlFor="azimuth">{t("fields.azimuth")}</Label>
                 <Input
                   id="azimuth"
                   type="number"
@@ -188,38 +195,40 @@ export function EstimatorForm() {
 
             <div className="space-y-3 rounded-md border bg-muted/20 p-4">
               <div className="flex items-center justify-between">
-                <Label className="text-sm">Datos CFE para calcular ahorro (opcional)</Label>
+                <Label className="text-sm">{t("cfe.label")}</Label>
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowUploader((s) => !s)}
                 >
-                  {showUploader ? "← Volver" : "📄 Usar mi recibo"}
+                  {showUploader ? t("cfe.back") : t("cfe.useReceipt")}
                 </Button>
               </div>
               {!showUploader && (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <Label htmlFor="tariff" className="text-xs">Categoría tarifaria</Label>
+                    <Label htmlFor="tariff" className="text-xs">{t("fields.tariff")}</Label>
                     <select
                       id="tariff"
                       value={tariff}
                       onChange={(e) => setTariff(e.target.value)}
                       className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
                     >
-                      <option value="">— sin calcular ahorro —</option>
-                      {["1","1A","1B","1C","1D","1E","1F","DAC"].map((t) => (
-                        <option key={t} value={t}>Tarifa {t}</option>
+                      <option value="">{t("fields.tariffPlaceholder")}</option>
+                      {["1","1A","1B","1C","1D","1E","1F","DAC"].map((cat) => (
+                        <option key={cat} value={cat}>
+                          {t("fields.tariffOption", { category: cat })}
+                        </option>
                       ))}
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="annual" className="text-xs">Consumo anual (kWh)</Label>
+                    <Label htmlFor="annual" className="text-xs">{t("fields.annual")}</Label>
                     <Input
                       id="annual"
                       type="number"
-                      placeholder="ej. 5000"
+                      placeholder={t("fields.annualPlaceholder")}
                       value={annualKwh}
                       onChange={(e) => setAnnualKwh(e.target.value)}
                     />
@@ -231,7 +240,7 @@ export function EstimatorForm() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label className="text-sm">
-                  Análisis financiero detallado (NPV / IRR)
+                  {t("financial.label")}
                 </Label>
                 <Button
                   type="button"
@@ -241,7 +250,7 @@ export function EstimatorForm() {
                   aria-expanded={showFinancial}
                   aria-controls="financial-form"
                 >
-                  {showFinancial ? "← Ocultar" : "Mostrar"}
+                  {showFinancial ? t("financial.hide") : t("financial.show")}
                 </Button>
               </div>
               {showFinancial && (
@@ -255,7 +264,7 @@ export function EstimatorForm() {
             </div>
 
             <Button type="submit" disabled={loading} size="lg" className="w-full">
-              {loading ? "Calculando…" : "Estimar generación"}
+              {loading ? t("submit.loading") : t("submit.default")}
             </Button>
           </form>
         </CardContent>
@@ -277,8 +286,7 @@ export function EstimatorForm() {
         {!showUploader && !result && !error && (
           <Card className="border-dashed bg-muted/30">
             <CardContent className="flex h-full min-h-[16rem] items-center justify-center pt-6 text-sm text-muted-foreground">
-              Ingresa parámetros y obtén una estimación con datos PVGIS y modelo
-              PVWatts (NREL).
+              {t("empty")}
             </CardContent>
           </Card>
         )}
@@ -287,7 +295,7 @@ export function EstimatorForm() {
           <Card className="border-none shadow-lg">
             <CardHeader>
               <CardTitle className="flex items-center justify-between text-2xl font-light tracking-tight">
-                <span>Resultado</span>
+                <span>{t("result.title")}</span>
                 <Badge variant="secondary" className="font-mono">
                   {result.location.lat.toFixed(2)}, {result.location.lon.toFixed(2)}
                 </Badge>
@@ -296,67 +304,67 @@ export function EstimatorForm() {
             <CardContent className="space-y-8">
               <div>
                 <div className="text-sm uppercase tracking-widest text-muted-foreground">
-                  Generación anual
+                  {t("result.annualGeneration")}
                 </div>
                 <div className="font-[family-name:var(--font-mono)] text-5xl font-bold tabular-nums">
                   {result.pv.annual_kwh.toLocaleString("es-MX")}
                 </div>
-                <div className="mt-1 text-sm text-muted-foreground">kWh / año</div>
+                <div className="mt-1 text-sm text-muted-foreground">{t("result.unitKwh")}</div>
               </div>
 
               <div className="grid grid-cols-2 gap-6 border-t pt-6">
                 <div>
                   <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    Yield específico
+                    {t("result.specificYield")}
                   </div>
                   <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
                     {result.pv.specific_yield_kwh_per_kw.toFixed(0)}
                   </div>
-                  <div className="text-xs text-muted-foreground">kWh / kWp</div>
+                  <div className="text-xs text-muted-foreground">{t("result.specificYieldUnit")}</div>
                 </div>
                 <div>
                   <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    Factor de planta
+                    {t("result.capacityFactor")}
                   </div>
                   <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
                     {(result.pv.capacity_factor * 100).toFixed(1)}%
                   </div>
-                  <div className="text-xs text-muted-foreground">capacity factor</div>
+                  <div className="text-xs text-muted-foreground">{t("result.capacityFactorUnit")}</div>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-6 border-t pt-6">
                 <div>
                   <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    Paneles recomendados
+                    {t("result.panelsRecommended")}
                   </div>
                   <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
                     {result.system.panels_recommended}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    de {result.system.panel_watts_assumed} Wp c/u
+                    {t("result.panelsOf", { watts: result.system.panel_watts_assumed })}
                   </div>
                 </div>
                 <div>
                   <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    Inversión orientativa
+                    {t("result.investmentLabel")}
                   </div>
                   <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
                     ${(result.investment.low_mxn / 1000).toFixed(0)}k–
                     ${(result.investment.high_mxn / 1000).toFixed(0)}k
                   </div>
-                  <div className="text-xs text-muted-foreground">MXN turnkey</div>
+                  <div className="text-xs text-muted-foreground">{t("result.investmentUnit")}</div>
                 </div>
               </div>
 
               {result.payback && (
                 <div className="rounded-md border border-emerald-200 bg-emerald-50/50 p-4">
                   <div className="text-xs uppercase tracking-widest text-emerald-900">
-                    Retorno de inversión
+                    {t("result.payback")}
                   </div>
                   <div className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums text-emerald-900">
                     {result.payback.payback_years_low.toFixed(1)}–
-                    {result.payback.payback_years_high.toFixed(1)} años
+                    {result.payback.payback_years_high.toFixed(1)} {t("result.paybackYears")}
                   </div>
                   <div className="mt-1 text-xs text-emerald-800/80">
                     {result.payback.note}
@@ -367,7 +375,7 @@ export function EstimatorForm() {
               {result.financial && (
                 <div className="space-y-3 rounded-md border bg-muted/30 p-4">
                   <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    Análisis financiero
+                    {t("result.financialTitle")}
                   </div>
                   <div className="grid grid-cols-3 gap-4">
                     <div>
@@ -375,7 +383,7 @@ export function EstimatorForm() {
                       <div className="font-[family-name:var(--font-mono)] text-lg font-medium tabular-nums">
                         ${(result.financial.npv_mxn / 1000).toFixed(0)}k
                       </div>
-                      <div className="text-[10px] text-muted-foreground">MXN @ año 0</div>
+                      <div className="text-[10px] text-muted-foreground">{t("result.financialMxnYear0")}</div>
                     </div>
                     <div>
                       <div className="text-xs text-muted-foreground">IRR</div>
@@ -384,27 +392,27 @@ export function EstimatorForm() {
                           ? `${result.financial.irr_percent.toFixed(1)}%`
                           : "—"}
                       </div>
-                      <div className="text-[10px] text-muted-foreground">anual</div>
+                      <div className="text-[10px] text-muted-foreground">{t("result.financialIrrUnit")}</div>
                     </div>
                     <div>
-                      <div className="text-xs text-muted-foreground">Breakeven</div>
+                      <div className="text-xs text-muted-foreground">{t("result.financialBreakeven")}</div>
                       <div className="font-[family-name:var(--font-mono)] text-lg font-medium tabular-nums">
                         {result.financial.breakeven_year != null
-                          ? `año ${result.financial.breakeven_year}`
+                          ? t("result.financialBreakevenYear", { year: result.financial.breakeven_year })
                           : "—"}
                       </div>
                       <div className="text-[10px] text-muted-foreground">
-                        de {result.financial.system_lifetime_years_used}
+                        {t("result.financialBreakevenOf", { total: result.financial.system_lifetime_years_used })}
                       </div>
                     </div>
                   </div>
                   <details className="text-xs text-muted-foreground">
-                    <summary className="cursor-pointer">Asunciones usadas</summary>
+                    <summary className="cursor-pointer">{t("result.assumptionsTitle")}</summary>
                     <ul className="mt-2 space-y-0.5 pl-4">
-                      <li>Tasa descuento: {(result.financial.discount_rate_used * 100).toFixed(1)}%</li>
-                      <li>Inflación CFE: {(result.financial.electricity_inflation_rate_used * 100).toFixed(1)}%</li>
-                      <li>Vida útil: {result.financial.system_lifetime_years_used} años</li>
-                      <li>Degradación: {(result.financial.annual_degradation_used * 100).toFixed(2)}%/año</li>
+                      <li>{t("result.discountRate")}: {(result.financial.discount_rate_used * 100).toFixed(1)}%</li>
+                      <li>{t("result.cfeInflation")}: {(result.financial.electricity_inflation_rate_used * 100).toFixed(1)}%</li>
+                      <li>{t("result.lifetime")}: {result.financial.system_lifetime_years_used} {t("result.lifetimeYears")}</li>
+                      <li>{t("result.degradation")}: {(result.financial.annual_degradation_used * 100).toFixed(2)}{t("result.degradationPerYear")}</li>
                     </ul>
                     <p className="mt-2">{result.financial.source}</p>
                   </details>
@@ -415,11 +423,11 @@ export function EstimatorForm() {
 
               <details className="rounded-md bg-muted/30 p-3 text-xs text-muted-foreground">
                 <summary className="cursor-pointer font-medium text-foreground">
-                  ¿De dónde vienen estos números?
+                  {t("result.whereFromTitle")}
                 </summary>
                 <div className="mt-2 space-y-1.5 pl-1">
-                  <div><span className="font-medium">Paneles:</span> {result.system.source}</div>
-                  <div><span className="font-medium">Inversión:</span> {result.investment.source}</div>
+                  <div><span className="font-medium">{t("result.panelsSourceLabel")}:</span> {result.system.source}</div>
+                  <div><span className="font-medium">{t("result.investmentSourceLabel")}:</span> {result.investment.source}</div>
                 </div>
               </details>
 
@@ -428,6 +436,26 @@ export function EstimatorForm() {
                   {result.economics.note}
                 </div>
               )}
+
+              <QuoteComparison
+                ourEstimate={{
+                  capacity_kw:
+                    parseFloat(capacity) ||
+                    (result.system.panels_recommended *
+                      result.system.panel_watts_assumed) /
+                      1000,
+                  investment_mxn:
+                    (result.investment.low_mxn + result.investment.high_mxn) /
+                    2,
+                  panels: result.system.panels_recommended,
+                  payback_years:
+                    result.payback != null
+                      ? (result.payback.payback_years_low +
+                          result.payback.payback_years_high) /
+                        2
+                      : 0,
+                }}
+              />
 
               <LeadForm
                 initialCapacityKw={parseFloat(capacity) || undefined}

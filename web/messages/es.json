@@ -1,0 +1,175 @@
+{
+  "header": {
+    "tag": "solarscan-mx · pre-alpha",
+    "title": "Potencial solar para techos",
+    "titleEmphasis": "en México",
+    "subtitle": "Estima la generación fotovoltaica anual de un sistema en cualquier punto del país con datos meteorológicos PVGIS y el modelo PVWatts del NREL.",
+    "footer": "MD Consultoría TI · Apache 2.0"
+  },
+  "languageToggle": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "English"
+  },
+  "trustCard": {
+    "heading": "Por qué confiar en este estimador",
+    "subtitle": "Tres compromisos verificables que nos diferencian del resto de calculadoras solares en México.",
+    "pillars": {
+      "openSource": {
+        "title": "Código abierto",
+        "body": "Cada cálculo es auditable. Stack 100% open source (pvlib NREL, PVGIS, OSMnx).",
+        "cta": "Ver repositorio"
+      },
+      "officialSources": {
+        "title": "Fuentes oficiales",
+        "body": "Tarifas CFE del Acuerdo CRE A/064/2018 (DOF). Cada fila del dataset cita su fuente.",
+        "cta": "Ver dataset"
+      },
+      "publicApi": {
+        "title": "API pública",
+        "body": "Integra estimaciones en tu sitio sin pagar Aurora Solar. FastAPI + OpenAPI auto-docs.",
+        "cta": "Documentación"
+      }
+    }
+  },
+  "estimator": {
+    "card": {
+      "title": "Parámetros del sistema",
+      "description": "Coordenadas WGS84 dentro de México continental."
+    },
+    "fields": {
+      "lat": "Latitud",
+      "lon": "Longitud",
+      "capacity": "Capacidad instalada (kWp)",
+      "tilt": "Inclinación (°)",
+      "azimuth": "Acimut (° desde N)",
+      "tariff": "Categoría tarifaria",
+      "tariffPlaceholder": "— sin calcular ahorro —",
+      "tariffOption": "Tarifa {category}",
+      "annual": "Consumo anual (kWh)",
+      "annualPlaceholder": "ej. 5000"
+    },
+    "map": {
+      "label": "Mapa interactivo",
+      "show": "Elegir en mapa",
+      "hide": "← Ocultar mapa",
+      "help": "Click en el mapa para fijar la ubicación. OSM & CC-BY-SA.",
+      "loading": "Cargando mapa…"
+    },
+    "cfe": {
+      "label": "Datos CFE para calcular ahorro (opcional)",
+      "useReceipt": "📄 Usar mi recibo",
+      "back": "← Volver"
+    },
+    "financial": {
+      "label": "Análisis financiero detallado (NPV / IRR)",
+      "show": "Mostrar",
+      "hide": "← Ocultar"
+    },
+    "submit": {
+      "default": "Estimar generación",
+      "loading": "Calculando…"
+    },
+    "empty": "Ingresa parámetros y obtén una estimación con datos PVGIS y modelo PVWatts (NREL).",
+    "result": {
+      "title": "Resultado",
+      "annualGeneration": "Generación anual",
+      "unitKwh": "kWh / año",
+      "specificYield": "Yield específico",
+      "specificYieldUnit": "kWh / kWp",
+      "capacityFactor": "Factor de planta",
+      "capacityFactorUnit": "capacity factor",
+      "panelsRecommended": "Paneles recomendados",
+      "panelsOf": "de {watts} Wp c/u",
+      "investmentLabel": "Inversión orientativa",
+      "investmentUnit": "MXN turnkey",
+      "payback": "Retorno de inversión",
+      "paybackYears": "años",
+      "financialTitle": "Análisis financiero",
+      "financialMxnYear0": "MXN @ año 0",
+      "financialIrrUnit": "anual",
+      "financialBreakeven": "Breakeven",
+      "financialBreakevenYear": "año {year}",
+      "financialBreakevenOf": "de {total}",
+      "assumptionsTitle": "Asunciones usadas",
+      "discountRate": "Tasa descuento",
+      "cfeInflation": "Inflación CFE",
+      "lifetime": "Vida útil",
+      "lifetimeYears": "años",
+      "degradation": "Degradación",
+      "degradationPerYear": "%/año",
+      "whereFromTitle": "¿De dónde vienen estos números?",
+      "panelsSourceLabel": "Paneles",
+      "investmentSourceLabel": "Inversión"
+    }
+  },
+  "financialForm": {
+    "intro": "Defaults verificables: Banxico CETES 28d, DOF acuerdos CRE, NREL Jordan/Kurtz 2012. Puedes sobrescribir cualquier valor.",
+    "discountRate": "Tasa de descuento (%)",
+    "inflationRate": "Inflación CFE anual (%)",
+    "lifetime": "Vida útil (años)",
+    "degradation": "Degradación anual (%)"
+  },
+  "leadForm": {
+    "heading": "¿Quieres conectar con un instalador? (opcional)",
+    "intro": "Form opcional. Compartirás tus datos solo si decides enviarlos. Sin consentimiento, no guardamos nada.",
+    "name": "Nombre",
+    "state": "Estado",
+    "email": "Email",
+    "phone": "Teléfono",
+    "message": "Mensaje (opcional)",
+    "messagePlaceholder": "Ej. Me interesa una cotización para mi casa en Nicolás Romero…",
+    "consentPrefix": "Acepto el tratamiento de mis datos según el ",
+    "consentLink": "Aviso de Privacidad",
+    "consentSuffix": " (LFPDPPP v{version}). Sin storage por default.",
+    "errorConsent": "Debes aceptar el Aviso de Privacidad para enviar tus datos.",
+    "errorContact": "Proporciona email o teléfono para que podamos contactarte.",
+    "submit": "Enviar",
+    "submitting": "Enviando…",
+    "ackTitle": "Gracias por tu interés",
+    "ackMemoryOnly": "tus datos NO fueron persistidos en este servidor.",
+    "ackForwarded": "tus datos fueron enviados al operador para contactarte.",
+    "ackPolicyPrefix": "Política de datos: "
+  },
+  "disclaimer": {
+    "headerPrefix": "Estimación preliminar — diferencia esperada ",
+    "headerRange": "+13% a +33%",
+    "headerSuffix": " vs PVGIS server-side",
+    "body1": "El cálculo usa el motor pvwatts_chain local basado en pvlib (NREL). En las tres ciudades de calibración encontramos un sesgo positivo frente al servicio server-side de PVGIS: +13% CDMX y Mérida, +33% Tijuana.",
+    "body2": "La magnitud es suficiente para que recomendemos esperar al diagnóstico de un experto en física fotovoltaica antes de tomar decisiones de inversión basadas únicamente en este número. Mientras tanto, considera el resultado como un techo optimista y descuenta entre 13% y 33% para obtener una banda conservadora.",
+    "source": "Fuente: .context/REVISION-MODELOS-PV.md · Pendiente: P0.3 revisión por experto humano."
+  },
+  "quoteComparison": {
+    "heading": "Comparar contra cotizaciones de instaladores",
+    "intro": "Demo: 3 cotizaciones públicas tipo del mercado mexicano (Junio 2025) para que veas órdenes de magnitud. No son ofertas reales: añade la tuya para comparar contra nuestra estimación.",
+    "demoBadge": "demo data",
+    "yourEstimate": "Nuestra estimación",
+    "addCta": "Añadir mi cotización",
+    "addHeading": "Añadir cotización propia",
+    "fieldInstaller": "Nombre del instalador",
+    "fieldCapacity": "Capacidad (kWp)",
+    "fieldPrice": "Precio total (MXN)",
+    "fieldPanels": "Paneles",
+    "fieldPayback": "Payback (años)",
+    "fieldWarranty": "Garantía (años)",
+    "fieldSource": "Fuente (URL o nota)",
+    "fieldSourcePlaceholder": "ej. cotización pdf 2025-04-12 — solar.mx/cot/123",
+    "save": "Añadir a la comparativa",
+    "cancel": "Cancelar",
+    "remove": "Quitar",
+    "errorRequired": "Llena al menos instalador, capacidad y precio.",
+    "errorPositive": "Capacidad y precio deben ser positivos.",
+    "tableHeaders": {
+      "source": "Fuente",
+      "capacity": "Capacidad",
+      "price": "Precio",
+      "pricePerKw": "MXN / kWp",
+      "panels": "Paneles",
+      "payback": "Payback",
+      "warranty": "Garantía"
+    },
+    "yearsShort": "años",
+    "panelsCount": "{count} paneles",
+    "disclaimer": "Las 3 filas demo provienen de cotizaciones públicas anonimizadas y NO constituyen recomendación. Cita la fuente cuando añadas la tuya."
+  }
+}
