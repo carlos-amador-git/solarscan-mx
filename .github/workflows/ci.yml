@@ -174,16 +174,26 @@ jobs:
         run: docker compose build
       - name: Start stack
         run: docker compose up -d
-      - name: Wait for healthy
+      - name: Wait for both services to respond
         run: |
-          for i in {1..40}; do
-            if docker compose ps --format json | grep -q '"Health":"healthy"'; then
-              echo "API healthy"; break
+          # Espera independiente para api y web — no fiarse de docker healthchecks
+          # porque el web container no tiene tiempo suficiente con sleep 5.
+          for i in {1..60}; do
+            api_ok=$(curl -sf http://127.0.0.1:8000/health -o /dev/null && echo 1 || echo 0)
+            web_ok=$(curl -sf http://127.0.0.1:3000 -o /dev/null && echo 1 || echo 0)
+            if [ "$api_ok" = "1" ] && [ "$web_ok" = "1" ]; then
+              echo "Both ready after ${i} polls"
+              docker compose ps
+              break
             fi
-            sleep 5
+            if [ "$i" = "60" ]; then
+              echo "TIMEOUT — api=$api_ok web=$web_ok"
+              docker compose ps
+              docker compose logs --tail 60
+              exit 1
+            fi
+            sleep 3
           done
-          # Verifica que ambos servicios estén Up (web no tiene health pero hacemos curl)
-          docker compose ps
       - name: Run smoke test
         run: bash scripts/docker_smoke_test.sh
       - name: Tail logs on failure
