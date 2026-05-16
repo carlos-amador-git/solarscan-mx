@@ -27,6 +27,11 @@ const LeadForm = dynamic(
   () => import("./LeadForm").then((m) => ({ default: m.LeadForm })),
   { ssr: false },
 );
+const QuoteComparison = dynamic(
+  () =>
+    import("./QuoteComparison").then((m) => ({ default: m.QuoteComparison })),
+  { ssr: false },
+);
 
 const PRESETS = [
   { name: "Nicolás Romero", lat: 19.62, lon: -99.32 },
@@ -431,6 +436,26 @@ export function EstimatorForm() {
                   {result.economics.note}
                 </div>
               )}
+
+              <QuoteComparison
+                ourEstimate={{
+                  capacity_kw:
+                    parseFloat(capacity) ||
+                    (result.system.panels_recommended *
+                      result.system.panel_watts_assumed) /
+                      1000,
+                  investment_mxn:
+                    (result.investment.low_mxn + result.investment.high_mxn) /
+                    2,
+                  panels: result.system.panels_recommended,
+                  payback_years:
+                    result.payback != null
+                      ? (result.payback.payback_years_low +
+                          result.payback.payback_years_high) /
+                        2
+                      : 0,
+                }}
+              />
 
               <LeadForm
                 initialCapacityKw={parseFloat(capacity) || undefined}

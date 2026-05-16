@@ -138,5 +138,38 @@
     "body1": "The calculation uses the local pvwatts_chain engine based on pvlib (NREL). In the three calibration cities we found a positive bias against PVGIS server-side: +13% in CDMX and Mérida, +33% in Tijuana.",
     "body2": "The magnitude is enough that we recommend waiting for a diagnosis from a photovoltaic physics expert before making investment decisions based solely on this number. In the meantime, treat the result as an optimistic ceiling and discount between 13% and 33% to obtain a conservative band.",
     "source": "Source: .context/REVISION-MODELOS-PV.md · Pending: P0.3 expert review."
+  },
+  "quoteComparison": {
+    "heading": "Compare against installer quotes",
+    "intro": "Demo: 3 typical public quotes from the Mexican market (June 2025) so you can see the order of magnitude. Not real offers: add yours to compare against our estimate.",
+    "demoBadge": "demo data",
+    "yourEstimate": "Our estimate",
+    "addCta": "Add my quote",
+    "addHeading": "Add your own quote",
+    "fieldInstaller": "Installer name",
+    "fieldCapacity": "Capacity (kWp)",
+    "fieldPrice": "Total price (MXN)",
+    "fieldPanels": "Panels",
+    "fieldPayback": "Payback (years)",
+    "fieldWarranty": "Warranty (years)",
+    "fieldSource": "Source (URL or note)",
+    "fieldSourcePlaceholder": "e.g. quote pdf 2025-04-12 — solar.mx/cot/123",
+    "save": "Add to comparison",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "errorRequired": "Fill at least installer, capacity and price.",
+    "errorPositive": "Capacity and price must be positive.",
+    "tableHeaders": {
+      "source": "Source",
+      "capacity": "Capacity",
+      "price": "Price",
+      "pricePerKw": "MXN / kWp",
+      "panels": "Panels",
+      "payback": "Payback",
+      "warranty": "Warranty"
+    },
+    "yearsShort": "years",
+    "panelsCount": "{count} panels",
+    "disclaimer": "The 3 demo rows come from anonymized public quotes and do NOT constitute a recommendation. Cite the source when you add yours."
   }
 }
