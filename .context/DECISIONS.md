@@ -5,6 +5,56 @@ Solo entran aquí decisiones que impactan más de un módulo o que cierran un de
 
 ---
 
+## 2026-05-15 · Plan Estratégico post-investigación de competencia (6 sprints A+B)
+
+**Decisión:** ejecutar 6 sprints cerrando brechas competitivas críticas
+detectadas en `.context/INVESTIGACION-COMPETENCIA-2026-05-15.md` sin
+sacrificar el distintivo de honestidad (open source + fuentes citables).
+
+**Sprints ejecutados:**
+- A1: paneles + payback + rango inversión con fuentes ANES/Asolmex/GIZ/AMIF
+- A2: TrustCard en home con 3 pilares (open source / fuentes / API pública)
+- B1: LocationMap Leaflet click-to-bbox lazy-loaded
+- B2: NPV/IRR + FinancialForm con defaults Banxico/CFE-DOF/NREL
+- B3: Endpoint /lead + LeadForm LFPDPPP compliant sin storage default
+- B4: Página pública /api con docs curl/JS/Python
+
+**Razón:**
+1. Investigación cubrió 10 competidores (6 MX + 4 internacionales) — el
+   gap específico que ocupamos no existía en MX simultáneamente: traza-
+   bilidad + XML CFDI + API pública + detección techos + honestidad.
+2. CEO autorizó modo autónomo "para producto de alta calidad final".
+3. Loop de verificación entre sprints: pytest + build + e2e + ruff + audit
+   mini + cross-audit interno Gemini-sustituto.
+
+**Datos invented prohibidos:**
+- Rango MXN/kWp: ANES/Asolmex/GIZ/AMIF (2020) + benchmarks públicos 2025.
+- Tasa de descuento: Banxico CETES 28d.
+- Inflación CFE: DOF acuerdos CRE 2018-2025.
+- Degradación panel: NREL Jordan & Kurtz 2012.
+- Panel default 550 Wp: Tier-1 mono 2025 mercado MX (Jinko/Trina/JA/Canadian).
+
+**Consecuencias:**
+- 402 Python tests (era 257 baseline /sprint-implement, +145 acumulado).
+- 3 E2E specs (era 2, +1 para /api page).
+- Lighthouse desktop 100/100/100/100, mobile 97/100/100/100 (> target 95).
+- Bundle home 164→167 kB (Leaflet+forms lazy-loaded para evitar regresión).
+- Audit Score 94/100 mantenido (sin regresiones).
+- 6 brechas cerradas vs investigación.
+
+**Trade-offs aceptados:**
+- /lead endpoint sin storage por default es deliberadamente "menos útil"
+  para el operador que un lead-gen tradicional. Trade-off por compliance
+  LFPDPPP estricta + distintivo de honestidad.
+- Marker Leaflet vía CDN unpkg (24 KB) — alternativa a auto-host de PNGs.
+
+**Referencias:**
+- `.context/PLAN-ESTRATEGICO-2026-05-15.md`
+- `.context/INVESTIGACION-COMPETENCIA-2026-05-15.md`
+- `docs/lighthouse-2026-05-15-final-summary.json`
+
+---
+
 ## 2026-05-08 · Pivote ingesta a XML CFDI local (sin LLM)
 
 **Decisión:** eliminar dependencia de Anthropic API en el extractor de recibos.
