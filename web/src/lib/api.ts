@@ -9,6 +9,27 @@ export type EstimateRequest = {
   azimuth_deg: number;
 };
 
+export type SystemRecommendation = {
+  panels_recommended: number;
+  panel_watts_assumed: number;
+  source: string;
+};
+
+export type InvestmentRange = {
+  low_mxn: number;
+  mid_mxn: number;
+  high_mxn: number;
+  range_per_kwp_mxn_low: number;
+  range_per_kwp_mxn_high: number;
+  source: string;
+};
+
+export type Payback = {
+  payback_years_low: number;
+  payback_years_high: number;
+  note: string;
+};
+
 export type EstimateResponse = {
   location: { lat: number; lon: number };
   pv: {
@@ -16,9 +37,16 @@ export type EstimateResponse = {
     specific_yield_kwh_per_kw: number;
     capacity_factor: number;
   };
+  system: SystemRecommendation;
+  investment: InvestmentRange;
+  payback: Payback | null;
   economics: {
     annual_savings_mxn: number | null;
+    annual_bill_without_pv_mxn?: number | null;
+    annual_bill_with_pv_mxn?: number | null;
     tariff_category: string | null;
+    dac_region?: string | null;
+    tariff_dataset_source?: string | null;
     note: string | null;
   };
 };

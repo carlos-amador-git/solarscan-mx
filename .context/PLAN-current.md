@@ -142,3 +142,34 @@ BLOQUEOS HUMANOS (no Claude):
 4. Diferir item P0/P1 → exige justificación en P3
 5. Nuevo pendiente descubierto durante ejecución → al plan, no al éter
 6. Si CFDI v3.3 aparece en datos reales → P0.1 amplía cobertura, no se ignora
+
+---
+
+## Adendum 2026-05-15 · Plan Estratégico post-investigación competencia
+
+**Plan activo:** `.context/PLAN-ESTRATEGICO-2026-05-15.md` (referencia completa).
+**Base de investigación:** `.context/INVESTIGACION-COMPETENCIA-2026-05-15.md` (10 competidores).
+
+**Distintivo elegido:** "El estimador solar más honesto y trazable de México. Open source, datos oficiales verificables, API pública gratuita."
+
+**Ejecución autónoma (orden fijo):**
+
+| # | Sprint | Objetivo | Esfuerzo | Criterio aceptación |
+|---|--------|----------|---------:|---------------------|
+| A1 | Outputs paneles + payback + costo | `api/schemas.py`, `api/main.py`, frontend result card | 1.5h | Response añade 3 campos, tests verdes, fuente costo MXN/kWp citada |
+| A2 | TrustCard en home | `web/app/page.tsx`, nuevo `TrustCard.tsx` | 1h | 3 íconos lucide-react, sin emojis, Lighthouse a11y 100 |
+| B1 | Mapa Leaflet click-to-bbox | `LocationMap.tsx` integrado a EstimatorForm | 4h | Click pre-llena lat/lon, bundle <180 kB con dynamic import |
+| B2 | NPV/IRR con inputs financieros | `economics/financial.py`, `FinancialForm.tsx` | 3h | Tests `test_npv_irr.py`, defaults documentados |
+| B3 | Form opcional "Conectar con instalador" | `api/lead.py`, `LeadForm.tsx` | 2h | LFPDPPP compliant, consent obligatorio, sin storage default |
+| B4 | Página `/api` con docs públicas | `web/app/api/page.tsx` | 2h | Ejemplos curl/JS/Python testeados, links a /docs FastAPI |
+
+**Loop de verificación entre sprints:** `pytest` + `npm run build` + `npm run e2e` + `ruff check` + audit mini (score ≥94) + commit con Co-Authored-By.
+
+**Target final:** audit ≥96/100, tests ≥300, Lighthouse mobile ≥95 mantenido.
+
+**Pre-flight self-review (sustituto Gemini cross-audit):**
+- ✅ Datos verificables: rango MXN/kWp citará ANES o CFE; sin invenciones.
+- ✅ LFPDPPP: lead form sin storage por defecto, consent obligatorio.
+- ✅ Bundle budget: 164 kB hoy + Leaflet ~150 kB → riesgo. Mitigación: `next/dynamic` lazy load.
+- ⚠️ Riesgo PVGIS rate limit con NPV: NPV es cálculo puro, no requiere PVGIS extra. OK.
+- ⚠️ Card "Honestidad" en home: cuidar contraste WCAG AAA, no emojis (lucide-react).

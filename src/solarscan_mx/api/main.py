@@ -10,6 +10,7 @@ from ..detection.detect import DetectionEmptyError, detect_buildings
 from ..detection.geo_validation import OutsideMexicoError
 from ..economics.billing import annual_savings_with_pv_mxn, get_default_dataset
 from ..economics.cfe_tariffs import TariffCategory
+from ..economics.pricing import estimate_investment, estimate_payback, recommend_system
 from ..ingestion.cfdi_parser import CFDIParseError, parse_cfdi_xmls
 from ..ingestion.privacy import AVISO_PRIVACIDAD_TEXT, AvisoPrivacidad
 from ..ingestion.schemas import CFEReceiptExtraction, ConsumptionPeriod
@@ -21,8 +22,11 @@ from .schemas import (
     EconomicsPayload,
     EstimateRequest,
     EstimateResponse,
+    InvestmentRangePayload,
     ManualIngestRequest,
+    PaybackPayload,
     PVResultPayload,
+    SystemRecommendationPayload,
 )
 
 # Tamaño máximo TOTAL del request multi-XML.
@@ -134,6 +138,17 @@ def estimate(req: EstimateRequest) -> EstimateResponse:
         dac_region=req.dac_region,
     )
 
+    system_rec = recommend_system(req.capacity_kw)
+    investment = estimate_investment(req.capacity_kw)
+    payback_payload: PaybackPayload | None = None
+    if economics.annual_savings_mxn and economics.annual_savings_mxn > 0:
+        payback = estimate_payback(economics.annual_savings_mxn, investment)
+        payback_payload = PaybackPayload(
+            payback_years_low=payback.payback_years_low,
+            payback_years_high=payback.payback_years_high,
+            note=payback.note,
+        )
+
     return EstimateResponse(
         location={"lat": req.lat, "lon": req.lon},
         pv=PVResultPayload(
@@ -141,6 +156,20 @@ def estimate(req: EstimateRequest) -> EstimateResponse:
             specific_yield_kwh_per_kw=round(pv_result.specific_yield_kwh_per_kw, 1),
             capacity_factor=round(pv_result.capacity_factor, 4),
         ),
+        system=SystemRecommendationPayload(
+            panels_recommended=system_rec.panels_recommended,
+            panel_watts_assumed=system_rec.panel_watts_assumed,
+            source=system_rec.source,
+        ),
+        investment=InvestmentRangePayload(
+            low_mxn=investment.low_mxn,
+            mid_mxn=investment.mid_mxn,
+            high_mxn=investment.high_mxn,
+            range_per_kwp_mxn_low=investment.range_per_kwp_mxn_low,
+            range_per_kwp_mxn_high=investment.range_per_kwp_mxn_high,
+            source=investment.source,
+        ),
+        payback=payback_payload,
         economics=economics,
     )
 

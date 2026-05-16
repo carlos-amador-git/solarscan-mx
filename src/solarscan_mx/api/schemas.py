@@ -64,11 +64,41 @@ class EconomicsPayload(BaseModel):
     note: str | None = None
 
 
+class SystemRecommendationPayload(BaseModel):
+    """Tamaño físico recomendado del sistema (siempre se devuelve)."""
+
+    panels_recommended: int = Field(..., description="Número de paneles necesarios")
+    panel_watts_assumed: int = Field(..., description="Potencia por panel (Wp) asumida")
+    source: str = Field(..., description="Cita pública de la asunción de potencia/panel")
+
+
+class InvestmentRangePayload(BaseModel):
+    """Rango orientativo de inversión total (no es cotización)."""
+
+    low_mxn: float
+    mid_mxn: float
+    high_mxn: float
+    range_per_kwp_mxn_low: float
+    range_per_kwp_mxn_high: float
+    source: str
+
+
+class PaybackPayload(BaseModel):
+    """Payback simple en años (low = inversión baja / ahorro)."""
+
+    payback_years_low: float
+    payback_years_high: float
+    note: str
+
+
 class EstimateResponse(BaseModel):
     """Respuesta consolidada del estimador."""
 
     location: dict[str, float]
     pv: PVResultPayload
+    system: SystemRecommendationPayload
+    investment: InvestmentRangePayload
+    payback: PaybackPayload | None = None
     economics: EconomicsPayload
 
 

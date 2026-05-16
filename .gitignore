@@ -38,3 +38,4 @@ web/playwright-report/
 
 # Logs
 *.log
+.claude/worktrees/

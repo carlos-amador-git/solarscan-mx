@@ -245,7 +245,56 @@ export function EstimatorForm() {
                 </div>
               </div>
 
+              <div className="grid grid-cols-2 gap-6 border-t pt-6">
+                <div>
+                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                    Paneles recomendados
+                  </div>
+                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                    {result.system.panels_recommended}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    de {result.system.panel_watts_assumed} Wp c/u
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                    Inversión orientativa
+                  </div>
+                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                    ${(result.investment.low_mxn / 1000).toFixed(0)}k–
+                    ${(result.investment.high_mxn / 1000).toFixed(0)}k
+                  </div>
+                  <div className="text-xs text-muted-foreground">MXN turnkey</div>
+                </div>
+              </div>
+
+              {result.payback && (
+                <div className="rounded-md border border-emerald-200 bg-emerald-50/50 p-4">
+                  <div className="text-xs uppercase tracking-widest text-emerald-900">
+                    Retorno de inversión
+                  </div>
+                  <div className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums text-emerald-900">
+                    {result.payback.payback_years_low.toFixed(1)}–
+                    {result.payback.payback_years_high.toFixed(1)} años
+                  </div>
+                  <div className="mt-1 text-xs text-emerald-800/80">
+                    {result.payback.note}
+                  </div>
+                </div>
+              )}
+
               <EstimateDisclaimer />
+
+              <details className="rounded-md bg-muted/30 p-3 text-xs text-muted-foreground">
+                <summary className="cursor-pointer font-medium text-foreground">
+                  ¿De dónde vienen estos números?
+                </summary>
+                <div className="mt-2 space-y-1.5 pl-1">
+                  <div><span className="font-medium">Paneles:</span> {result.system.source}</div>
+                  <div><span className="font-medium">Inversión:</span> {result.investment.source}</div>
+                </div>
+              </details>
 
               {result.economics.note && (
                 <div className="rounded-md bg-muted/50 p-4 text-xs text-muted-foreground">
