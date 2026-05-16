@@ -1,0 +1,8 @@
+{
+  "lat": 19.62,
+  "lon": -99.32,
+  "capacity_kw": 5.0,
+  "tilt_deg": 20.0,
+  "azimuth_deg": 180.0,
+  "include_hourly": true
+}
