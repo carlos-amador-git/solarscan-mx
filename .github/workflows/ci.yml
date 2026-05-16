@@ -59,7 +59,16 @@ jobs:
         id: build
         run: |
           npm run build 2>&1 | tee build.log
-          SIZE=$(grep -E "^\xE2\x94\x8C \xE2\x97\x8B / " build.log | awk '{print $(NF-1)}' | tr -d 'kB' || echo "0")
+          # Parsea la línea de la home: "┌ ○ /  64.7 kB  167 kB" (next 15 format).
+          # Buscamos una línea que contenga " / " seguido eventualmente de "kB"
+          # y extraemos la penúltima palabra (el First Load JS).
+          # `LC_ALL=C` evita problemas con caracteres box-drawing en regex.
+          SIZE=$(grep -E '○ / +[0-9]' build.log | awk '{print $(NF-1)}' | tr -d 'kB ' || echo "")
+          if [ -z "$SIZE" ]; then
+            echo "ERROR: could not parse First Load size from build.log"
+            grep '/' build.log | head -10
+            exit 1
+          fi
           echo "first_load_kb=${SIZE}" >> "$GITHUB_OUTPUT"
           echo "Home First Load: ${SIZE} kB"
       - name: Gate bundle budget (home ≤180 kB)
@@ -67,10 +76,6 @@ jobs:
           SIZE: ${{ steps.build.outputs.first_load_kb }}
         run: |
           INT_SIZE=${SIZE%.*}
-          if [ -z "$INT_SIZE" ] || [ "$INT_SIZE" = "0" ]; then
-            echo "ERROR: could not parse First Load size"
-            exit 1
-          fi
           if [ "$INT_SIZE" -gt 180 ]; then
             echo "ERROR: Home First Load ${SIZE} kB > 180 kB budget"
             exit 1
