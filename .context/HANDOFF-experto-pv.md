@@ -3,6 +3,19 @@
 **Para:** Experto PV externo asignado por Marx (P0.3 del Plan Estratégico).
 **Última actualización:** 2026-05-16.
 
+## URLs en producción
+
+| Servicio | URL |
+|---|---|
+| Frontend (página técnica de evaluación) | https://solarscan-mx.vercel.app/evaluacion |
+| Backend Swagger UI | https://Marxito-solarscan-mx-api.hf.space/docs |
+| Endpoint POST expert-estimate | https://Marxito-solarscan-mx-api.hf.space/v1/expert-estimate |
+| Health | https://Marxito-solarscan-mx-api.hf.space/health |
+
+**El experto NO necesita instalar nada localmente** — abre la URL del
+frontend y empieza a evaluar. Primera llamada puede tardar ~8-10s por
+descarga PVGIS-TMY (después queda en cache hasta el siguiente redeploy).
+
 ## TL;DR
 
 Construimos una página técnica `/evaluacion` para que un experto en

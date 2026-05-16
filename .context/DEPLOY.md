@@ -1,15 +1,27 @@
 # DEPLOY — solarscan-mx
 
-**Última actualización:** 2026-05-16
+**Última actualización:** 2026-05-16 (LIVE)
 **Stack de deploy:**
-- Backend (FastAPI + pvlib) → **Koyeb** (free, sin tarjeta) vía `Dockerfile.api` + `koyeb.yaml`
-- Frontend (Next.js 15) → **Vercel** (builder Next.js nativo)
-- Cache PVGIS-TMY: disco efímero Koyeb en `/cache` (2.5 GB)
+- Backend (FastAPI + pvlib) → **Hugging Face Spaces** (Docker free)
+- Frontend (Next.js 15) → **Vercel** (Hobby free)
+- Cache PVGIS-TMY: ephemeral en `/tmp/pvgis_cache` (se borra en redeploys)
 
-**Historia de host:**
-- Railway: descartado, trial expirado.
-- Fly.io: descartado, requería tarjeta de crédito desde el primer recurso (sin tier free real desde 2024).
-- **Koyeb (actual):** tier free legítimo sin tarjeta — 1 nano service, 512 MB RAM, 0.1 vCPU, Docker, scale-to-zero.
+## URLs en producción
+
+| Servicio | URL |
+|---|---|
+| Frontend | https://solarscan-mx.vercel.app |
+| /evaluacion | https://solarscan-mx.vercel.app/evaluacion |
+| Backend Swagger | https://Marxito-solarscan-mx-api.hf.space/docs |
+| Backend health | https://Marxito-solarscan-mx-api.hf.space/health |
+
+**Estado actual: ✅ LIVE end-to-end, CORS OK.**
+
+**Historia de host (todas requerían tarjeta excepto la última):**
+- Railway: trial expirado, exige Hobby ($5/mes) con tarjeta.
+- Fly.io: descartado, requiere tarjeta desde el primer recurso (sin free real desde 2024).
+- Koyeb: cambió a Pro ($30/mes) con tarjeta para signups nuevos.
+- **Hugging Face Spaces (actual):** Docker free 2 CPU / 16 GB RAM, no duerme, sin tarjeta. URL persistente `*.hf.space`. Cache PVGIS es ephemeral (redeploys borran).
 
 ## Pre-requisitos
 
