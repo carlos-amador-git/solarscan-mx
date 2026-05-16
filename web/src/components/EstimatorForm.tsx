@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,13 +11,21 @@ import { type CFEReceiptExtraction, postEstimate, type EstimateResponse } from "
 import { EstimateDisclaimer } from "./EstimateDisclaimer";
 import {
   DEFAULT_FINANCIAL_STATE,
-  FinancialForm,
   type FinancialFormState,
   financialFormToApi,
 } from "./FinancialForm";
-import { LeadForm } from "./LeadForm";
 import { MapWrapper } from "./MapWrapper";
 import { ReceiptUploader } from "./ReceiptUploader";
+
+// Lazy-load forms que solo aparecen tras interacción (mejora TBT mobile).
+const FinancialForm = dynamic(
+  () => import("./FinancialForm").then((m) => ({ default: m.FinancialForm })),
+  { ssr: false },
+);
+const LeadForm = dynamic(
+  () => import("./LeadForm").then((m) => ({ default: m.LeadForm })),
+  { ssr: false },
+);
 
 const PRESETS = [
   { name: "Nicolás Romero", lat: 19.62, lon: -99.32 },

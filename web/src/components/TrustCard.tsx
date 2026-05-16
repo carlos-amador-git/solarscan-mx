@@ -57,7 +57,7 @@ export function TrustCard() {
       >
         Por qué confiar en este estimador
       </h2>
-      <p className="mb-6 max-w-2xl text-sm text-emerald-900/70">
+      <p className="mb-6 max-w-2xl text-sm text-emerald-900">
         Tres compromisos verificables que nos diferencian del resto de calculadoras
         solares en México.
       </p>

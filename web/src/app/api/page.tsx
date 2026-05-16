@@ -12,6 +12,11 @@ import { Code, ExternalLink, FileCheck, FolderGit2 } from "lucide-react";
 import Link from "next/link";
 
 const API_BASE_PUBLIC = "https://api.solarscan-mx.org"; // placeholder; usar env var en prod
+const SWAGGER_DOCS_URL =
+  process.env.NEXT_PUBLIC_SWAGGER_URL ?? "http://127.0.0.1:8000/docs";
+const PRIVACY_NOTICE_URL =
+  process.env.NEXT_PUBLIC_PRIVACY_URL ??
+  "http://127.0.0.1:8000/legal/aviso-privacidad";
 
 type Endpoint = {
   method: "GET" | "POST";
@@ -178,8 +183,10 @@ export default function ApiDocsPage() {
         </header>
 
         <section className="mb-12 grid gap-4 sm:grid-cols-3">
-          <Link
-            href="/docs"
+          <a
+            href={SWAGGER_DOCS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-md border bg-emerald-50/30 p-4 transition hover:bg-emerald-50"
           >
             <FileCheck aria-hidden={true} className="mb-2 size-5 text-emerald-700" />
@@ -190,7 +197,7 @@ export default function ApiDocsPage() {
             <span className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-800">
               Abrir /docs <ExternalLink className="size-3" aria-hidden={true} />
             </span>
-          </Link>
+          </a>
           <a
             href="https://github.com/MarxCha/solarscan-mx"
             target="_blank"
@@ -206,8 +213,10 @@ export default function ApiDocsPage() {
               Ver en GitHub <ExternalLink className="size-3" aria-hidden={true} />
             </span>
           </a>
-          <Link
-            href="/legal/aviso-privacidad"
+          <a
+            href={PRIVACY_NOTICE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-md border bg-emerald-50/30 p-4 transition hover:bg-emerald-50"
           >
             <FileCheck aria-hidden={true} className="mb-2 size-5 text-emerald-700" />
@@ -218,7 +227,7 @@ export default function ApiDocsPage() {
             <span className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-800">
               Leer política
             </span>
-          </Link>
+          </a>
         </section>
 
         <section className="space-y-12">
@@ -280,7 +289,7 @@ export default function ApiDocsPage() {
             </li>
             <li>
               <strong className="text-foreground">Disclaimer del motor PV:</strong> nuestro pipeline tiene sesgo +13 a +33% vs PVGIS server-side. Documentado en {" "}
-              <Link href="/" className="underline">la home</Link>.
+              <Link href="/" prefetch={false} className="underline">la home</Link>.
             </li>
           </ul>
         </section>

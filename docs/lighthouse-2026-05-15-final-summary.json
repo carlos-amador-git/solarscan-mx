@@ -1,0 +1,37 @@
+{
+  "date": "2026-05-15",
+  "version": "post-plan-estrategico",
+  "home_desktop": {
+    "performance": 100,
+    "accessibility": 100,
+    "best_practices": 100,
+    "seo": 100
+  },
+  "home_mobile": {
+    "performance": 97,
+    "accessibility": 100,
+    "best_practices": 100,
+    "seo": 100
+  },
+  "api_desktop": {
+    "performance": 100,
+    "accessibility": 100,
+    "best_practices": 100,
+    "seo": 100
+  },
+  "api_mobile": {
+    "performance": 99,
+    "accessibility": 100,
+    "best_practices": 100,
+    "seo": 100
+  },
+  "bundle_first_load_kb": {
+    "home": 167,
+    "api": 107
+  },
+  "notes": [
+    "Mobile perf 97 vs baseline 95: +2 puntos despues de Sprint B con lazy-load FinancialForm/LeadForm",
+    "FinancialForm + LeadForm via next/dynamic + ssr:false deferidos hasta interaccion",
+    "LocationMap (Leaflet) ya estaba lazy-loaded desde Sprint B1"
+  ]
+}
