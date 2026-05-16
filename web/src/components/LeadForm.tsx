@@ -18,8 +18,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { type LeadAck, type LeadSubmission, postLead } from "@/lib/api";
-
-const PRIVACY_NOTICE_VERSION = "2026-05-08";
+import { PRIVACY_NOTICE_URL, PRIVACY_NOTICE_VERSION } from "@/lib/constants";
 
 type Props = {
   initialCapacityKw?: number;
@@ -162,14 +161,14 @@ export function LeadForm({ initialCapacityKw, initialAnnualKwh }: Props) {
         >
           Acepto el tratamiento de mis datos según el{" "}
           <a
-            href="/legal/aviso-privacidad"
+            href={PRIVACY_NOTICE_URL}
             className="underline hover:text-foreground"
             target="_blank"
             rel="noopener noreferrer"
           >
             Aviso de Privacidad
           </a>{" "}
-          (LFPDPPP). Sin storage por default.
+          (LFPDPPP v{PRIVACY_NOTICE_VERSION}). Sin storage por default.
         </Label>
       </div>
       {error && <div className="text-xs text-destructive">{error}</div>}

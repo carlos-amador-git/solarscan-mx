@@ -12,6 +12,7 @@
  * competir con la card de acción primaria del estimador.
  */
 import { Code, FileCheck, FolderGit2 } from "lucide-react";
+import { REPO_URL } from "@/lib/constants";
 
 type Pillar = {
   Icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
@@ -26,7 +27,7 @@ const PILLARS: Pillar[] = [
     Icon: FolderGit2,
     title: "Código abierto",
     body: "Cada cálculo es auditable. Stack 100% open source (pvlib NREL, PVGIS, OSMnx).",
-    href: "https://github.com/marxcha/solarscan-mx",
+    href: REPO_URL,
     cta: "Ver repositorio",
   },
   {

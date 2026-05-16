@@ -9,6 +9,8 @@ dist/
 build/
 .env
 .env.local
+!.env.example
+!web/.env.example
 data/cache/
 data/outputs/
 *.tif
