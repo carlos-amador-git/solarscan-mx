@@ -49,6 +49,34 @@ test.describe("Estimador — flujo principal", () => {
   });
 });
 
+test.describe("Página /api de documentación pública", () => {
+  test("renderiza heading, 3 endpoints y links a /docs + GitHub", async ({
+    page,
+  }) => {
+    await page.goto("/api");
+
+    // Heading
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "API pública de",
+    );
+
+    // 3 endpoints documentados
+    await expect(page.getByText("/estimate", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("/detect", { exact: true }).first()).toBeVisible();
+    await expect(
+      page.getByText("/ingest/cfe-manual", { exact: true }).first(),
+    ).toBeVisible();
+
+    // Links institucionales
+    await expect(
+      page.getByRole("link", { name: /OpenAPI interactivo|Abrir \/docs/i }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Código fuente|Ver en GitHub/i }).first(),
+    ).toBeVisible();
+  });
+});
+
 test.describe("Ingesta CFE — captura manual", () => {
   test("tabs XML/Manual + form manual → /ingest/cfe-manual", async ({ page }) => {
     await page.goto("/");

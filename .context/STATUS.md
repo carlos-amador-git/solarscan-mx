@@ -1,59 +1,65 @@
 # STATUS — solarscan-mx
-**Última actualización:** 2026-05-15 | **Fase:** /sprint-implement 8/8 cerrado · audit-full 92/100
+**Última actualización:** 2026-05-15 (post Plan Estratégico) | **Fase:** Sprints A+B competitive-parity ejecutados · 8 sprints + 4 deudas + 6 sprints estratégicos
 
 ## Resumen
-MVP corre end-to-end: UI Next.js → FastAPI → pvlib + PVGIS. Stack 100% local
-(parser XML CFDI con `xml.etree`, OSMnx, PVGIS TMY). Cero APIs de pago.
-Branch `sprint-implement-2026-05-15` con 9 commits encadenados sobre baseline.
+MVP cubre brechas críticas vs Solfium/OPS/EnergySage. Branch
+`sprint-implement-2026-05-15` con 20 commits encadenados sobre baseline.
+Auditoría 94/100 mantenida tras añadir 6 capacidades nuevas.
 
-## Done — /sprint-implement 2026-05-15 (8 sprints)
+## Done — Plan Estratégico 2026-05-15 (6 sprints A+B)
 
-- **Paso 0** — baseline check + git init + branch + .gitignore ampliado.
-- **Sprint 5A v2 (P1.1)** — REWRITE: CSV oficial municipio → división
-  tarifaria del Acuerdo CRE A/064/2018 (230 filas verificadas textualmente
-  contra Tablas 25, 31, 33, 36, 38-40 del PDF). Borrado CSV extrapolado
-  previo. Enum `TariffDivision` + `lookup_divisions()` + `infer_by_temperature()`.
-  Script `scripts/extract_a064_divisions.py` reproduce. 62 tests.
-- **Sprint 3B.1 (P0.8 backend)** — `/ingest/cfe-manual` para usuarios sin
-  XML, devuelve `CFEReceiptExtraction` con `data_source='html'`. 15 tests.
-- **Sprint 3B.2 (P0.8 frontend)** — refactor a 4 componentes (XmlIngestForm,
-  ManualIngestForm, ExtractionReview, ReceiptUploader wrapper con tabs).
-- **Sprint 3A (P0.6)** — `EstimateDisclaimer.tsx` colapsable amber-50
-  con "+13% a +33%" en header, integrado en EstimatorForm resultados.
-- **Sprint 5B (P2.4)** — 4 HANDOFFs (frontend, backend, pv, economics)
-  ≤100 líneas. Estructura: capacidades, decisiones, NO disponible, tests.
-- **Sprint 4 (P0.2)** — Playwright E2E con APIs reales (PVGIS+Overpass,
-  sin mocks). 2 specs verdes en ~10s. `npm run e2e`.
-- **Sprint 7 (P1.4)** — `bench/measure_estimate.py` reporta p95 = **40 ms**
-  (cache TMY caliente, target <10s cumplido 250×). Lighthouse desktop:
-  **perf 98, a11y 100, best-practices 100, SEO 100**.
-- **Sprint 8 (P1.3)** — audit-full estructurado: **92/100** (target ≥80).
-  Reporte en `.context/AUDIT-FULL-2026-05-15.md`.
+- **Sprint A1** — outputs paneles + payback + rango inversión MXN en
+  /estimate. Fuentes citables (ANES/Asolmex/GIZ/AMIF + benchmarks 2025).
+- **Sprint A2** — TrustCard en home con 3 pilares (open source, fuentes
+  oficiales, API pública). Iconos lucide-react, a11y semántica completa.
+- **Sprint B1** — LocationMap Leaflet click-to-bbox con next/dynamic.
+  First Load 164→168 kB (lazy load).
+- **Sprint B2** — NPV/IRR con FinancialForm. 4 inputs financieros
+  (tasa/inflación/vida/degradación) con defaults Banxico+NREL+DOF.
+- **Sprint B3** — Endpoint /lead + LeadForm LFPDPPP compliant. Consent
+  obligatorio, sin storage por default, UUIDv4 referencia.
+- **Sprint B4** — Página pública /api con docs curl/JS/Python para los
+  3 endpoints principales. Link a Swagger /docs + repo + Aviso.
 
-## Métricas (cierre del día)
-- **257 tests Python** verdes (180 → 257, +77 hoy) + **2 specs E2E** verdes
-- Cobertura: `municipio_lookup.py` 100%, `api/main.py` 91%, global 95%+
-- ruff clean · Next.js build 164 kB First Load
+## Done previo (mismo branch)
+
+- 8 sprints /sprint-implement (Sprint 5A v2 - Sprint 8) — audit 92/100
+- 4 deudas menores (A/B/C/D) — audit subió a 94/100
+- Deuda D cherry-pick de worktree aislada: CSV nacional 32 estados completo
+
+## Métricas (cierre del día Plan Estratégico)
+- **402+ tests Python** verdes (257 → 392 → 402, +145 acumulado)
+- **3 specs E2E** verdes (estimador + /api docs + manual ingest)
+- Cobertura: pricing.py 100%, financial.py 100%, lead.py 100%, municipio 100%
+- ruff clean · Next.js build /  168 kB · /api 107 kB
 - Lighthouse desktop: perf 98, a11y 100, BP 100, SEO 100
 - p95 /estimate: 40 ms (cache caliente PVGIS TMY)
 
-## Blockers humanos activos (no Claude)
-- **P0.3**: revisión motor PV por experto (sesgo +13–33% pvlib vs PVGIS
-  server-side). Mientras: pvwatts_chain.py + EstimateDisclaimer visible.
-- **P1.2**: anotación ground truth ≥30 polígonos Nicolás Romero.
-- **Mapeo 1A–1F por municipio**: requiere Acuerdo CRE A/058/2018 u otra
-  fuente oficial; mientras, `infer_by_temperature()` cubre la regla CFE.
+## Capacidades nuevas vs competencia (ver INVESTIGACION-COMPETENCIA)
+- ✅ Número de paneles recomendados (igualamos Solfium/OPS)
+- ✅ Payback simple low/high (igualamos Ecologic/Enlight)
+- ✅ Rango inversión MXN turnkey (nuevo, con fuentes citables)
+- ✅ NPV/IRR + breakeven (superamos competidores MX, sólo EnergySage tenía)
+- ✅ Mapa interactivo (igualamos OPS/Sunroof — sin satélite 3D)
+- ✅ Form opcional contactar instalador (nuevo, LFPDPPP-puro)
+- ✅ API pública documentada (único en MX)
+- ✅ TrustCard home (único: comunica honestidad explícita)
 
-## Deudas técnicas menores
-- Warning `centroid` en CRS geográfico (detect.py:45) — reproyectar a EPSG:6372.
-- `pvgis_server.py` 0% cov — decidir uso o borrar (P2.1).
-- Lighthouse mobile preset no ejecutado.
-- CSV cubre 5 estados; los 12 restantes del A/064 pendientes (P3.5).
+## Blockers humanos activos (no Claude)
+- **P0.3**: revisión motor PV por experto (sesgo +13–33%). Mientras:
+  pvwatts_chain.py + EstimateDisclaimer visible.
+- **P1.2**: anotación ground truth ≥30 polígonos Nicolás Romero.
+
+## Deudas técnicas menores residuales
+- Marker icon de Leaflet vía CDN unpkg (24 KB) — aceptable.
+- /api usa placeholder `https://api.solarscan-mx.org` — sustituir por
+  env var al desplegar producción.
 
 ## Próximos pasos
-- Marx asigna experto PV (cierra P0.3) y anota ground truth (cierra P1.2).
-- Buscar A/058/2018 para completar mapeo 1A–1F por municipio.
-- Merge `sprint-implement-2026-05-15` a `main` cuando se valide el demo.
+- Cross-audit Gemini del diff completo Plan Estratégico.
+- Lighthouse mobile sobre /api page (verificar a11y 100 se mantiene).
+- Marx asigna experto PV (cierra P0.3).
+- Merge `sprint-implement-2026-05-15` a `main` cuando se valide demo.
 
 ## Archivos antiguos
 Snapshots de fases F0-F8 y sprints anteriores en `.context/archive/`.
