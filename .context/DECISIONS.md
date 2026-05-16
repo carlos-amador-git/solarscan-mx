@@ -5,6 +5,54 @@ Solo entran aquí decisiones que impactan más de un módulo o que cierran un de
 
 ---
 
+## 2026-05-15 · Pendientes Técnicos para producción (7 sprints C1-C7)
+
+**Decisión:** ejecutar 7 sprints de hardening para producción identificados
+en revisión de pendientes post-merge. Branch `pendientes-tecnicos-2026-05-15`
+desde `main` post-merge 74c00cf.
+
+**Sprints ejecutados:**
+- C1: env vars centralizadas + `.env.example` raíz y web/
+- C2: rate limiting con slowapi (limits por endpoint + override env var)
+- C3: CORS configurable via `SOLARSCAN_ALLOWED_ORIGINS`
+- C4: marker Leaflet self-hosted (sin CDN unpkg)
+- C5: 3 E2E specs nuevos (LocationMap, LeadForm con/sin consent)
+- C6: GitHub Actions CI con bundle gate + Lighthouse mobile gate
+- C7: docker-compose validado con healthchecks + smoke test script
+
+**Razones por sprint:**
+- **C1**: los placeholders introducidos en Sprints B2-B4 no eran sostenibles
+  para deployment. Centralizar en `constants.ts` permite override por entorno
+  sin tocar componentes.
+- **C2**: API pública sin rate limit es un riesgo (scraping, DDoS pasivo).
+  slowapi in-memory cubre single-process MVP; migrar a Redis al escalar.
+- **C3**: CORS hardcoded a localhost bloquearía despliegue al dominio real.
+- **C4**: dependencia CDN unpkg exponía IP del usuario a tercero +
+  posible single point of failure.
+- **C5**: cobertura E2E ampliada de 3 a 6 specs (incluye LFPDPPP compliance
+  y verifica que sin consent el form no envía).
+- **C6**: gates de CI evitan regresiones de bundle size y a11y al mergear.
+- **C7**: docker-compose había sido escrito en abril pero nunca validado
+  end-to-end. Sprint cierra el ciclo "puedo demo'ar con `docker-compose up`".
+
+**Trade-offs aceptados:**
+- E2E NO incluido en CI por dependencia PVGIS upstream (flaky). Puede
+  agregarse después como workflow scheduled o trigger manual.
+- Rate limit storage en memoria — single-process. Multi-worker requiere
+  Redis (`storage_uri="redis://..."`).
+- Lighthouse mobile threshold 95 (no 100) porque mobile perf depende del
+  hardware emulado de Lighthouse y tiene fluctuación natural ±3 puntos.
+
+**Consecuencias:**
+- 405 Python tests (era 402, +3 rate_limit) · 6 E2E specs · ruff clean.
+- 1 commit limpio post-merge a `main` cuando se valide demo.
+- Bundle home 167 kB (sin cambio significativo).
+- Lighthouse mobile perf 97/100/100/100 mantenido.
+
+**Referencias:** `.context/PLAN-current.md` adendum v2.
+
+---
+
 ## 2026-05-15 · Plan Estratégico post-investigación de competencia (6 sprints A+B)
 
 **Decisión:** ejecutar 6 sprints cerrando brechas competitivas críticas

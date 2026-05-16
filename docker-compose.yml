@@ -9,11 +9,19 @@ services:
       - pvgis-cache:/cache
     environment:
       SOLARSCAN_CACHE_DIR: /cache
+      # CORS: el frontend corre en :3000 expuesto a localhost.
+      SOLARSCAN_ALLOWED_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000"
+      # Rate limits con defaults conservadores (override aquí si necesario).
+      SOLARSCAN_RATE_LIMIT_ESTIMATE: ${SOLARSCAN_RATE_LIMIT_ESTIMATE:-20/minute}
+      SOLARSCAN_RATE_LIMIT_DETECT: ${SOLARSCAN_RATE_LIMIT_DETECT:-15/minute}
+      SOLARSCAN_RATE_LIMIT_LEAD: ${SOLARSCAN_RATE_LIMIT_LEAD:-5/minute}
+      SOLARSCAN_RATE_LIMIT_INGEST: ${SOLARSCAN_RATE_LIMIT_INGEST:-10/minute}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"]
       interval: 30s
       timeout: 5s
       retries: 3
+      start_period: 20s
 
   web:
     build:
@@ -21,10 +29,19 @@ services:
     ports:
       - "3000:3000"
     environment:
-      NEXT_PUBLIC_API_BASE: http://localhost:8000
+      # IMPORTANTE: NEXT_PUBLIC_* se inyectan en build-time del frontend.
+      # Si cambias estas URLs, rebuild: `docker-compose build web`.
+      NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-http://localhost:8000}
+      NEXT_PUBLIC_PRIVACY_NOTICE_VERSION: ${NEXT_PUBLIC_PRIVACY_NOTICE_VERSION:-2026-05-08}
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:3000 >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 
 volumes:
   pvgis-cache:

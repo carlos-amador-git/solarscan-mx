@@ -157,3 +157,33 @@ jobs:
         with:
           name: lighthouse-home-mobile
           path: /tmp/lh-home.json
+
+  docker:
+    name: Docker compose build + smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build images
+        run: docker compose build
+      - name: Start stack
+        run: docker compose up -d
+      - name: Wait for healthy
+        run: |
+          for i in {1..40}; do
+            if docker compose ps --format json | grep -q '"Health":"healthy"'; then
+              echo "API healthy"; break
+            fi
+            sleep 5
+          done
+          # Verifica que ambos servicios estén Up (web no tiene health pero hacemos curl)
+          docker compose ps
+      - name: Run smoke test
+        run: bash scripts/docker_smoke_test.sh
+      - name: Tail logs on failure
+        if: failure()
+        run: docker compose logs --tail 100
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v
