@@ -1,221 +1,347 @@
-# PLAN MAESTRO v3 — solarscan-mx (post-Gemini cross-audit)
+# PLAN v2 — Landing de Evaluación por Experto PV (post-Gemini cross-audit)
 
-**Fecha:** 2026-05-08 | **Estado:** activo | **Predecesores:** archive/PLAN-2026-04-27.md, archive/PLAN-2026-05-08-v1.md, archive/PLAN-2026-05-08-v2.md
+**Fecha:** 2026-05-16 | **Predecesores:** archive/PLAN-2026-05-16-pre-eval-experto.md, PLAN-current.md v1.
+**Branch:** `feature/landing-eval-experto-2026-05-16` desde `main` (`ae27bfa`).
+**Objetivo:** ruta `/evaluacion` que un experto en física fotovoltaica pueda usar para auditar el modelo `solarscan-mx` con UN CASO REAL, ver TODOS los supuestos, descargar los cálculos y comparar contra PVGIS. **PRECISIÓN > estética.**
 
-## Cambios v2 → v3 (post-Gemini cross-audit)
+> "El experto tiene que poder reproducir nuestro número con lápiz y papel — o con pvlib en su laptop."
 
-| # | Cambio | Origen |
-|---|--------|--------|
-| A | **+ P0.6** Disclaimer UI sesgo motor PV (mientras BLOCKER humano) | Gemini gap (b) |
-| B | **+ P0.7** Política retención XMLs LFPDPPP (datos fiscales no documentados) | Gemini gap (c) |
-| C | **+ P0.8** Fallback formulario manual (sin XML) | Gemini gap (d) |
-| D | **+ subtarea P0.1.bis** Soporte CFDI 3.3 + 4.0 (parser agnóstico versión) | Gemini gap (a) |
-| E | **+ subtarea P0.4.bis** Empty-BBox handling con HTTP 422 + mensaje | Gemini sub-tarea (2) |
-| F | P1.2 ground truth: blocked_by P0.4 (era paralelo) | Gemini dependencia (1) |
-| G | P2.3 validación PV: blocked_by P0.3 humano (no avanza esta sesión) | Gemini dependencia (2) |
-| H | P1.1 municipios: ahora también desbloquea P0.5 fallback | Gemini dependencia (3) |
-| I | P1.2 prioridad sube **antes** que P1.5 (saber si detección sirve > cobertura) | Gemini reordenamiento (3) |
-| J | F1 detección: target inicial **0.65**, con plan a 0.80 (SAM post-launch) | Gemini riesgo (1) |
-| K | + Cache local Overpass (mitigar rate-limit) | Gemini riesgo (2) |
-| L | HANDOFF-<area>.md se actualiza **durante** cada cierre, no al final | Gemini reordenamiento (2) |
+## Cambios v1 → v2 (post-Gemini audit)
 
-## Cambios v1 → v2 (auditados en /sprint-review)
+🔴 **Bloqueantes corregidos:**
+1. **Cascada con orden físico correcto** (era incorrecta — soiling estaba post-inversor).
+2. **UI single-page con expandables** (era wizard 4-step — el experto necesita ver el waterfall actualizarse en vivo al cambiar parámetros).
+3. **Modelo de transposición difusa: Perez** (no Isotropic) — probable raíz del Tijuana gap +33%.
+4. **PR weather-corrected** (IEC 61724-1:2021) además del PR tradicional — castigaba injustamente a sitios calientes (Mérida).
+5. **System losses con breakdown obligatorio** (mismatch 2%, wiring DC 2%, LID 1.5%, downtime 1%, others) — el "14% bolsa" oculta errores.
+6. **Soiling variable por región** (CDMX 2%, Mérida 3%, Tijuana 5%) con cita.
+7. **Albedo MX-aware** — permitir 0.6+ para techos blancos / impermeabilizante.
+8. **Inputs adicionales:** IAM (incidence angle modifier), shading horizon (PVGIS-horizon), spectral mismatch.
+9. **Outputs adicionales:** POA_hourly, T_cell_hourly, effective_irradiance_hourly.
+10. **Uncertainty RSS por categoría** (recurso/transposición/soiling/degradación) — no "8% bolsa".
 
-| # | Cambio | Razón |
-|---|--------|-------|
-| 1 | **P0.3 motor PV → BLOCKER humano (no tarea Claude)** | BLOCKERS.md dice AMARILLO; protocolo Semáforo Capacidad pausa hasta experto humano |
-| 2 | **P1.1 municipios: scope reducido** | Pivote XML ya da categoría tarifaria por servicio (camino D del blocker) → P1.1 ahora solo cubre fallback para usuarios sin XML, 5 estados piloto |
-| 3 | **P0.2 +30 min** instalación Playwright + browsers | Verificado: `web/package.json` no lo tiene |
-| 4 | **P0.1 +1 h** reescritura `ReceiptUploader.tsx` | Frontend hoy postea PDF a endpoint que se va a borrar |
-| 5 | **P2.2 absorbido en P0.1** | Cleanup es parte intrínseca del pivote, no tarea separada |
-| 6 | **Dependencias explícitas (blocked_by)** | Permite paralelización segura |
-| 7 | **P0.5 nuevo: validación post-pivote endpoints upstream** | El nuevo formato de extracción debe seguir alimentando `/estimate` correctamente |
-| 8 | **DECISIONS.md creado según Protocol v5** | Antes no existía |
+🟡 **Nuevo sprint E0 — "Tijuana Gap Investigation"** antes de E1, porque corregir el bias sistemático es parte fundamental del feedback que el experto debe ver.
 
 ---
 
-## Decisiones que enmarcan todo el plan
+## Investigación previa (cierre 2026-05-16)
 
-1. **NO API de pago.** Invalida extractor LLM Anthropic → pivote XML local obligatorio.
-2. **Pause for human expert** activa en motor PV (sesgo +13–33%). No se cierra hasta diagnóstico externo.
-3. **Demo end-to-end live** es el corte real de "MVP" — no la cobertura de tests.
-4. **Sin pendientes flotantes** — cada item se cierra, se difiere a P3 con justificación, o queda en BLOCKERS humanos.
+**MD-Design system** — top 3 templates aplicables (de research subagent):
+1. `dashboard-pro` — layout F + `DataTable` sortable (reusar; reemplazar GSAP por Tailwind animate).
+2. `form-builder` — `FormShell` + `StepIndicator` (descartado en v2 a favor de single-page; usaremos solo subcomponentes input).
+3. `saas-starter` — solo `Features` grid para sección "Supuestos del modelo".
 
----
+**Anti-patrones a evitar** (de `docs/arsenal-md/clone-anti-patterns.md`): AP-7 (tokens inline), AP-9 (scope <150 líneas), AP-11 (responsive 1440/768/390), AP-12 (smooth-scroll).
 
-## Pendientes consolidados v2
+**Patrones de competidores a replicar:**
+1. Methodology page dedicada (OhmSnap/PVWatts).
+2. API pública con hourly (PVWatts v8) → `POST /v1/expert-estimate`.
+3. Assumption panel editable (PVsyst).
+4. Waterfall de pérdidas con ORDEN FÍSICO CORRECTO (HelioScope/PVsyst).
+5. Comparación contra PVGIS server-side (mismo motor de referencia que sufrimos +13-33%).
+6. **Live update** — Gemini insight: el experto quiere ver cambios al editar un slider.
 
-### P0 — Bloquean demo / MVP defendible
-
-| # | Pendiente | Estimación | blocked_by | Acceptance medible |
-|---|-----------|-----------:|------------|--------------------|
-| **P0.1** | **Pivotar ingesta a XML CFDI local** (+ borrar Anthropic + reescribir frontend) | 4.5 h | — | (1) `cfdi_parser.py` con cobertura ≥95 % parsea **CFDI 4.0 y 3.3** (parser agnóstico de versión, namespace detectado dinámicamente); (2) endpoint `/ingest/cfe-xml` acepta multi-file 1-6 XMLs; (3) `ReceiptUploader.tsx` usa multi-file dropzone; (4) `claude_client.py`, `prompts.py` borrados; (5) dep `anthropic` fuera de `pyproject.toml`; (6) `pytest` 100 % verde sin `ANTHROPIC_API_KEY` en env; (7) tests E2E validan annual filtrado para C1=256.56, C2=1622.69, C3=1436.26 ± 0.1; (8) test con XML CFDI 3.3 sintético (si no hay real) verifica retro-compat |
-| **P0.6** | **Disclaimer UI sesgo motor PV** (mientras P0.3 BLOCKER) | 1 h | P0.4 | Componente `<EstimateDisclaimer />` en frontend muestra: "Estimación basada en pvlib local. Diferencia esperada vs PVGIS server-side: +13–33 % según ubicación. Pendiente revisión por experto." Visible en vista de resultados. Test render verde |
-| **P0.7** | **Política retención XMLs (LFPDPPP)** | 1.5 h | P0.1 | (1) XMLs procesados en memoria, NUNCA escritos a disco/DB; (2) Aviso de Privacidad actualizado: "datos del XML CFDI: nombre, RFC del receptor, dirección, RPU se procesan en memoria temporal y no se almacenan"; (3) `redact_pii` cubre RFC y nombre antes de cualquier log; (4) Test verifica que `tempfile` o disk writes NO ocurren durante request |
-| **P0.8** | **Fallback formulario manual** (usuarios sin XML) | 2 h | — | (1) En frontend, junto al dropzone XML hay tab "Capturar manualmente"; (2) Form con campos: tariff_category (select), 6 inputs kWh bimestrales, periodo más reciente; (3) POST a `/ingest/cfe-manual`; (4) Misma validación pydantic que ingesta XML; (5) Test E2E captura completa → /estimate verde |
-| **P0.4** | **Endpoint `/detect`** (osm_buildings + área aprovechable + cache + empty-bbox) | 1 día | — | (1) `POST /detect {bbox}` → `{polygons: [...], total_area_m2, usable_area_m2, count_above_50m2}`; (2) `usable_area_m2 = sum(area for poly in polygons if area >= 50)` (criterio explícito); (3) test E2E sobre Nicolás Romero retorna ≥30 polígonos; (4) **Empty-BBox**: si OSM retorna 0 polígonos, HTTP 422 con mensaje "Área no soportada o sin edificaciones mapeadas en OSM"; (5) **Cache local Overpass**: respuestas Overpass cacheadas por bbox normalizado, TTL 7 días, mitiga rate-limit; (6) cobertura del endpoint ≥85 %; (7) latencia p95 medida y reportada |
-| **P0.5** | **Validación cadena ingesta → /estimate** | 1 h | P0.1 | (1) Test integración: parsear XML real → enviar payload a `/estimate` con `tariff_category` y `annual_consumption_kwh` derivados → respuesta 200 + `annual_savings_mxn` calculado; (2) los 3 services C1/C2/C3 producen estimaciones distintas (no constante) |
-| **P0.2** | **Verificación E2E live demo** | 2.5 h | P0.1, P0.4, P0.5 | (1) Playwright instalado (`@playwright/test` + browsers); (2) test E2E recorre: home → mapa → click bbox Nicolás Romero → upload 3 XMLs → ver `annual_savings_mxn`; (3) screenshot en cada paso; (4) corre en `npm run e2e` sin errores |
-| **P0.3** | ~~Resolver blocker motor PV~~ | **BLOCKER humano** | (experto PV externo) | Sale de ruta crítica de Claude. Documento listo en `.context/REVISION-MODELOS-PV.md`; el usuario consigue experto. Mientras: API sigue usando pvwatts_chain.py con disclaimer en `notes` |
-
-### P1 — Cierran promesas del plan original al BID
-
-| # | Pendiente | Estimación | blocked_by | Acceptance medible |
-|---|-----------|-----------:|------------|--------------------|
-| P1.1 | **Mapeo municipio → tarifa CFE** (scope reducido a 5 estados piloto) | 0.5 día | — | CSV con 5 estados (CDMX, Edomex, Yuc, Sonora, NL) y sus municipios → categoría. Heurística temperatura CONAGUA documentada para el resto. El XML pivote (P0.1) cubre el caso ideal; P1.1 es fallback para `/ingest/cfe-manual` y `/estimate` cuando XML no trae región explícita |
-| P1.2 | **Ground truth detección** (≥30 polígonos anotados Nicolás Romero) | 1 día | **P0.4** | Anotación manual usuario (0.5 d) + integración (0.5 d). **F1 target inicial 0.65** en zona piloto (subir a 0.80 con SAM post-launch); reportado en `calibration/`. Sube **antes** que P1.5 (saber si detección sirve es prioritario sobre cobertura de tests) |
-| P1.5 | **Cobertura `api/main.py` ≥90 %** | 0.5 día | P0.4, **P1.2** | Tests cubren rutas de error y la nueva ruta `/detect`. `pytest --cov` reporta ≥90 % en ese archivo |
-| P1.4 | **Lighthouse + time-to-result p95<10s** | 0.5 día | P0.2 | (1) Reporte Lighthouse ≥85 perf, ≥95 a11y guardado en `docs/lighthouse-2026-05.html`; (2) script `bench/measure_estimate.py` con 10 muestras, p95 <10 s |
-| P1.3 | **Score audit-full ≥80** | 0.5 día | P0+P1 cerrados | `/audit-full` corre, genera `AUDIT-FULL-2026-05-XX.md`, score ≥80. Es el ÚLTIMO paso |
-
-### P2 — Deuda técnica
-
-| # | Pendiente | Estimación | blocked_by | Acceptance medible |
-|---|-----------|-----------:|------------|--------------------|
-| P2.1 | **`pvgis_server.py`** 0 % cov | 0.5 día | — | Decidir uso → si se usa: tests E2E mock; si no: archivo borrado |
-| P2.3 | **Validar predicciones PV vs C1/C2/C3 reales** | 1 día | P0.1, **P0.3 humano** | Para cada cuenta: alimentar `annual_consumption_kwh` derivado del XML al `/estimate`, comparar `annual_bill_without_pv_mxn` predicho vs `current_period_amount_mxn × 6`. Reporte `% error`. **No avanza esta sesión** porque depende del experto PV (P0.3); resultado sería inválido por sesgo no resuelto |
-| P2.4 | **HANDOFF por área** (Protocol v5) | 1 h | — | `HANDOFF-frontend.md`, `HANDOFF-backend.md`, `HANDOFF-ingesta.md`, `HANDOFF-pv.md`, ≤100 líneas c/u |
-
-### P3 — Diferidos con justificación
-
-| # | Item | Justificación |
-|---|------|---------------|
-| P3.1 | SAM via API externa | OSM da F1 esperado >0.80 zona urbana. Esperar P1.2 ground truth. |
-| P3.2 | NPV / IRR / leasing | Out-of-scope explícito plan original. |
-| P3.3 | Multi-país | México v1. Arquitectura ya extensible. |
-| P3.4 | Predicción climática futuro | TMY estático suficiente MVP. |
-| P3.5 | Mapeo INEGI completo 2,469 municipios | Imposible 1 día. P1.1 cubre los 5 estados con mayor demanda. |
+**Anti-patrones a evitar:** black box (Sunroof), lead-gen disfrazado (Solfium/Enlight/Bright), precisión falsa sin incertidumbre (EnergySage).
 
 ---
 
-## Ruta crítica revisada (con paralelismo)
+## Arquitectura
 
+### Frontend (Next.js 15) — Single-Page con Expandables
+
+Ruta: `web/src/app/evaluacion/page.tsx` (cliente).
+
+**Layout (Patrón F técnico):**
 ```
-HOY (sesión actual):
-  P0.1 (4 h)  ──┐
-                ├──── P0.5 (1 h) ──── P0.2 (2.5 h)
-  P0.4 (1 d)  ──┘                            │
-                                             │
-DESPUÉS:                                     │
-  P1.5 (0.5 d) ←── depende P0.4              │
-  P1.4 (0.5 d) ←── depende P0.2 ─────────────┘
-
-PARALELIZABLES (sin bloqueo):
-  P1.1 (0.5 d), P1.2 (1 d), P2.1 (0.5 d), P2.3 (1 d), P2.4 (1 h)
-
-ÚLTIMO:
-  P1.3 audit-full (0.5 d) ←── todo lo P0+P1
-
-BLOQUEOS HUMANOS (no Claude):
-  P0.3 motor PV (espera experto externo)
+┌─────────────────────────────────────────────────────────┐
+│ STICKY HEADER: 8,234 kWh/año · +14% vs PVGIS · P90: 7,1 │
+├─────────────────────┬───────────────────────────────────┤
+│ INPUTS (col izq)    │ OUTPUTS (col der)                 │
+│ ▼ Caso              │ ┌─── Waterfall ───┐               │
+│   lat/lon/preset    │ │ GHI ████████████ │              │
+│ ▼ Sistema           │ │ POA ███████████  │ -4% (sombras)│
+│   capacity/tilt/az  │ │ IAM ██████████   │ -2% (ángulo) │
+│ ▼ Pérdidas (expand) │ │ T_cell ████████  │ -9% (calor)  │
+│   sliders: 8 inputs │ │ AC ███████       │ -3% (inv+ wir│
+│ ▼ Avanzado          │ └──────────────────┘               │
+│   IAM/shading/spec  │ Tabla Comparativa:                │
+│ ▼ Defaults+sources  │ Nuestro    | PVGIS  | Δ%         │
+│   citas inline      │ 8,234      | 7,225  | +14%       │
+│ [Recalcular]        │ P50/P90 bands · uncertainty       │
+│                     │ [Descargar JSON/CSV/hourly]       │
+└─────────────────────┴───────────────────────────────────┘
+                 Methodology Section (full width)
+              IEC 61724 · NREL TR-6A20-62641 · Jordan-Kurtz 2012
 ```
 
-**Ruta crítica solo Claude:** P0.1 → P0.5 → P0.2 → P1.4 → P1.3 = ~2 días con paralelización vs 6.5 días serial.
+Componentes nuevos (en `web/src/components/evaluacion/`):
+- `EvaluationPage.tsx` — layout 2-col + sticky header.
+- `StickyResultHeader.tsx` — annual_kwh + % vs PVGIS + P90 visible siempre.
+- `InputColumn.tsx` — contenedor de los 5 grupos colapsables (`<details>` nativos + Tailwind para a11y).
+  - `CaseInputs.tsx` — coords + presets MX-3.
+  - `SystemInputs.tsx` — capacity, tilt, azimuth, module_type, array_type.
+  - `LossesInputs.tsx` — 8 sliders con breakdown:
+    - `system_losses_breakdown`: mismatch (2%), wiring DC (2%), LID (1.5%), downtime (1%), shading uniform (3%), nameplate (1%), connection (0.5%), other (3%).
+    - `soiling_percent` (default por región: CDMX 2%, Mérida 3%, Tijuana 5%).
+    - `dc_ac_ratio` (default 1.2, range 1.0-1.4).
+    - `albedo` (default 0.2 / 0.6 para techo blanco).
+    - `degradation_rate_percent_per_year` (default 0.5).
+  - `AdvancedInputs.tsx` — IAM model (`ashrae|sapm|martin_ruiz`), shading horizon (`flat|pvgis-horizon`), spectral mismatch (`none|first_solar_2015`), cell temp model (`sapm|faiman|pvsyst`), transposition (`perez|hay-davies|isotropic|reindl|king`).
+  - `DefaultsAndSources.tsx` — lista de defaults con cita por superíndice (link a paper/doc).
+- `OutputColumn.tsx`:
+  - `LossesWaterfall.tsx` — SVG nativo (cero deps). Orden físico:
+    `GHI → Transposición → POA → Shading → IAM → Soiling → Spectral → DC_STC → T_cell_Loss → Mismatch+LID → Wiring_DC → Inverter → Clipping → AC_Final`
+  - `ComparisonPanel.tsx` — tabla: nuestro vs PVGIS-server vs |Δ%|. Bias positivo = nuestro modelo sobreestima.
+  - `UncertaintyPanel.tsx` — P50/P90 bands + breakdown RSS: σ_recurso (4%), σ_transposición (3%), σ_soiling (2%), σ_degradación (1%) → σ_total = √(sum²).
+  - `DownloadButtons.tsx` — JSON full + CSV con `[hour, ghi, dni, dhi, poa, t_cell, ac_kwh]` para 8760 filas.
+- `MethodologySection.tsx` — sección estática full-width con citas (NREL TR-6A20-62641, IEC 61724-1:2021, Jordan-Kurtz 2012 Prog. Photovolt., Holmgren JOSS 2018, Perez 1990 Solar Energy).
+
+i18n: namespace `evaluacion` en `web/messages/{es,en}.json`. Términos técnicos sin traducir (Performance Ratio, Soiling, Albedo, IAM, Plane-of-Array).
+
+### Backend (FastAPI)
+
+Nuevo endpoint `POST /v1/expert-estimate`:
+
+**Cascada en `losses_breakdown.py` (orden físico correcto):**
+```python
+# 1. Irradiancia bruta del TMY
+GHI, DNI, DHI = pvgis_tmy()
+# 2. Transposición plano array (DEFAULT: Perez 1990)
+POA = pvlib.irradiance.get_total_irradiance(model='perez', ...)
+# 3. Shading (horizon o flat)
+POA_shaded = POA * (1 - shading_loss)
+# 4. IAM (Incidence Angle Modifier)
+POA_eff_ang = pvlib.iam.<model>(aoi)
+# 5. Soiling (en superficie del vidrio, ANTES de eléctrico)
+POA_eff = POA_eff_ang * (1 - soiling_percent/100)
+# 6. Spectral mismatch
+POA_spec = POA_eff * spectral_factor
+# 7. DC nominal a STC
+DC_STC = P_dc_stc(POA_spec, capacity_kw)
+# 8. Pérdida por temperatura célula
+T_cell = pvlib.temperature.<model>(T_amb, wind, GHI)
+DC_temp = DC_STC * (1 + gamma_pdc * (T_cell - 25))
+# 9. Mismatch + LID + nameplate
+DC_post_module = DC_temp * (1 - mismatch - LID - nameplate)/100
+# 10. Wiring DC
+DC_to_inverter = DC_post_module * (1 - wiring_dc/100)
+# 11. Inversor
+AC_pre_clip = DC_to_inverter * inverter_efficiency
+# 12. Clipping (DC > P_AC_max)
+AC_clipped = min(AC_pre_clip, P_AC_max)
+# 13. Wiring AC + transformador (si aplica)
+AC_final = AC_clipped * (1 - wiring_ac - transformer)/100
+```
+
+**Output JSON:**
+```python
+{
+  "pv": {
+    "annual_kwh": ...,
+    "specific_yield_kwh_per_kw": ...,
+    "capacity_factor": ...,
+    "pr_iec61724_traditional": ...,         # E_AC / E_nominal
+    "pr_iec61724_weather_corrected": ...    # corregido por T_cell (IEC 61724-1:2021)
+  },
+  "losses_waterfall": [
+    {"step": "GHI", "value_kwh_per_m2": 1850, "delta_kwh_per_m2": 0, "delta_percent": 0, "model": "PVGIS-SARAH2"},
+    {"step": "POA_after_transposition", "value": 1992, "delta_percent": +7.7, "model": "Perez 1990"},
+    {"step": "POA_after_shading", "value": 1932, "delta_percent": -3.0, "model": "PVGIS-horizon"},
+    {"step": "POA_after_IAM", "value": 1893, "delta_percent": -2.0, "model": "ASHRAE"},
+    {"step": "POA_after_soiling", "value": 1855, "delta_percent": -2.0, "model": "uniform 2%"},
+    {"step": "POA_after_spectral", "value": 1855, "delta_percent": 0, "model": "none"},
+    {"step": "DC_STC", "value_kwh": 9275, ...},
+    {"step": "DC_after_temp_loss", "value_kwh": 8438, "delta_percent": -9.0, "model": "SAPM"},
+    {"step": "DC_after_mismatch_LID", "value_kwh": 8270, ...},
+    {"step": "DC_after_wiring", "value_kwh": 8104, ...},
+    {"step": "AC_pre_clip", "value_kwh": 7780, ...},
+    {"step": "AC_after_clip", "value_kwh": 7780, ...},
+    {"step": "AC_final", "value_kwh": 7780, ...}
+  ],
+  "uncertainty": {
+    "p50_kwh": 7780,
+    "p90_kwh": 7180,
+    "method": "RSS por categoría (IEA PVPS T13-18)",
+    "breakdown": {
+      "sigma_resource_pct": 4,
+      "sigma_transposition_pct": 3,
+      "sigma_soiling_pct": 2,
+      "sigma_degradation_pct": 1,
+      "sigma_total_pct": 5.5  # √(16+9+4+1)
+    }
+  },
+  "comparison_pvgis_server": {
+    "annual_kwh": 6890,
+    "delta_kwh_vs_local": +890,
+    "delta_percent_vs_local": +12.9,
+    "note": "Sesgo positivo = nuestro modelo sobreestima"
+  },
+  "hourly_data": {
+    "ghi_w_m2": [8760 floats],
+    "dni_w_m2": [8760 floats],
+    "dhi_w_m2": [8760 floats],
+    "poa_w_m2": [8760 floats],
+    "t_cell_c": [8760 floats],
+    "ac_kw": [8760 floats]
+  },
+  "assumptions_used": {...echo completo de inputs...},
+  "engine": {
+    "name": "pvlib",
+    "version": "0.13.x",
+    "transposition_model": "perez",
+    "iam_model": "ashrae",
+    "cell_temp_model": "sapm",
+    "spectral_model": "none"
+  },
+  "sources_citations": [
+    "NREL TR-6A20-62641 — PVWatts v5 Manual",
+    "IEC 61724-1:2021 — Photovoltaic System Performance",
+    "IEA PVPS Task 13 Report 18 — Uncertainties in Yield Assessments",
+    "Perez, R. et al. 1990 — Solar Energy 44(5):271",
+    "Jordan & Kurtz 2012 — Prog. Photovolt. Res. Appl. 21:12",
+    "Holmgren, Hansen, Mikofski 2018 — JOSS 3(29):884"
+  ],
+  "case_signature_sha256": "..."
+}
+```
+
+Reutiliza `pvwatts_chain` existente con instrumentación nueva en:
+- `losses_breakdown.py` — captura cada paso de la cascada con su modelo.
+- `pr_iec61724.py` — PR tradicional + weather-corrected.
+- `uncertainty_bands.py` — RSS por categoría según IEA PVPS T13-18.
+- `tijuana_perez_investigation.py` (Sprint E0) — test comparativo Perez vs Isotropic vs Hay-Davies para CDMX/Mérida/Tijuana.
+
+Rate limit: 10rpm (payload mayor que /estimate).
+
+### Datos / fuentes (cero invención)
+
+| Param | Default | Fuente |
+|-------|---------|--------|
+| mismatch | 2% | NREL PVWatts v5 |
+| wiring_dc | 2% | NREL PVWatts v5 |
+| LID (Light-Induced Degradation) | 1.5% | NREL/SAM technical reference |
+| downtime | 1% | NREL aggregate |
+| shading uniform fallback | 3% | NREL aggregate (cuando no hay horizon real) |
+| nameplate | 1% | NREL PVWatts v5 |
+| connection | 0.5% | NREL PVWatts v5 |
+| other system | 3% | NREL aggregate residencial |
+| soiling CDMX/MX-Centro | 2% | Promedio Smestad et al. 2020 |
+| soiling Mérida/Sureste | 3% | Coastal humid (NREL Caribbean study) |
+| soiling Tijuana/NorOeste | 5% | NREL coastal+desert (BCN climate) |
+| DC/AC ratio | 1.2 | NREL handbook + Aurora default |
+| albedo asfalto/concreto | 0.2 | SAM default |
+| albedo techo blanco MX | 0.6 | SRI ASTM E1980 white roof |
+| degradation mono-Si | 0.5%/año | Jordan-Kurtz 2012 mediana |
+| degradation poly-Si | 0.7%/año | Jordan-Kurtz 2012 mediana |
+| σ_resource (interannual) | 4% | IEA PVPS T13-18 |
+| σ_transposition | 3% | IEA PVPS T13-18 |
+| σ_soiling | 2% | IEA PVPS T13-18 |
+| σ_degradation | 1% | IEA PVPS T13-18 |
+
+NO inventar valores. Si un default no tiene cita en `losses_breakdown.py`, el endpoint rechaza el override y devuelve 422.
 
 ---
 
-## Métricas de cierre por área
+## Sprints (5 sprints + E0 investigación = 14h)
 
-| Área | Hoy | Cierre |
-|------|----:|------:|
-| Tests | 141 verdes | ≥160 (E2E XML real + Playwright) |
-| Cobertura global | 91 % | ≥92 % |
-| Cobertura ingestion/ | 91 % | ≥95 % (post-pivote) |
-| Cobertura api/main.py | 72 % | ≥90 % |
-| Cobertura pvgis_server.py | 0 % | ≥80 % o eliminado |
-| Demo E2E live | nunca | Playwright verde + screenshots |
-| Audit-full score | n/d | ≥80 |
-| Lighthouse perf | n/d | ≥85 |
-| Lighthouse a11y | n/d | ≥95 |
-| Time-to-result p95 | n/d | <10 s |
-| Polígonos anotados | 0 | ≥30 |
-| F1 detección | sin medir | ≥0.80 |
-| Dep `anthropic` en pyproject | sí | NO |
-| Endpoint `/detect` | no existe | live |
-| `ReceiptUploader.tsx` multi-XML | no | sí |
+### Sprint E0 — Tijuana Gap Investigation (2h)
+**Propósito:** confirmar la hipótesis Gemini que el bias +33% Tijuana viene del modelo de transposición.
 
-## Reglas anti-pérdida
+Archivos:
+- `tools/tijuana_perez_investigation.py` (script standalone)
+- `tests/pv_calculation/test_transposition_models.py`
+- `.context/TIJUANA-GAP-INVESTIGATION.md` (reporte)
 
-1. Cada item cerrado se mueve a `archive/` con fecha
-2. STATUS.md ≤100 líneas (Protocol v5)
-3. HANDOFF-<area>.md ≤100 líneas
-4. Diferir item P0/P1 → exige justificación en P3
-5. Nuevo pendiente descubierto durante ejecución → al plan, no al éter
-6. Si CFDI v3.3 aparece en datos reales → P0.1 amplía cobertura, no se ignora
+Acciones:
+1. Correr `pvwatts_chain` para CDMX, Mérida, Tijuana con cada modelo: `isotropic`, `hay-davies`, `reindl`, `king`, `perez`.
+2. Comparar resultados vs PVGIS server-side.
+3. Cuantificar reducción del gap con cada modelo.
+4. Decidir default DEFINITIVO (probablemente `perez`).
 
----
+**Loop validación:** pytest verde + script reproducible + reporte con cifras concretas.
 
-## Adendum 2026-05-15 · Plan Estratégico post-investigación competencia
+### Sprint E1 — Backend `losses_waterfall` + PR + uncertainty (3h)
+Archivos:
+- `src/solarscan_mx/pv_calculation/losses_breakdown.py` (cascada ordenada física)
+- `src/solarscan_mx/pv_calculation/pr_iec61724.py` (tradicional + weather-corrected)
+- `src/solarscan_mx/pv_calculation/uncertainty_bands.py` (RSS por categoría)
+- `tests/pv_calculation/test_losses_breakdown.py` (8 tests)
+- `tests/pv_calculation/test_pr_iec61724.py` (5 tests)
+- `tests/pv_calculation/test_uncertainty_bands.py` (5 tests)
 
-**Plan activo:** `.context/PLAN-ESTRATEGICO-2026-05-15.md` (referencia completa).
-**Base de investigación:** `.context/INVESTIGACION-COMPETENCIA-2026-05-15.md` (10 competidores).
+**Loop validación:** pytest ≥440 verdes + ruff 0 errors + commit + push CI verde.
 
-**Distintivo elegido:** "El estimador solar más honesto y trazable de México. Open source, datos oficiales verificables, API pública gratuita."
+### Sprint E2 — Endpoint `POST /v1/expert-estimate` (2h)
+Archivos:
+- `src/solarscan_mx/api/schemas.py` — `ExpertEstimateRequest/Response`.
+- `src/solarscan_mx/api/main.py` — handler + rate limit 10rpm.
+- `tests/api/test_expert_estimate.py` (10 tests).
 
-**Ejecución autónoma (orden fijo):**
+**Loop validación:** pytest ≥450 + curl smoke + commit + push CI verde.
 
-| # | Sprint | Objetivo | Esfuerzo | Criterio aceptación |
-|---|--------|----------|---------:|---------------------|
-| A1 | Outputs paneles + payback + costo | `api/schemas.py`, `api/main.py`, frontend result card | 1.5h | Response añade 3 campos, tests verdes, fuente costo MXN/kWp citada |
-| A2 | TrustCard en home | `web/app/page.tsx`, nuevo `TrustCard.tsx` | 1h | 3 íconos lucide-react, sin emojis, Lighthouse a11y 100 |
-| B1 | Mapa Leaflet click-to-bbox | `LocationMap.tsx` integrado a EstimatorForm | 4h | Click pre-llena lat/lon, bundle <180 kB con dynamic import |
-| B2 | NPV/IRR con inputs financieros | `economics/financial.py`, `FinancialForm.tsx` | 3h | Tests `test_npv_irr.py`, defaults documentados |
-| B3 | Form opcional "Conectar con instalador" | `api/lead.py`, `LeadForm.tsx` | 2h | LFPDPPP compliant, consent obligatorio, sin storage default |
-| B4 | Página `/api` con docs públicas | `web/app/api/page.tsx` | 2h | Ejemplos curl/JS/Python testeados, links a /docs FastAPI |
+### Sprint E3 — Frontend single-page (4h)
+Archivos:
+- `web/src/app/evaluacion/page.tsx`
+- `web/src/components/evaluacion/EvaluationPage.tsx`
+- `web/src/components/evaluacion/StickyResultHeader.tsx`
+- `web/src/components/evaluacion/InputColumn.tsx`
+- `web/src/components/evaluacion/{Case,System,Losses,Advanced,DefaultsAndSources}Inputs.tsx`
+- `web/src/lib/expertApi.ts` (POST helper con debounce 500ms para live update)
+- `web/messages/es.json`, `en.json` (namespace `evaluacion`)
+- 4 tests Vitest
 
-**Loop de verificación entre sprints:** `pytest` + `npm run build` + `npm run e2e` + `ruff check` + audit mini (score ≥94) + commit con Co-Authored-By.
+**Loop validación:** Vitest ≥38 + npm build (bundle /evaluacion ≤200 kB) + commit + push CI verde.
 
-**Target final:** audit ≥96/100, tests ≥300, Lighthouse mobile ≥95 mantenido.
+### Sprint E4 — Outputs col derecha + Methodology + Downloads (3h)
+Archivos:
+- `web/src/components/evaluacion/OutputColumn.tsx`
+- `web/src/components/evaluacion/LossesWaterfall.tsx` (SVG nativo)
+- `web/src/components/evaluacion/ComparisonPanel.tsx`
+- `web/src/components/evaluacion/UncertaintyPanel.tsx`
+- `web/src/components/evaluacion/MethodologySection.tsx`
+- `web/src/components/evaluacion/DownloadButtons.tsx`
+- `web/src/lib/csvExport.ts`
+- `web/e2e/evaluacion.spec.ts` (4 specs)
 
-**Pre-flight self-review (sustituto Gemini cross-audit):**
-- ✅ Datos verificables: rango MXN/kWp citará ANES o CFE; sin invenciones.
-- ✅ LFPDPPP: lead form sin storage por defecto, consent obligatorio.
-- ✅ Bundle budget: 164 kB hoy + Leaflet ~150 kB → riesgo. Mitigación: `next/dynamic` lazy load.
-- ⚠️ Riesgo PVGIS rate limit con NPV: NPV es cálculo puro, no requiere PVGIS extra. OK.
-- ⚠️ Card "Honestidad" en home: cuidar contraste WCAG AAA, no emojis (lucide-react).
+**Loop validación:** Playwright ≥14 verdes + Lighthouse a11y=100 en /evaluacion + commit + push CI verde + cross-audit Gemini del diff completo.
 
----
-
-## Adendum 2026-05-15 v2 · Pendientes Técnicos (7 sprints C1-C7)
-
-**Branch activo:** `pendientes-tecnicos-2026-05-15` desde `main` post-merge 74c00cf.
-
-| # | Sprint | Objetivo | Esfuerzo | Criterio aceptación |
-|---|--------|----------|---------:|---------------------|
-| C1 | Env vars + .env.example | `NEXT_PUBLIC_API_BASE`, `NEXT_PUBLIC_SWAGGER_URL`, `NEXT_PUBLIC_PRIVACY_URL`, `PRIVACY_NOTICE_VERSION` | 1h | Sin placeholders en código, .env.example doc, build OK |
-| C2 | Rate limiting slowapi | /estimate /detect /lead /ingest con override env var | 1.5h | Tests 429 verdes, defaults conservadores |
-| C3 | CORS configurable | `SOLARSCAN_ALLOWED_ORIGINS` env var | 0.5h | Default localhost, override docu |
-| C4 | Marker Leaflet self-hosted | public/leaflet/ con 3 PNGs | 0.5h | Sin dependencia CDN unpkg |
-| C5 | E2E tests LocationMap + LeadForm | 2 specs nuevos | 1.5h | 5/5 specs verdes |
-| C6 | CI/CD GitHub Actions | pytest + ruff + build + e2e + Lighthouse gate | 2h | Workflow corre en push, gate mobile ≥95 |
-| C7 | Docker compose validado | uvicorn + next prod + healthcheck | 1.5h | `docker-compose up` sin errores, smoke OK |
-
-**Loop de verificación:** mismo que ciclos previos. Cross-audit interna al cerrar bloque producción (C1-C4) y bloque calidad (C5-C7).
-
-**Target final:** audit ≥95/100, tests ≥420, Lighthouse mobile ≥95 mantenido, CI verde, docker-compose up sin errores.
-
-**Out of scope (no atacar):**
-- BLOCKER 5 (tarifas MXN/kWh mensuales) — requiere decisión CEO scraping/parsing/dataset
-- P0.3 motor PV (experto externo), P1.2 ground truth, A/058 mapeo
+### Sprint E5 — Caso de demostración + handoff (1h)
+- `.context/CASO-EVALUACION-EXPERTO.md` (Nicolás Romero 5kWp, tilt=20, az=180, con findings de E0).
+- `.context/HANDOFF-experto-pv.md` (cómo abrir la URL, qué evaluar, cómo enviar feedback).
+- Screenshot del waterfall + comparison vs PVGIS.
+- Actualizar STATUS.md + DECISIONS.md.
 
 ---
 
-## Adendum 2026-05-16 · Sprint C diferido (4 sprints autónomos)
+## Gates entre sprints (loop validación rigoroso)
+Cada sprint cierra SOLO si TODO esto pasa:
+1. `.venv/bin/pytest -m 'not remote_data' -q` → 100% verde.
+2. `cd web && npm test --silent` → 100% verde.
+3. `cd web && npx playwright test --reporter=line` → 100% verde.
+4. `cd web && npm run build` → bundle /evaluacion ≤200 kB Y home ≤190 kB.
+5. `.venv/bin/ruff check src/ tests/` → 0 errores.
+6. `git push` → CI 4/4 verdes (Python matrix, web-build, lighthouse, docker).
 
-**Branch:** `sprint-c-diferido-2026-05-16` desde `main` post-merge e7f2902.
+Si CUALQUIERA falla → fix antes del próximo sprint. No avanzar con rojos.
 
-| # | Sprint | Esfuerzo | Criterio de aceptación |
-|---|--------|---------:|---------------------|
-| C-Vitest | Setup Vitest + tests unitarios frontend | 1.5h | ≥15 Vitest tests verdes · cubre TrustCard, LeadForm, FinancialForm, helpers `lib/` |
-| C-i18n | next-intl con EN/ES + toggle header | 4h | Switch funcional · ES por default · todos los componentes traducidos |
-| C-PWA | manifest + service worker + iconos | 3h | manifest.webmanifest accesible · SW cache assets · Lighthouse PWA score |
-| C-Marketplace | QuoteComparison 3 cotizaciones + form | 8h | Lado-a-lado tras /estimate · sin storage · datos demo etiquetados claramente |
+---
 
-**Loop verificación entre sprints:** pytest + npm test (Vitest) + npm e2e + npm build + ruff + commit + push (CI verde) antes de siguiente sprint.
+## Cross-audit pre-merge
+Al cerrar E4: pasar diff completo a `/gemini review` para validación final antes de merge.
 
-**Target final:** audit ≥95, tests Python ≥425 + Vitest ≥15, Lighthouse mobile a11y=100, bundle home <190 kB, CI 5/5 verde.
+---
 
-**Riesgos identificados (pre-flight self-audit):**
-- C-i18n puede tocar 12+ archivos → riesgo de regresión a11y; mitigación: Vitest después de cada componente
-- C-PWA service worker puede romper dev mode → mitigación: registrar solo en producción
-- C-Marketplace 8h es la pieza más grande → si hay desvío >25%, parar y replanificar
+## Merge final
+`feature/landing-eval-experto-2026-05-16` → `main` con `--no-ff` cuando:
+- 6 sprints E0-E5 cerrados con CI verde.
+- Cross-audit Gemini final aprobado.
+- Caso demo documentado.
+
+---
+
+## Riesgos identificados (post-audit)
+1. **Tijuana gap puede NO resolverse 100% con Perez.** Mitigación: documentar gap residual con honestidad en methodology + ofrecer al experto los hourly data para que él pueda investigar.
+2. **Bundle overflow /evaluacion >200 kB** — 5 grupos colapsables + waterfall SVG + 2 paneles. Mitigación: lazy load `OutputColumn` y `MethodologySection` con `next/dynamic`.
+3. **Live update con debounce 500ms** podría saturar backend si el experto mueve sliders rápido. Mitigación: rate limit 10rpm + cache 30s server-side por case_signature_sha256.
+4. **Defaults sin fuente** — todos los defaults en la tabla anterior tienen cita. El endpoint devuelve 422 si se pasa un override sin fuente válida.
+5. **i18n términos técnicos** — mantener EN entre paréntesis cuando ES sea ambiguo.
