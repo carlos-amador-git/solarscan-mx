@@ -66,11 +66,11 @@ jobs:
         id: build
         run: |
           npm run build 2>&1 | tee build.log
-          # Parsea la línea de la home: "┌ ○ /  64.7 kB  167 kB" (next 15 format).
-          # Buscamos una línea que contenga " / " seguido eventualmente de "kB"
-          # y extraemos la penúltima palabra (el First Load JS).
+          # Parsea la línea de la home: "┌ ○ /  64.7 kB  167 kB" (next 15
+          # estático) o "┌ ƒ /  65 kB  180 kB" (dinámico, ej. con i18n).
+          # Match ambas variantes: cualquier char + ' / ' + número.
           # `LC_ALL=C` evita problemas con caracteres box-drawing en regex.
-          SIZE=$(grep -E '○ / +[0-9]' build.log | awk '{print $(NF-1)}' | tr -d 'kB ' || echo "")
+          SIZE=$(grep -E ' / +[0-9]+(\.[0-9]+)? +kB' build.log | head -1 | awk '{print $(NF-1)}' | tr -d 'kB ' || echo "")
           if [ -z "$SIZE" ]; then
             echo "ERROR: could not parse First Load size from build.log"
             grep '/' build.log | head -10
