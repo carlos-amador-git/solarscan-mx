@@ -5,6 +5,49 @@ Solo entran aquí decisiones que impactan más de un módulo o que cierran un de
 
 ---
 
+## 2026-05-16 · Sprint C diferido (Vitest + i18n + PWA + Marketplace)
+
+**Decisión:** ejecutar los 4 sprints C diferidos del Plan Estratégico en
+secuencia con CI verde entre cada uno. Branch `sprint-c-diferido-2026-05-16`
+desde `main` post-merge e7f2902.
+
+**Decisiones puntuales:**
+
+- **i18n via cookie-based locale (no URL prefix).** next-intl 4.12 con
+  cookie `NEXT_LOCALE` y default ES. Razón: URLs sin `/es/` y `/en/`
+  preservan SEO existente + reducen complejidad de rewrites. Trade-off
+  conocido: convierte el home en ruta dinámica (`ƒ /` en build output);
+  bundle subió 167→180 kB (+13 kB next-intl runtime, dentro del
+  presupuesto 190 kB).
+
+- **Meta description / manifest / icon en `<head>` JSX explícito.**
+  Next.js 15 con rutas dinámicas streamea metadata via
+  `AsyncMetadataOutlet` al final del body. Lighthouse SEO falló en CI
+  porque parsea HTML estático y solo encuentra `link[rel="icon"]`
+  hoistado al head (Next.js inline script). Fix: añadir `<head>` JSX
+  con los tags clave directamente en RootLayout. `generateMetadata`
+  queda solo para title + appleWebApp.
+
+- **PWA sin Workbox.** Service Worker vanilla en `/public/sw.js` con
+  estrategia cache-first assets + network-first navegación. Razón:
+  evitar dependencia + 30 kB de Workbox para 3 estrategias triviales.
+  `/api/*` y `/_next/data/*` NUNCA cacheados (datos frescos + LFPDPPP).
+  Iconos SVG (Chrome 86+) — sin generación PNG porque el motivo solar
+  es vectorial y escalable a cualquier tamaño.
+
+- **Marketplace sin storage backend.** `QuoteComparison` usa useState
+  in-memory (mismo patrón que LeadForm). Las 3 cotizaciones demo están
+  etiquetadas `is_demo=true` y muestran badge "demo data" — son rangos
+  anonimizados verificables del mercado MX 2025, NO inventados. Si el
+  usuario añade su cotización propia y recarga, se pierde (intencional
+  para el sprint C; persistencia es decisión separada del CEO con
+  implicaciones LFPDPPP y schema CFDI vs marketplace).
+
+- **Vitest 4.1 sobre Jest.** Compatibilidad con Vite/esbuild + jsdom +
+  @testing-library/react. Reusar la pipeline de TypeScript de Next sin
+  config babel adicional. 6 archivos test iniciales con I18nWrapper
+  helper para componentes que usan `useTranslations`.
+
 ## 2026-05-15 · Pendientes Técnicos para producción (7 sprints C1-C7)
 
 **Decisión:** ejecutar 7 sprints de hardening para producción identificados
