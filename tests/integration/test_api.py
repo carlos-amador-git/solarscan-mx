@@ -146,6 +146,81 @@ class TestSprintA1Outputs:
         assert "simple" in pb["note"].lower()
 
 
+class TestSprintD2ObservedRate:
+    """Sprint D2 — observed_mxn_per_kwh override (BLOCKER 5 Camino D)."""
+
+    def test_observed_rate_calcula_ahorro_plano(self, client, fake_tmy):
+        """Con observed_mxn_per_kwh, economics usa tarifa plana — no dataset."""
+        with patch("solarscan_mx.api.main.get_tmy", return_value=fake_tmy):
+            r = client.post(
+                "/estimate",
+                json={
+                    "lat": 19.62,
+                    "lon": -99.32,
+                    "capacity_kw": 5.0,
+                    "annual_consumption_kwh": 7000.0,
+                    "observed_mxn_per_kwh": 1.2,
+                },
+            )
+        assert r.status_code == 200, r.text
+        body = r.json()
+        eco = body["economics"]
+        # bill_without = 7000 * 1.2 = 8400
+        assert eco["annual_bill_without_pv_mxn"] == pytest.approx(8400.0)
+        # tariff_dataset_source debe indicar observed_rate
+        assert "observed_rate" in eco["tariff_dataset_source"]
+        assert "1.2000" in eco["tariff_dataset_source"]
+
+    def test_observed_rate_prevalece_sobre_tariff_category(self, client, fake_tmy):
+        """Si se envían ambos, observed_mxn_per_kwh tiene prioridad."""
+        with patch("solarscan_mx.api.main.get_tmy", return_value=fake_tmy):
+            r = client.post(
+                "/estimate",
+                json={
+                    "lat": 19.62,
+                    "lon": -99.32,
+                    "capacity_kw": 5.0,
+                    "annual_consumption_kwh": 7000.0,
+                    "tariff_category": "1",
+                    "observed_mxn_per_kwh": 2.5,
+                },
+            )
+        body = r.json()
+        eco = body["economics"]
+        # 7000 * 2.5 = 17500
+        assert eco["annual_bill_without_pv_mxn"] == pytest.approx(17500.0)
+        assert "observed_rate" in eco["tariff_dataset_source"]
+
+    def test_observed_rate_negativa_rechaza(self, client, fake_tmy):
+        with patch("solarscan_mx.api.main.get_tmy", return_value=fake_tmy):
+            r = client.post(
+                "/estimate",
+                json={
+                    "lat": 19.62,
+                    "lon": -99.32,
+                    "capacity_kw": 5.0,
+                    "annual_consumption_kwh": 7000.0,
+                    "observed_mxn_per_kwh": -1,
+                },
+            )
+        assert r.status_code == 422
+
+    def test_observed_rate_extrema_rechaza(self, client, fake_tmy):
+        """Tarifa absurda (>20 MXN/kWh) sugiere error de input."""
+        with patch("solarscan_mx.api.main.get_tmy", return_value=fake_tmy):
+            r = client.post(
+                "/estimate",
+                json={
+                    "lat": 19.62,
+                    "lon": -99.32,
+                    "capacity_kw": 5.0,
+                    "annual_consumption_kwh": 7000.0,
+                    "observed_mxn_per_kwh": 100,
+                },
+            )
+        assert r.status_code == 422
+
+
 class TestSprintB2Financial:
     """Sprint B2 — NPV/IRR aparece cuando el usuario envía `financial`."""
 

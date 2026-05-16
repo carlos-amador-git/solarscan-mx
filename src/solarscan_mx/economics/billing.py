@@ -110,6 +110,35 @@ def annual_savings_with_pv_mxn(
     return bill_without - bill_with, bill_without, bill_with
 
 
+def annual_savings_with_observed_rate(
+    annual_consumption_kwh: float,
+    annual_pv_kwh: float,
+    observed_mxn_per_kwh: float,
+) -> tuple[float, float, float]:
+    """Variante con tarifa observada del recibo del usuario (BLOCKER 5 Camino D).
+
+    Usa el MXN/kWh efectivo que CFE le cobró al usuario (derivado vía
+    `CFEReceiptExtraction.derive_observed_mxn_per_kwh()`) como tarifa
+    plana. Bypassea el dataset estático de bloques escalonados y todo
+    el modelado verano/no-verano/DAC region.
+
+    Trade-off documentado:
+    - **Ventaja:** refleja la realidad de lo que pagó el usuario, sin
+      depender de un dataset CFE que se desactualiza mensualmente.
+    - **Limitación:** no modela la NO-linealidad del DAC threshold (si
+      el PV mueve al usuario de DAC a no-DAC, este modelo no captura el
+      salto). Para esos casos usar la versión con dataset+category.
+    """
+    if observed_mxn_per_kwh <= 0:
+        raise ValueError(f"observed_mxn_per_kwh debe ser >0, recibí {observed_mxn_per_kwh}")
+    if annual_consumption_kwh < 0:
+        raise ValueError("annual_consumption_kwh debe ser ≥0")
+    bill_without = annual_consumption_kwh * observed_mxn_per_kwh
+    net = max(0.0, annual_consumption_kwh - annual_pv_kwh)
+    bill_with = net * observed_mxn_per_kwh
+    return bill_without - bill_with, bill_without, bill_with
+
+
 # Para uso interno: cargar dataset una sola vez
 _DATASET_CACHE: dict | None = None
 

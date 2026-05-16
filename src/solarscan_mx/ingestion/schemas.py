@@ -122,6 +122,53 @@ class CFEReceiptExtraction(BaseModel):
             return None, "low"
         return float((sum(raw) / len(raw)) * 6), "low"
 
+    def derive_observed_mxn_per_kwh(self) -> tuple[float | None, ConfidenceLevel]:
+        """Calcula la tarifa MXN/kWh efectiva observada en el recibo.
+
+        Es lo que CFE realmente le cobró al usuario por kWh consumido,
+        promediado sobre bimestres "limpios" del historial. Sirve para
+        bypassear el dataset estático de tarifas mensuales (BLOCKER 5
+        Camino D: usar la factura del usuario como verdad fundamental).
+
+        Un bimestre cuenta para el promedio si:
+          - tiene tanto `kwh` como `amount_mxn` (ambos no None y >0)
+          - days_in_period en [55, 65] o None
+          - is_estimated != True
+
+        Confidence:
+          - ≥4 bimestres limpios → "high"
+          - 3 bimestres → "medium"
+          - 1-2 bimestres → "low"
+          - 0 bimestres con monto+kWh → (None, "low") — el caller debe
+            caer al dataset estático
+        """
+        clean_rates: list[float] = []
+        for p in self.consumption_history:
+            if p.kwh is None or p.kwh <= 0:
+                continue
+            if p.amount_mxn is None or p.amount_mxn <= 0:
+                continue
+            if p.is_estimated is True:
+                continue
+            if p.days_in_period is not None and not (
+                BIMESTRE_DAYS_MIN <= p.days_in_period <= BIMESTRE_DAYS_MAX
+            ):
+                continue
+            clean_rates.append(p.amount_mxn / p.kwh)
+
+        n_clean = len(clean_rates)
+        if n_clean == 0:
+            return None, "low"
+
+        avg_rate = sum(clean_rates) / n_clean
+        if n_clean >= 4:
+            conf: ConfidenceLevel = "high"
+        elif n_clean == 3:
+            conf = "medium"
+        else:
+            conf = "low"
+        return float(round(avg_rate, 4)), conf
+
 
 class IngestionError(BaseModel):
     """Respuesta de error estructurada."""

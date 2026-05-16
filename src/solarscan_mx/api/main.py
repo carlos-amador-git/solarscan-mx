@@ -12,7 +12,11 @@ from slowapi.errors import RateLimitExceeded
 from ..detection.bbox import BoundingBox
 from ..detection.detect import DetectionEmptyError, detect_buildings
 from ..detection.geo_validation import OutsideMexicoError
-from ..economics.billing import annual_savings_with_pv_mxn, get_default_dataset
+from ..economics.billing import (
+    annual_savings_with_observed_rate,
+    annual_savings_with_pv_mxn,
+    get_default_dataset,
+)
 from ..economics.cfe_tariffs import TariffCategory
 from ..economics.financial import FinancialInputs, compute_financials
 from ..economics.pricing import estimate_investment, estimate_payback, recommend_system
@@ -84,13 +88,55 @@ def _compute_economics(
     annual_consumption_kwh: float | None,
     category_str: str | None,
     dac_region: str | None,
+    observed_mxn_per_kwh: float | None = None,
 ) -> EconomicsPayload:
-    """Calcula factura/ahorro CFE si hay datos suficientes; si no, payload informativo."""
-    if annual_consumption_kwh is None or category_str is None:
+    """Calcula factura/ahorro CFE si hay datos suficientes; si no, payload informativo.
+
+    Prioridad: si `observed_mxn_per_kwh` se envía, se usa como tarifa plana
+    (BLOCKER 5 Camino D — la realidad del recibo > tabla mensual CFE).
+    Sino, cae al dataset estático con bloques escalonados.
+    """
+    if annual_consumption_kwh is None:
         return EconomicsPayload(
             note=(
-                "Para calcular ahorro CFE: envía annual_consumption_kwh y "
-                "tariff_category (1, 1A–1F, DAC). Para DAC también dac_region."
+                "Para calcular ahorro CFE: envía annual_consumption_kwh + "
+                "tariff_category (1, 1A–1F, DAC + dac_region si aplica), O bien "
+                "observed_mxn_per_kwh derivado de tu recibo CFDI."
+            )
+        )
+
+    if observed_mxn_per_kwh is not None:
+        # Camino D — tarifa observada del recibo del usuario.
+        try:
+            savings, bill_without, bill_with = annual_savings_with_observed_rate(
+                annual_consumption_kwh=annual_consumption_kwh,
+                annual_pv_kwh=annual_pv_kwh,
+                observed_mxn_per_kwh=observed_mxn_per_kwh,
+            )
+        except ValueError as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
+        return EconomicsPayload(
+            annual_savings_mxn=round(savings, 2),
+            annual_bill_without_pv_mxn=round(bill_without, 2),
+            annual_bill_with_pv_mxn=round(bill_with, 2),
+            tariff_category=category_str,
+            dac_region=dac_region,
+            tariff_dataset_source=(
+                f"observed_rate · {observed_mxn_per_kwh:.4f} MXN/kWh "
+                "(derivado del recibo del usuario)"
+            ),
+            note=(
+                "Tarifa derivada del recibo CFE del usuario (modelo plano). "
+                "Modelo PV con incertidumbre +13–33% vs PVGIS server-side."
+            ),
+        )
+
+    if category_str is None:
+        return EconomicsPayload(
+            note=(
+                "Para calcular ahorro CFE: envía annual_consumption_kwh + "
+                "tariff_category (1, 1A–1F, DAC + dac_region si aplica), O bien "
+                "observed_mxn_per_kwh derivado de tu recibo CFDI."
             )
         )
 
@@ -162,6 +208,7 @@ def estimate(request: Request, req: EstimateRequest) -> EstimateResponse:
         annual_consumption_kwh=req.annual_consumption_kwh,
         category_str=req.tariff_category,
         dac_region=req.dac_region,
+        observed_mxn_per_kwh=req.observed_mxn_per_kwh,
     )
 
     system_rec = recommend_system(req.capacity_kw)

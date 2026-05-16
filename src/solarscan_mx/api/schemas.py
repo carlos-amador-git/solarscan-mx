@@ -53,6 +53,13 @@ class EstimateRequest(BaseModel):
         description="Sólo si tariff_category=DAC. Región CFE: 'Baja California', "
         "'Baja California Sur', 'Central', 'Noroeste', 'Norte y Noreste', 'Sur y Peninsular'.",
     )
+    observed_mxn_per_kwh: float | None = Field(
+        None, gt=0, le=20,
+        description="Tarifa efectiva MXN/kWh derivada del recibo del usuario "
+        "(via CFEReceiptExtraction.derive_observed_mxn_per_kwh). Si se envía, "
+        "se usa como tarifa plana sobre el dataset estático CFE. BLOCKER 5 "
+        "Camino D — la realidad del recibo > tabla mensual desactualizable.",
+    )
     financial: FinancialInputsPayload | None = Field(
         None,
         description="Si se envía, calcula NPV/IRR/breakeven. Cualquier campo "
