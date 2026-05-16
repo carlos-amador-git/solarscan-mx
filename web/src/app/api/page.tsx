@@ -10,13 +10,14 @@
  */
 import { Code, ExternalLink, FileCheck, FolderGit2 } from "lucide-react";
 import Link from "next/link";
+import { API_BASE, PRIVACY_NOTICE_URL, REPO_URL, SWAGGER_DOCS_URL } from "@/lib/constants";
 
-const API_BASE_PUBLIC = "https://api.solarscan-mx.org"; // placeholder; usar env var en prod
-const SWAGGER_DOCS_URL =
-  process.env.NEXT_PUBLIC_SWAGGER_URL ?? "http://127.0.0.1:8000/docs";
-const PRIVACY_NOTICE_URL =
-  process.env.NEXT_PUBLIC_PRIVACY_URL ??
-  "http://127.0.0.1:8000/legal/aviso-privacidad";
+// URL pública para los ejemplos curl/JS/Python. Si no se configura
+// `NEXT_PUBLIC_PUBLIC_API_BASE` (la URL externa, no la local del backend),
+// caemos al API_BASE de runtime. El operador debe definirla en prod para
+// que los ejemplos copy-paste sirvan a usuarios externos.
+const PUBLIC_API_BASE_FOR_DOCS =
+  process.env.NEXT_PUBLIC_PUBLIC_API_BASE ?? API_BASE;
 
 type Endpoint = {
   method: "GET" | "POST";
@@ -44,10 +45,10 @@ const ENDPOINTS: Endpoint[] = [
       tariff_category: "1",
       financial: {},
     },
-    curl: `curl -X POST ${API_BASE_PUBLIC}/estimate \\
+    curl: `curl -X POST ${PUBLIC_API_BASE_FOR_DOCS}/estimate \\
   -H "Content-Type: application/json" \\
   -d '{"lat":19.62,"lon":-99.32,"capacity_kw":5.0,"tilt_deg":20,"azimuth_deg":180,"annual_consumption_kwh":7000,"tariff_category":"1"}'`,
-    js: `const res = await fetch("${API_BASE_PUBLIC}/estimate", {
+    js: `const res = await fetch("${PUBLIC_API_BASE_FOR_DOCS}/estimate", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
@@ -65,7 +66,7 @@ console.log(data.pv.annual_kwh, data.payback);`,
     python: `import requests
 
 r = requests.post(
-    "${API_BASE_PUBLIC}/estimate",
+    "${PUBLIC_API_BASE_FOR_DOCS}/estimate",
     json={
         "lat": 19.62,
         "lon": -99.32,
@@ -90,10 +91,10 @@ print(data["pv"]["annual_kwh"], data["financial"]["npv_mxn"])`,
     body: {
       bbox: { south: 19.61, west: -99.33, north: 19.63, east: -99.31 },
     },
-    curl: `curl -X POST ${API_BASE_PUBLIC}/detect \\
+    curl: `curl -X POST ${PUBLIC_API_BASE_FOR_DOCS}/detect \\
   -H "Content-Type: application/json" \\
   -d '{"bbox":{"south":19.61,"west":-99.33,"north":19.63,"east":-99.31}}'`,
-    js: `const res = await fetch("${API_BASE_PUBLIC}/detect", {
+    js: `const res = await fetch("${PUBLIC_API_BASE_FOR_DOCS}/detect", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
@@ -104,7 +105,7 @@ const { polygons, usable_area_m2 } = await res.json();`,
     python: `import requests
 
 r = requests.post(
-    "${API_BASE_PUBLIC}/detect",
+    "${PUBLIC_API_BASE_FOR_DOCS}/detect",
     json={"bbox": {"south": 19.61, "west": -99.33, "north": 19.63, "east": -99.31}},
     timeout=30,
 )
@@ -125,10 +126,10 @@ print(f"{len(data['polygons'])} polígonos · {data['usable_area_m2']} m² aprov
         { period_label: "ENE 2026", year: 2026, month_end: 1, kwh: 280 },
       ],
     },
-    curl: `curl -X POST ${API_BASE_PUBLIC}/ingest/cfe-manual \\
+    curl: `curl -X POST ${PUBLIC_API_BASE_FOR_DOCS}/ingest/cfe-manual \\
   -H "Content-Type: application/json" \\
   -d '{"tariff_category":"1","periods":[{"period_label":"MAR 2026","year":2026,"month_end":3,"kwh":250}]}'`,
-    js: `const res = await fetch("${API_BASE_PUBLIC}/ingest/cfe-manual", {
+    js: `const res = await fetch("${PUBLIC_API_BASE_FOR_DOCS}/ingest/cfe-manual", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
@@ -142,7 +143,7 @@ const extraction = await res.json();`,
     python: `import requests
 
 r = requests.post(
-    "${API_BASE_PUBLIC}/ingest/cfe-manual",
+    "${PUBLIC_API_BASE_FOR_DOCS}/ingest/cfe-manual",
     json={
         "tariff_category": "1",
         "periods": [
@@ -199,7 +200,7 @@ export default function ApiDocsPage() {
             </span>
           </a>
           <a
-            href="https://github.com/MarxCha/solarscan-mx"
+            href={REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-md border bg-emerald-50/30 p-4 transition hover:bg-emerald-50"

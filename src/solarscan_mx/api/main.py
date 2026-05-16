@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+import os
+
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 from ..detection.bbox import BoundingBox
 from ..detection.detect import DetectionEmptyError, detect_buildings
@@ -18,6 +22,13 @@ from ..ingestion.schemas import CFEReceiptExtraction, ConsumptionPeriod
 from ..pv_calculation.pvgis_tmy import get_tmy
 from ..pv_calculation.pvwatts_chain import SystemSpec, simulate_annual
 from .lead import LeadAck, LeadSubmission, submit_lead
+from .limits import (
+    build_limiter,
+    detect_limit,
+    estimate_limit,
+    ingest_limit,
+    lead_limit,
+)
 from .schemas import (
     DetectRequest,
     DetectResponse,
@@ -48,10 +59,21 @@ app = FastAPI(
     description="Estimador de potencial solar para techos en México",
 )
 
-# Dev: permitir Next.js localhost. Restringir en producción vía env var.
+# Rate limiting (slowapi). Ver `api/limits.py` para configuración.
+limiter = build_limiter()
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# CORS allowlist via env var; default localhost para dev.
+_default_origins = "http://localhost:3000,http://127.0.0.1:3000"
+ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("SOLARSCAN_ALLOWED_ORIGINS", _default_origins).split(",")
+    if o.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
@@ -112,7 +134,8 @@ def health() -> dict[str, str]:
 
 
 @app.post("/estimate", response_model=EstimateResponse)
-def estimate(req: EstimateRequest) -> EstimateResponse:
+@limiter.limit(estimate_limit())
+def estimate(request: Request, req: EstimateRequest) -> EstimateResponse:
     """Estima generación PV anual y ahorro CFE para un punto en México."""
     try:
         req.ensure_in_mexico()
@@ -212,7 +235,8 @@ def estimate(req: EstimateRequest) -> EstimateResponse:
 
 
 @app.post("/detect", response_model=DetectResponse)
-def detect(req: DetectRequest) -> DetectResponse:
+@limiter.limit(detect_limit())
+def detect(request: Request, req: DetectRequest) -> DetectResponse:
     """Detecta techos en un bbox vía OSM y reporta área total + aprovechable.
 
     `usable_area_m2` suma las áreas de polígonos ≥50 m² (criterio empírico de
@@ -250,7 +274,9 @@ def aviso_privacidad() -> AvisoPrivacidad:
 
 
 @app.post("/ingest/cfe-xml", response_model=CFEReceiptExtraction)
+@limiter.limit(ingest_limit())
 async def ingest_cfe_xml(
+    request: Request,
     files: list[UploadFile] = File(  # noqa: B008
         ...,
         description="1-6 XML CFDI de recibos CFE (uno por bimestre, descarga "
@@ -307,7 +333,8 @@ async def ingest_cfe_xml(
 
 
 @app.post("/lead", response_model=LeadAck)
-def lead(submission: LeadSubmission) -> LeadAck:
+@limiter.limit(lead_limit())
+def lead(request: Request, submission: LeadSubmission) -> LeadAck:
     """Captura opcional de contacto para conectar con instalador.
 
     LFPDPPP compliant:
@@ -324,7 +351,8 @@ def lead(submission: LeadSubmission) -> LeadAck:
 
 
 @app.post("/ingest/cfe-manual", response_model=CFEReceiptExtraction)
-def ingest_cfe_manual(req: ManualIngestRequest) -> CFEReceiptExtraction:
+@limiter.limit(ingest_limit())
+def ingest_cfe_manual(request: Request, req: ManualIngestRequest) -> CFEReceiptExtraction:
     """Captura manual del recibo CFE para usuarios sin XML.
 
     Convierte la entrada en el mismo `CFEReceiptExtraction` que `/ingest/cfe-xml`,

@@ -49,6 +49,118 @@ test.describe("Estimador — flujo principal", () => {
   });
 });
 
+test.describe("LocationMap — click-to-bbox (Sprint B1)", () => {
+  test("abrir mapa → click pre-llena lat/lon en el form", async ({ page }) => {
+    await page.goto("/");
+
+    // Abrir el mapa colapsable
+    await page.getByRole("button", { name: "Elegir en mapa" }).click();
+
+    // El mapa carga vía next/dynamic — esperamos el contenedor Leaflet
+    const mapContainer = page.locator(".leaflet-container").first();
+    await expect(mapContainer).toBeVisible({ timeout: 15_000 });
+
+    // Esperar a que las tiles OSM carguen (al menos una)
+    await expect(page.locator(".leaflet-tile-loaded").first()).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // Capturar valores actuales antes del click
+    const latBefore = await page.getByLabel("Latitud").inputValue();
+
+    // Click en el centro del mapa
+    const box = await mapContainer.boundingBox();
+    if (!box) throw new Error("mapContainer sin bounding box");
+    await page.mouse.click(
+      box.x + box.width * 0.6,
+      box.y + box.height * 0.6,
+    );
+
+    // Esperar update del input (poll hasta que cambie)
+    await expect
+      .poll(async () => await page.getByLabel("Latitud").inputValue(), {
+        timeout: 10_000,
+      })
+      .not.toBe(latBefore);
+
+    // Verificar formato: 6 decimales
+    const latAfter = await page.getByLabel("Latitud").inputValue();
+    const lonAfter = await page.getByLabel("Longitud").inputValue();
+    expect(latAfter).toMatch(/^-?\d+\.\d{1,6}$/);
+    expect(lonAfter).toMatch(/^-?\d+\.\d{1,6}$/);
+  });
+});
+
+test.describe("LeadForm — captura opcional LFPDPPP (Sprint B3)", () => {
+  test("submit con consent → ack memory_only + lead_id UUID", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    // Disparar un /estimate para que aparezca el LeadForm en el result card
+    await page.getByRole("button", { name: "Nicolás Romero" }).click();
+    await page.getByRole("button", { name: "Estimar generación" }).click();
+
+    // Esperar resultado
+    await expect(page.getByText("Resultado", { exact: true })).toBeVisible({
+      timeout: 30_000,
+    });
+
+    // El LeadForm está al final del card; scrollearlo a la vista
+    const leadHeading = page.getByRole("heading", {
+      name: /Quieres conectar con un instalador/i,
+    });
+    await leadHeading.scrollIntoViewIfNeeded();
+    await expect(leadHeading).toBeVisible();
+
+    // Llenar email + consent
+    await page.getByLabel("Email").fill("demo-e2e@example.com");
+    // El consent es un shadcn Checkbox (span role=checkbox + input hidden)
+    await page
+      .getByRole("checkbox", { name: /Acepto el tratamiento/i })
+      .click();
+
+    // Enviar
+    await page.getByRole("button", { name: "Enviar" }).click();
+
+    // Verificar ack visible (next_steps incluye "NO fue almacenada")
+    await expect(
+      page.getByText(/NO fue almacenada/i),
+    ).toBeVisible({ timeout: 15_000 });
+
+    // Política de datos memory_only debe aparecer
+    await expect(
+      page.getByText(/tus datos NO fueron persistidos/i),
+    ).toBeVisible();
+  });
+
+  test("submit sin consent → error visible, no envía", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "Nicolás Romero" }).click();
+    await page.getByRole("button", { name: "Estimar generación" }).click();
+    await expect(page.getByText("Resultado", { exact: true })).toBeVisible({
+      timeout: 30_000,
+    });
+
+    await page
+      .getByRole("heading", { name: /Quieres conectar con un instalador/i })
+      .scrollIntoViewIfNeeded();
+
+    await page.getByLabel("Email").fill("demo-e2e@example.com");
+    // Click Enviar SIN haber marcado consent
+    await page.getByRole("button", { name: "Enviar" }).click();
+
+    // Error de cliente: "Debes aceptar el Aviso de Privacidad..."
+    await expect(
+      page.getByText(/Debes aceptar el Aviso de Privacidad/i),
+    ).toBeVisible();
+
+    // Confirmar que ack NO apareció
+    await expect(page.getByText(/NO fue almacenada/i)).not.toBeVisible();
+  });
+});
+
 test.describe("Página /api de documentación pública", () => {
   test("renderiza heading, 3 endpoints y links a /docs + GitHub", async ({
     page,

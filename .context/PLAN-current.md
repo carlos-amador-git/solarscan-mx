@@ -173,3 +173,27 @@ BLOQUEOS HUMANOS (no Claude):
 - ✅ Bundle budget: 164 kB hoy + Leaflet ~150 kB → riesgo. Mitigación: `next/dynamic` lazy load.
 - ⚠️ Riesgo PVGIS rate limit con NPV: NPV es cálculo puro, no requiere PVGIS extra. OK.
 - ⚠️ Card "Honestidad" en home: cuidar contraste WCAG AAA, no emojis (lucide-react).
+
+---
+
+## Adendum 2026-05-15 v2 · Pendientes Técnicos (7 sprints C1-C7)
+
+**Branch activo:** `pendientes-tecnicos-2026-05-15` desde `main` post-merge 74c00cf.
+
+| # | Sprint | Objetivo | Esfuerzo | Criterio aceptación |
+|---|--------|----------|---------:|---------------------|
+| C1 | Env vars + .env.example | `NEXT_PUBLIC_API_BASE`, `NEXT_PUBLIC_SWAGGER_URL`, `NEXT_PUBLIC_PRIVACY_URL`, `PRIVACY_NOTICE_VERSION` | 1h | Sin placeholders en código, .env.example doc, build OK |
+| C2 | Rate limiting slowapi | /estimate /detect /lead /ingest con override env var | 1.5h | Tests 429 verdes, defaults conservadores |
+| C3 | CORS configurable | `SOLARSCAN_ALLOWED_ORIGINS` env var | 0.5h | Default localhost, override docu |
+| C4 | Marker Leaflet self-hosted | public/leaflet/ con 3 PNGs | 0.5h | Sin dependencia CDN unpkg |
+| C5 | E2E tests LocationMap + LeadForm | 2 specs nuevos | 1.5h | 5/5 specs verdes |
+| C6 | CI/CD GitHub Actions | pytest + ruff + build + e2e + Lighthouse gate | 2h | Workflow corre en push, gate mobile ≥95 |
+| C7 | Docker compose validado | uvicorn + next prod + healthcheck | 1.5h | `docker-compose up` sin errores, smoke OK |
+
+**Loop de verificación:** mismo que ciclos previos. Cross-audit interna al cerrar bloque producción (C1-C4) y bloque calidad (C5-C7).
+
+**Target final:** audit ≥95/100, tests ≥420, Lighthouse mobile ≥95 mantenido, CI verde, docker-compose up sin errores.
+
+**Out of scope (no atacar):**
+- BLOCKER 5 (tarifas MXN/kWh mensuales) — requiere decisión CEO scraping/parsing/dataset
+- P0.3 motor PV (experto externo), P1.2 ground truth, A/058 mapeo

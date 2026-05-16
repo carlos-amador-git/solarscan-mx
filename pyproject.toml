@@ -41,6 +41,7 @@ api = [
     "pydantic[email]>=2.5",
     "redis>=5.0",
     "python-multipart>=0.0.9",
+    "slowapi>=0.1.9",
 ]
 dev = [
     "pytest>=8",
