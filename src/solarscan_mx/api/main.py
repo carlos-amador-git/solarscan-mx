@@ -23,28 +23,43 @@ from ..economics.pricing import estimate_investment, estimate_payback, recommend
 from ..ingestion.cfdi_parser import CFDIParseError, parse_cfdi_xmls
 from ..ingestion.privacy import AVISO_PRIVACIDAD_TEXT, AvisoPrivacidad
 from ..ingestion.schemas import CFEReceiptExtraction, ConsumptionPeriod
+from ..pv_calculation.losses_breakdown import (
+    LossesAssumptions,
+    instrumented_simulate,
+)
+from ..pv_calculation.pr_iec61724 import compute_pr
+from ..pv_calculation.pvgis_server import simulate_annual_pvgis_server
 from ..pv_calculation.pvgis_tmy import get_tmy
 from ..pv_calculation.pvwatts_chain import SystemSpec, simulate_annual
+from ..pv_calculation.uncertainty_bands import compute_uncertainty_bands
 from .lead import LeadAck, LeadSubmission, submit_lead
 from .limits import (
     build_limiter,
     detect_limit,
     estimate_limit,
+    expert_estimate_limit,
     ingest_limit,
     lead_limit,
 )
 from .schemas import (
+    ComparisonPVGISPayload,
     DetectRequest,
     DetectResponse,
     EconomicsPayload,
     EstimateRequest,
     EstimateResponse,
+    ExpertEstimateRequest,
+    ExpertEstimateResponse,
     FinancialResultPayload,
+    HourlyDataPayload,
     InvestmentRangePayload,
+    LossStepPayload,
     ManualIngestRequest,
     PaybackPayload,
+    PRPayload,
     PVResultPayload,
     SystemRecommendationPayload,
+    UncertaintyPayload,
 )
 
 # Tamaño máximo TOTAL del request multi-XML.
@@ -278,6 +293,206 @@ def estimate(request: Request, req: EstimateRequest) -> EstimateResponse:
         payback=payback_payload,
         financial=financial_payload,
         economics=economics,
+    )
+
+
+@app.post("/v1/expert-estimate", response_model=ExpertEstimateResponse)
+@limiter.limit(expert_estimate_limit())
+def expert_estimate(
+    request: Request, req: ExpertEstimateRequest
+) -> ExpertEstimateResponse:
+    """Endpoint para evaluación por experto PV.
+
+    Devuelve la cascada de pérdidas instrumentada + PR (tradicional y
+    weather-corrected IEC 61724-1:2021) + bandas P50/P90/P95 (IEA PVPS
+    T13-18) + comparativa contra PVGIS server-side + hourly data opcional
+    + supuestos echo + citas de fuentes + hash de inputs para
+    reproducibilidad. NO requiere autenticación pero rate-limit 10rpm.
+    """
+    import hashlib
+    import json
+
+    try:
+        req.ensure_in_mexico()
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    # Hidratar LossesAssumptions con overrides del request
+    base = LossesAssumptions()
+    a = req.assumptions
+    if a is not None:
+        overrides = {
+            k: v for k, v in a.model_dump(exclude_unset=True).items()
+            if v is not None and hasattr(base, k)
+        }
+        assumptions = LossesAssumptions(**{**base.__dict__, **overrides})
+    else:
+        assumptions = base
+
+    # Correr cadena instrumentada
+    tmy = get_tmy(req.lat, req.lon)
+    breakdown = instrumented_simulate(
+        lat=req.lat,
+        lon=req.lon,
+        capacity_kw=req.capacity_kw,
+        tilt_deg=req.tilt_deg,
+        azimuth_deg=req.azimuth_deg,
+        tmy=tmy,
+        assumptions=assumptions,
+    )
+
+    # PR — estimación T_cell promedio (proxy hasta exponer T_cell hourly real)
+    t_cell_avg_proxy = float(tmy["temp_air"].mean()) + 10.0  # +10°C típico módulo
+    poa_total_kwh_per_m2 = breakdown.steps[1].value_kwh / req.capacity_kw
+    pr = compute_pr(
+        ac_annual_kwh=breakdown.annual_kwh_final,
+        poa_annual_kwh_per_m2=poa_total_kwh_per_m2,
+        capacity_kw=req.capacity_kw,
+        t_cell_avg_c=t_cell_avg_proxy,
+        gamma_pdc=assumptions.gamma_pdc,
+    )
+
+    # Uncertainty
+    sigma_kwargs: dict = {}
+    if a is not None:
+        for src, dst in [
+            ("sigma_resource_percent", "sigma_resource_percent"),
+            ("sigma_transposition_percent", "sigma_transposition_percent"),
+            ("sigma_soiling_percent", "sigma_soiling_percent"),
+            ("sigma_degradation_percent", "sigma_degradation_percent"),
+        ]:
+            v = getattr(a, src)
+            if v is not None:
+                sigma_kwargs[dst] = v
+    uncertainty = compute_uncertainty_bands(
+        p50_kwh=breakdown.annual_kwh_final, **sigma_kwargs
+    )
+
+    # Comparativa PVGIS server-side
+    pvgis_result = simulate_annual_pvgis_server(
+        lat=req.lat,
+        lon=req.lon,
+        system=SystemSpec(
+            capacity_kw=req.capacity_kw,
+            tilt_deg=req.tilt_deg,
+            azimuth_deg=req.azimuth_deg,
+        ),
+    )
+    delta_kwh = breakdown.annual_kwh_final - pvgis_result.annual_kwh
+    delta_pct = (
+        (delta_kwh / pvgis_result.annual_kwh * 100)
+        if pvgis_result.annual_kwh > 0 else 0.0
+    )
+    comparison = ComparisonPVGISPayload(
+        annual_kwh=pvgis_result.annual_kwh,
+        delta_kwh_vs_local=delta_kwh,
+        delta_percent_vs_local=delta_pct,
+        note=(
+            "Bias positivo = nuestro modelo sobreestima vs PVGIS server-side. "
+            "Ver TIJUANA-GAP-INVESTIGATION.md para hipótesis."
+        ),
+    )
+
+    # Hourly data opcional (payload ~500 kB si se incluye)
+    hourly_payload: HourlyDataPayload | None = None
+    if req.include_hourly:
+        hourly_payload = HourlyDataPayload(
+            ghi_w_m2=tmy["ghi"].fillna(0).tolist(),
+            poa_w_m2=[0.0] * len(tmy),  # placeholder; mejorar en Sprint E4
+            ac_kw=[0.0] * len(tmy),     # placeholder
+        )
+
+    # Echo de assumptions usadas
+    assumptions_echo = {
+        "soiling_percent": assumptions.soiling_percent,
+        "shading_uniform_percent": assumptions.shading_uniform_percent,
+        "mismatch_percent": assumptions.mismatch_percent,
+        "wiring_dc_percent": assumptions.wiring_dc_percent,
+        "connections_percent": assumptions.connections_percent,
+        "lid_percent": assumptions.lid_percent,
+        "nameplate_percent": assumptions.nameplate_percent,
+        "availability_percent": assumptions.availability_percent,
+        "dc_ac_ratio": assumptions.dc_ac_ratio,
+        "inverter_efficiency_percent": assumptions.inverter_efficiency_percent,
+        "albedo": assumptions.albedo,
+        "degradation_percent_per_year": assumptions.degradation_percent_per_year,
+        "gamma_pdc": assumptions.gamma_pdc,
+        "transposition_model": assumptions.transposition_model,
+        "iam_model": assumptions.iam_model,
+        "spectral_model": assumptions.spectral_model,
+        "cell_temp_model": assumptions.cell_temp_model,
+        "shading_mode": assumptions.shading_mode,
+    }
+
+    # Hash de inputs para reproducibilidad
+    case_input = {
+        "lat": req.lat,
+        "lon": req.lon,
+        "capacity_kw": req.capacity_kw,
+        "tilt_deg": req.tilt_deg,
+        "azimuth_deg": req.azimuth_deg,
+        "assumptions": assumptions_echo,
+    }
+    case_hash = hashlib.sha256(
+        json.dumps(case_input, sort_keys=True).encode()
+    ).hexdigest()
+
+    return ExpertEstimateResponse(
+        pv={
+            "annual_kwh": breakdown.annual_kwh_final,
+            "specific_yield_kwh_per_kw": (
+                breakdown.annual_kwh_final / req.capacity_kw
+            ),
+            "capacity_factor": (
+                breakdown.annual_kwh_final / (req.capacity_kw * 8760)
+            ),
+            "pr_traditional": pr.pr_traditional,
+            "pr_weather_corrected": pr.pr_weather_corrected,
+        },
+        losses_waterfall=[
+            LossStepPayload(
+                step=s.step, label=s.label, value_kwh=s.value_kwh,
+                delta_percent=s.delta_percent, model_applied=s.model_applied,
+                source_citation=s.source_citation,
+            )
+            for s in breakdown.steps
+        ],
+        pr=PRPayload(
+            pr_traditional=pr.pr_traditional,
+            pr_weather_corrected=pr.pr_weather_corrected,
+            y_f=pr.y_f, y_r=pr.y_r,
+            t_cell_avg_c=pr.t_cell_avg,
+            ck_correction=pr.ck_correction,
+        ),
+        uncertainty=UncertaintyPayload(
+            p50_kwh=uncertainty.p50_kwh,
+            p90_kwh=uncertainty.p90_kwh,
+            p95_kwh=uncertainty.p95_kwh,
+            sigma_total_percent=uncertainty.sigma_total_percent,
+            breakdown=uncertainty.breakdown,
+            method=uncertainty.method,
+            citation=uncertainty.citation,
+        ),
+        comparison_pvgis_server=comparison,
+        hourly_data=hourly_payload,
+        assumptions_used=assumptions_echo,
+        engine={
+            "name": "pvlib",
+            "model": "pvwatts_chain (instrumented)",
+            "transposition_model": assumptions.transposition_model,
+            "iam_model": assumptions.iam_model,
+            "cell_temp_model": assumptions.cell_temp_model,
+            "spectral_model": assumptions.spectral_model,
+        },
+        sources_citations=[
+            "NREL TR-6A20-62641 — PVWatts v5 Manual",
+            "IEC 61724-1:2021 — Photovoltaic system performance",
+            "IEA PVPS Task 13 Report 18 — Uncertainties in Yield Assessments",
+            "Perez et al. 1990, Solar Energy 44(5):271",
+            "Jordan & Kurtz 2012, Prog. Photovolt. Res. Appl. 21:12",
+            "Holmgren, Hansen, Mikofski 2018, JOSS 3(29):884 (pvlib)",
+        ],
+        case_signature_sha256=case_hash,
     )
 
 

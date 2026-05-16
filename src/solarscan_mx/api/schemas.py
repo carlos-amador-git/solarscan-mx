@@ -219,3 +219,133 @@ class ManualIngestRequest(BaseModel):
         if not 1 <= len(v) <= 6:
             raise ValueError("periods debe tener entre 1 y 6 bimestres")
         return v
+
+
+# =========================================================================
+# Expert Estimate (Sprint E2) — POST /v1/expert-estimate
+# =========================================================================
+class ExpertAssumptionsPayload(BaseModel):
+    """Override de assumptions para el endpoint expert-estimate.
+
+    Cada campo es opcional: si no se manda, se usa el default de
+    `LossesAssumptions` (citado en NREL/IEA PVPS).
+    """
+
+    # System losses breakdown
+    soiling_percent: float | None = Field(None, ge=0, le=30)
+    shading_uniform_percent: float | None = Field(None, ge=0, le=30)
+    mismatch_percent: float | None = Field(None, ge=0, le=10)
+    wiring_dc_percent: float | None = Field(None, ge=0, le=10)
+    connections_percent: float | None = Field(None, ge=0, le=5)
+    lid_percent: float | None = Field(None, ge=0, le=10)
+    nameplate_percent: float | None = Field(None, ge=0, le=10)
+    availability_percent: float | None = Field(None, ge=0, le=20)
+    other_percent: float | None = Field(None, ge=0, le=20)
+
+    # Architecture
+    dc_ac_ratio: float | None = Field(None, ge=1.0, le=1.5)
+    inverter_efficiency_percent: float | None = Field(None, ge=85, le=99)
+    albedo: float | None = Field(None, ge=0, le=1)
+    degradation_percent_per_year: float | None = Field(None, ge=0, le=2)
+    gamma_pdc: float | None = Field(None, ge=-0.01, le=0)
+
+    # Choice of models (validados con literales)
+    transposition_model: str | None = Field(
+        None,
+        pattern="^(isotropic|haydavies|reindl|king|perez)$",
+    )
+    iam_model: str | None = Field(
+        None, pattern="^(ashrae|physical|sapm|martin_ruiz)$"
+    )
+    spectral_model: str | None = Field(
+        None, pattern="^(none|first_solar_2015)$"
+    )
+    cell_temp_model: str | None = Field(
+        None, pattern="^(sapm_close|sapm_open|sapm_insulated|faiman|pvsyst)$"
+    )
+    shading_mode: str | None = Field(
+        None, pattern="^(flat|pvgis_horizon)$"
+    )
+
+    # Uncertainty overrides
+    sigma_resource_percent: float | None = Field(None, ge=0, le=20)
+    sigma_transposition_percent: float | None = Field(None, ge=0, le=20)
+    sigma_soiling_percent: float | None = Field(None, ge=0, le=10)
+    sigma_degradation_percent: float | None = Field(None, ge=0, le=10)
+
+
+class ExpertEstimateRequest(BaseModel):
+    """Request del endpoint /v1/expert-estimate."""
+
+    lat: float = Field(..., ge=-90, le=90)
+    lon: float = Field(..., ge=-180, le=180)
+    capacity_kw: float = Field(5.0, gt=0, le=100)
+    tilt_deg: float = Field(20.0, ge=0, le=90)
+    azimuth_deg: float = Field(180.0, ge=0, le=360)
+    assumptions: ExpertAssumptionsPayload | None = None
+    include_hourly: bool = Field(
+        False,
+        description="Si true, devuelve hourly_data[8760]. Sube payload a ~500 kB.",
+    )
+
+    def ensure_in_mexico(self) -> None:
+        if not is_in_mexico(self.lat, self.lon):
+            raise ValueError(
+                f"Punto ({self.lat}, {self.lon}) fuera de México continental"
+            )
+
+
+class LossStepPayload(BaseModel):
+    step: str
+    label: str
+    value_kwh: float
+    delta_percent: float
+    model_applied: str
+    source_citation: str
+
+
+class PRPayload(BaseModel):
+    pr_traditional: float
+    pr_weather_corrected: float
+    y_f: float
+    y_r: float
+    t_cell_avg_c: float
+    ck_correction: float
+
+
+class UncertaintyPayload(BaseModel):
+    p50_kwh: float
+    p90_kwh: float
+    p95_kwh: float
+    sigma_total_percent: float
+    breakdown: dict[str, float]
+    method: str
+    citation: str
+
+
+class ComparisonPVGISPayload(BaseModel):
+    annual_kwh: float
+    delta_kwh_vs_local: float
+    delta_percent_vs_local: float
+    note: str
+
+
+class HourlyDataPayload(BaseModel):
+    ghi_w_m2: list[float]
+    poa_w_m2: list[float]
+    ac_kw: list[float]
+
+
+class ExpertEstimateResponse(BaseModel):
+    """Response del endpoint /v1/expert-estimate."""
+
+    pv: dict  # annual_kwh, specific_yield_kwh_per_kw, capacity_factor, pr stuff
+    losses_waterfall: list[LossStepPayload]
+    pr: PRPayload
+    uncertainty: UncertaintyPayload
+    comparison_pvgis_server: ComparisonPVGISPayload
+    hourly_data: HourlyDataPayload | None = None
+    assumptions_used: dict
+    engine: dict
+    sources_citations: list[str]
+    case_signature_sha256: str

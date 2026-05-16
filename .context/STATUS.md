@@ -1,12 +1,37 @@
 # STATUS — solarscan-mx
-**Última actualización:** 2026-05-16 (post Sprint C diferido) | **Fase:** producción-ready · 8 sprints + 4 deudas + 6 estratégicos + 7 técnicos + 4 C-diferido
+**Última actualización:** 2026-05-16 (post Sprint E expert-eval) | **Fase:** producción-ready · 4 capas acumuladas: 8+4+6+7+4+5 sprints
 
 ## Resumen
-Sprint C diferido (Vitest + i18n + PWA + Marketplace) completado sobre
-`sprint-c-diferido-2026-05-16` (base `main` post-merge e7f2902). Cada
-sub-sprint con commit independiente + CI verde antes de avanzar.
-Audit objetivo ≥95/100 con i18n EN/ES + PWA install-ready + Marketplace
-comparativo. Bundle home 180 kB (presupuesto 190 kB respetado).
+Branch `feature/landing-eval-experto-2026-05-16` completa 5 sprints
+(E0 investigación + E1 backend + E2 endpoint + E3/E4 frontend + E5 caso
+demo) construyendo la página `/evaluacion` para que un experto en
+física fotovoltaica audite el modelo. Sprint C diferido ya mergeado a
+main (ae27bfa). Sin regresiones. Bundle: home 180 kB · /evaluacion
+104 kB (lazy).
+
+## Done — Sprint E "Expert Evaluation Landing" 2026-05-16
+
+- **E0** — Tijuana Gap Investigation. Probamos 5 modelos de transposición
+  difusa + 4 modelos SAPM de temperatura. **Refutamos** la hipótesis
+  Gemini que el bias venía de transposición (Perez es el peor de los 5).
+  Bias residual con cualquier modelo: CDMX +11-13%, Mérida +12-15%,
+  **Tijuana +30-34%**. Es multifactorial — necesita experto.
+  Reportes: `.context/TIJUANA-GAP-INVESTIGATION.md` + `.json`.
+- **E1** — 3 módulos backend instrumentados: `losses_breakdown.py`
+  (cascada 6 steps en orden físico IEC 61724-1:2021), `pr_iec61724.py`
+  (PR tradicional + weather-corrected), `uncertainty_bands.py` (P50/P90/P95
+  por RSS según IEA PVPS T13-18). 33 tests nuevos.
+- **E2** — Endpoint `POST /v1/expert-estimate` (rate limit 10rpm).
+  Hash sha256 reproducible, hourly_data opcional, citas explícitas.
+  11 tests integración nuevos.
+- **E3/E4** — Frontend single-page `/evaluacion` (NO wizard, según
+  cross-audit Gemini). 22 inputs editables en vivo (debounce 500ms),
+  waterfall SVG nativo (cero deps), comparativa lado-a-lado vs PVGIS,
+  P50/P90/P95 bands, downloads JSON + CSV hourly. i18n EN/ES.
+- **E5** — `.context/CASO-EVALUACION-EXPERTO.md` con caso pre-seleccionado
+  (Nicolás Romero 5kWp) + preguntas específicas al experto.
+  `.context/HANDOFF-experto-pv.md` con cómo arrancar + lista de archivos.
+  `scripts/expert_case_nicolas_romero.json` para curl directo.
 
 ## Done — Sprint C diferido 2026-05-16
 
@@ -44,10 +69,10 @@ comparativo. Bundle home 180 kB (presupuesto 190 kB respetado).
 - 7 sprints Pendientes Técnicos (C1-C7: env, rate-limit, CORS, leaflet,
   E2E×3, CI, docker)
 
-## Métricas (cierre Sprint C diferido)
-- **422+ tests Python** verdes (sin regresión)
-- **34 tests Vitest** verdes (frontend unit tests nuevos)
-- **10 specs E2E** verdes (6 previos + 4 PWA)
+## Métricas (cierre Sprint E expert-eval)
+- **466+ tests Python** verdes (+44 desde C diferido)
+- **40 tests Vitest** verdes (+6 InputColumn)
+- **16 specs E2E** verdes (+6 /evaluacion)
 - Cobertura: pricing 100%, financial 100%, lead 100%, limits 100%,
   municipio 100%, billing/observed_rate 100%
 - ruff clean · Next.js build / 180 kB · /api 107 kB

@@ -34,6 +34,7 @@ RATE_LIMIT_DISABLED = os.getenv("SOLARSCAN_RATE_LIMIT_DISABLED") == "1"
 
 DEFAULT_RATE_LIMIT_GLOBAL = "30/minute"
 DEFAULT_RATE_LIMIT_ESTIMATE = "20/minute"
+DEFAULT_RATE_LIMIT_EXPERT_ESTIMATE = "10/minute"
 DEFAULT_RATE_LIMIT_DETECT = "15/minute"
 DEFAULT_RATE_LIMIT_LEAD = "5/minute"
 DEFAULT_RATE_LIMIT_INGEST = "10/minute"
@@ -48,6 +49,13 @@ def _resolve(env_var: str, default: str) -> str:
 # Public limits (función para que tests puedan reset entre runs).
 def estimate_limit() -> str:
     return _resolve("SOLARSCAN_RATE_LIMIT_ESTIMATE", DEFAULT_RATE_LIMIT_ESTIMATE)
+
+
+def expert_estimate_limit() -> str:
+    return _resolve(
+        "SOLARSCAN_RATE_LIMIT_EXPERT_ESTIMATE",
+        DEFAULT_RATE_LIMIT_EXPERT_ESTIMATE,
+    )
 
 
 def detect_limit() -> str:
