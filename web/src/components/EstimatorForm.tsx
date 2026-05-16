@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { type CFEReceiptExtraction, postEstimate, type EstimateResponse } from "@/lib/api";
 import { EstimateDisclaimer } from "./EstimateDisclaimer";
+import { MapWrapper } from "./MapWrapper";
 import { ReceiptUploader } from "./ReceiptUploader";
 
 const PRESETS = [
@@ -25,6 +26,7 @@ export function EstimatorForm() {
   const [tariff, setTariff] = useState("");
   const [annualKwh, setAnnualKwh] = useState("");
   const [showUploader, setShowUploader] = useState(false);
+  const [showMap, setShowMap] = useState(false);
   const [result, setResult] = useState<EstimateResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -98,6 +100,37 @@ export function EstimatorForm() {
                 <Label htmlFor="lon">Longitud</Label>
                 <Input id="lon" value={lon} onChange={(e) => setLon(e.target.value)} />
               </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label className="text-sm">Mapa interactivo</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowMap((s) => !s)}
+                  aria-expanded={showMap}
+                  aria-controls="location-map"
+                >
+                  {showMap ? "← Ocultar mapa" : "Elegir en mapa"}
+                </Button>
+              </div>
+              {showMap && (
+                <div id="location-map" className="space-y-1">
+                  <MapWrapper
+                    lat={parseFloat(lat) || 19.62}
+                    lon={parseFloat(lon) || -99.32}
+                    onLocationChange={(la, lo) => {
+                      setLat(la.toFixed(6));
+                      setLon(lo.toFixed(6));
+                    }}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Click en el mapa para fijar la ubicación. OSM &amp; CC-BY-SA.
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
