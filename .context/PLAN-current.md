@@ -197,3 +197,25 @@ BLOQUEOS HUMANOS (no Claude):
 **Out of scope (no atacar):**
 - BLOCKER 5 (tarifas MXN/kWh mensuales) — requiere decisión CEO scraping/parsing/dataset
 - P0.3 motor PV (experto externo), P1.2 ground truth, A/058 mapeo
+
+---
+
+## Adendum 2026-05-16 · Sprint C diferido (4 sprints autónomos)
+
+**Branch:** `sprint-c-diferido-2026-05-16` desde `main` post-merge e7f2902.
+
+| # | Sprint | Esfuerzo | Criterio de aceptación |
+|---|--------|---------:|---------------------|
+| C-Vitest | Setup Vitest + tests unitarios frontend | 1.5h | ≥15 Vitest tests verdes · cubre TrustCard, LeadForm, FinancialForm, helpers `lib/` |
+| C-i18n | next-intl con EN/ES + toggle header | 4h | Switch funcional · ES por default · todos los componentes traducidos |
+| C-PWA | manifest + service worker + iconos | 3h | manifest.webmanifest accesible · SW cache assets · Lighthouse PWA score |
+| C-Marketplace | QuoteComparison 3 cotizaciones + form | 8h | Lado-a-lado tras /estimate · sin storage · datos demo etiquetados claramente |
+
+**Loop verificación entre sprints:** pytest + npm test (Vitest) + npm e2e + npm build + ruff + commit + push (CI verde) antes de siguiente sprint.
+
+**Target final:** audit ≥95, tests Python ≥425 + Vitest ≥15, Lighthouse mobile a11y=100, bundle home <190 kB, CI 5/5 verde.
+
+**Riesgos identificados (pre-flight self-audit):**
+- C-i18n puede tocar 12+ archivos → riesgo de regresión a11y; mitigación: Vitest después de cada componente
+- C-PWA service worker puede romper dev mode → mitigación: registrar solo en producción
+- C-Marketplace 8h es la pieza más grande → si hay desvío >25%, parar y replanificar
