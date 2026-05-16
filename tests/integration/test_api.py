@@ -144,3 +144,84 @@ class TestSprintA1Outputs:
         pb = body["payback"]
         assert 1.0 < pb["payback_years_low"] < pb["payback_years_high"] < 30.0
         assert "simple" in pb["note"].lower()
+
+
+class TestSprintB2Financial:
+    """Sprint B2 — NPV/IRR aparece cuando el usuario envía `financial`."""
+
+    def test_financial_null_si_no_se_solicita(self, client, fake_tmy):
+        with patch("solarscan_mx.api.main.get_tmy", return_value=fake_tmy):
+            r = client.post(
+                "/estimate",
+                json={
+                    "lat": 19.62,
+                    "lon": -99.32,
+                    "capacity_kw": 5.0,
+                    "annual_consumption_kwh": 7000.0,
+                    "tariff_category": "1",
+                },
+            )
+        body = r.json()
+        assert body["financial"] is None
+
+    def test_financial_se_calcula_con_defaults(self, client, fake_tmy):
+        """Enviar `{}` activa defaults y devuelve payload completo."""
+        with patch("solarscan_mx.api.main.get_tmy", return_value=fake_tmy):
+            r = client.post(
+                "/estimate",
+                json={
+                    "lat": 19.62,
+                    "lon": -99.32,
+                    "capacity_kw": 5.0,
+                    "annual_consumption_kwh": 7000.0,
+                    "tariff_category": "1",
+                    "financial": {},
+                },
+            )
+        assert r.status_code == 200, r.text
+        body = r.json()
+        fin = body["financial"]
+        assert fin is not None
+        assert "npv_mxn" in fin
+        assert fin["discount_rate_used"] == 0.10  # default
+        assert fin["system_lifetime_years_used"] == 25
+        assert "Banxico" in fin["source"]
+
+    def test_financial_inputs_personalizados(self, client, fake_tmy):
+        """El usuario puede sobrescribir cada default."""
+        with patch("solarscan_mx.api.main.get_tmy", return_value=fake_tmy):
+            r = client.post(
+                "/estimate",
+                json={
+                    "lat": 19.62,
+                    "lon": -99.32,
+                    "capacity_kw": 5.0,
+                    "annual_consumption_kwh": 7000.0,
+                    "tariff_category": "1",
+                    "financial": {
+                        "discount_rate": 0.08,
+                        "system_lifetime_years": 20,
+                    },
+                },
+            )
+        body = r.json()
+        fin = body["financial"]
+        assert fin["discount_rate_used"] == 0.08
+        assert fin["system_lifetime_years_used"] == 20
+        # No sobrescrito → mantiene default
+        assert fin["electricity_inflation_rate_used"] == 0.06
+
+    def test_financial_rechaza_inputs_invalidos(self, client, fake_tmy):
+        with patch("solarscan_mx.api.main.get_tmy", return_value=fake_tmy):
+            r = client.post(
+                "/estimate",
+                json={
+                    "lat": 19.62,
+                    "lon": -99.32,
+                    "capacity_kw": 5.0,
+                    "annual_consumption_kwh": 7000.0,
+                    "tariff_category": "1",
+                    "financial": {"discount_rate": 1.5},  # >1, inválido
+                },
+            )
+        assert r.status_code == 422

@@ -11,6 +11,27 @@ from ..detection.geo_validation import is_in_mexico
 TariffCategoryStr = Literal["1", "1A", "1B", "1C", "1D", "1E", "1F", "DAC"]
 
 
+class FinancialInputsPayload(BaseModel):
+    """Parámetros financieros opcionales para NPV/IRR. Defaults documentados."""
+
+    discount_rate: float | None = Field(
+        None, gt=0, lt=1,
+        description="Tasa de descuento anual (0-1). Default 0.10 (Banxico CETES 28d).",
+    )
+    electricity_inflation_rate: float | None = Field(
+        None, ge=0, lt=1,
+        description="Inflación anual CFE (0-1). Default 0.06 (DOF 2018-2025).",
+    )
+    system_lifetime_years: int | None = Field(
+        None, ge=1, le=40,
+        description="Vida útil del sistema en años. Default 25 (Tier-1 warranty).",
+    )
+    annual_degradation: float | None = Field(
+        None, ge=0, lt=0.1,
+        description="Degradación anual del panel (0-0.1). Default 0.005 (NREL).",
+    )
+
+
 class EstimateRequest(BaseModel):
     """Petición de estimación de potencial solar para un punto."""
 
@@ -31,6 +52,11 @@ class EstimateRequest(BaseModel):
         None,
         description="Sólo si tariff_category=DAC. Región CFE: 'Baja California', "
         "'Baja California Sur', 'Central', 'Noroeste', 'Norte y Noreste', 'Sur y Peninsular'.",
+    )
+    financial: FinancialInputsPayload | None = Field(
+        None,
+        description="Si se envía, calcula NPV/IRR/breakeven. Cualquier campo "
+        "omitido usa los defaults documentados.",
     )
 
     @field_validator("lat", "lon", mode="after")
@@ -91,6 +117,28 @@ class PaybackPayload(BaseModel):
     note: str
 
 
+class FinancialResultPayload(BaseModel):
+    """Resultados de NPV/IRR/breakeven cuando el usuario envía `financial` inputs."""
+
+    npv_mxn: float = Field(..., description="Valor Presente Neto en MXN al año 0")
+    irr_percent: float | None = Field(
+        None, description="Tasa Interna de Retorno (% anual). null si no converge."
+    )
+    breakeven_year: int | None = Field(
+        None,
+        description="Primer año con cashflow acumulado ≥0. "
+        "null si no recupera la inversión en system_lifetime_years.",
+    )
+    cumulative_savings_lifetime_mxn: float = Field(
+        ..., description="Suma de cashflows de operación (sin descontar)"
+    )
+    discount_rate_used: float
+    electricity_inflation_rate_used: float
+    system_lifetime_years_used: int
+    annual_degradation_used: float
+    source: str = Field(..., description="Cita pública de las asunciones financieras")
+
+
 class EstimateResponse(BaseModel):
     """Respuesta consolidada del estimador."""
 
@@ -99,6 +147,7 @@ class EstimateResponse(BaseModel):
     system: SystemRecommendationPayload
     investment: InvestmentRangePayload
     payback: PaybackPayload | None = None
+    financial: FinancialResultPayload | None = None
     economics: EconomicsPayload
 
 

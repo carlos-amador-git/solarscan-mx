@@ -8,6 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { type CFEReceiptExtraction, postEstimate, type EstimateResponse } from "@/lib/api";
 import { EstimateDisclaimer } from "./EstimateDisclaimer";
+import {
+  DEFAULT_FINANCIAL_STATE,
+  FinancialForm,
+  type FinancialFormState,
+  financialFormToApi,
+} from "./FinancialForm";
 import { MapWrapper } from "./MapWrapper";
 import { ReceiptUploader } from "./ReceiptUploader";
 
@@ -27,6 +33,10 @@ export function EstimatorForm() {
   const [annualKwh, setAnnualKwh] = useState("");
   const [showUploader, setShowUploader] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [showFinancial, setShowFinancial] = useState(false);
+  const [financialState, setFinancialState] = useState<FinancialFormState>(
+    DEFAULT_FINANCIAL_STATE,
+  );
   const [result, setResult] = useState<EstimateResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -52,6 +62,7 @@ export function EstimatorForm() {
         azimuth_deg: parseFloat(azimuth),
         ...(tariff ? { tariff_category: tariff } : {}),
         ...(annualKwh ? { annual_consumption_kwh: parseFloat(annualKwh) } : {}),
+        ...(showFinancial ? { financial: financialFormToApi(financialState) } : {}),
       } as Parameters<typeof postEstimate>[0]);
       setResult(data);
     } catch (err) {
@@ -207,6 +218,32 @@ export function EstimatorForm() {
               )}
             </div>
 
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label className="text-sm">
+                  Análisis financiero detallado (NPV / IRR)
+                </Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowFinancial((s) => !s)}
+                  aria-expanded={showFinancial}
+                  aria-controls="financial-form"
+                >
+                  {showFinancial ? "← Ocultar" : "Mostrar"}
+                </Button>
+              </div>
+              {showFinancial && (
+                <div id="financial-form">
+                  <FinancialForm
+                    values={financialState}
+                    onChange={setFinancialState}
+                  />
+                </div>
+              )}
+            </div>
+
             <Button type="submit" disabled={loading} size="lg" className="w-full">
               {loading ? "Calculando…" : "Estimar generación"}
             </Button>
@@ -314,6 +351,53 @@ export function EstimatorForm() {
                   <div className="mt-1 text-xs text-emerald-800/80">
                     {result.payback.note}
                   </div>
+                </div>
+              )}
+
+              {result.financial && (
+                <div className="space-y-3 rounded-md border bg-muted/30 p-4">
+                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                    Análisis financiero
+                  </div>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <div className="text-xs text-muted-foreground">NPV</div>
+                      <div className="font-[family-name:var(--font-mono)] text-lg font-medium tabular-nums">
+                        ${(result.financial.npv_mxn / 1000).toFixed(0)}k
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">MXN @ año 0</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">IRR</div>
+                      <div className="font-[family-name:var(--font-mono)] text-lg font-medium tabular-nums">
+                        {result.financial.irr_percent != null
+                          ? `${result.financial.irr_percent.toFixed(1)}%`
+                          : "—"}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">anual</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">Breakeven</div>
+                      <div className="font-[family-name:var(--font-mono)] text-lg font-medium tabular-nums">
+                        {result.financial.breakeven_year != null
+                          ? `año ${result.financial.breakeven_year}`
+                          : "—"}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">
+                        de {result.financial.system_lifetime_years_used}
+                      </div>
+                    </div>
+                  </div>
+                  <details className="text-xs text-muted-foreground">
+                    <summary className="cursor-pointer">Asunciones usadas</summary>
+                    <ul className="mt-2 space-y-0.5 pl-4">
+                      <li>Tasa descuento: {(result.financial.discount_rate_used * 100).toFixed(1)}%</li>
+                      <li>Inflación CFE: {(result.financial.electricity_inflation_rate_used * 100).toFixed(1)}%</li>
+                      <li>Vida útil: {result.financial.system_lifetime_years_used} años</li>
+                      <li>Degradación: {(result.financial.annual_degradation_used * 100).toFixed(2)}%/año</li>
+                    </ul>
+                    <p className="mt-2">{result.financial.source}</p>
+                  </details>
                 </div>
               )}
 

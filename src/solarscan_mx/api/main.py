@@ -10,6 +10,7 @@ from ..detection.detect import DetectionEmptyError, detect_buildings
 from ..detection.geo_validation import OutsideMexicoError
 from ..economics.billing import annual_savings_with_pv_mxn, get_default_dataset
 from ..economics.cfe_tariffs import TariffCategory
+from ..economics.financial import FinancialInputs, compute_financials
 from ..economics.pricing import estimate_investment, estimate_payback, recommend_system
 from ..ingestion.cfdi_parser import CFDIParseError, parse_cfdi_xmls
 from ..ingestion.privacy import AVISO_PRIVACIDAD_TEXT, AvisoPrivacidad
@@ -22,6 +23,7 @@ from .schemas import (
     EconomicsPayload,
     EstimateRequest,
     EstimateResponse,
+    FinancialResultPayload,
     InvestmentRangePayload,
     ManualIngestRequest,
     PaybackPayload,
@@ -141,6 +143,7 @@ def estimate(req: EstimateRequest) -> EstimateResponse:
     system_rec = recommend_system(req.capacity_kw)
     investment = estimate_investment(req.capacity_kw)
     payback_payload: PaybackPayload | None = None
+    financial_payload: FinancialResultPayload | None = None
     if economics.annual_savings_mxn and economics.annual_savings_mxn > 0:
         payback = estimate_payback(economics.annual_savings_mxn, investment)
         payback_payload = PaybackPayload(
@@ -148,6 +151,38 @@ def estimate(req: EstimateRequest) -> EstimateResponse:
             payback_years_high=payback.payback_years_high,
             note=payback.note,
         )
+        if req.financial is not None:
+            try:
+                fin_defaults = FinancialInputs()
+                fin_inputs = FinancialInputs(
+                    discount_rate=req.financial.discount_rate or fin_defaults.discount_rate,
+                    electricity_inflation_rate=req.financial.electricity_inflation_rate
+                    if req.financial.electricity_inflation_rate is not None
+                    else fin_defaults.electricity_inflation_rate,
+                    system_lifetime_years=req.financial.system_lifetime_years
+                    or fin_defaults.system_lifetime_years,
+                    annual_degradation=req.financial.annual_degradation
+                    if req.financial.annual_degradation is not None
+                    else fin_defaults.annual_degradation,
+                )
+                fin_result = compute_financials(
+                    investment_mxn=investment.mid_mxn,
+                    annual_savings_mxn=economics.annual_savings_mxn,
+                    inputs=fin_inputs,
+                )
+            except ValueError as e:
+                raise HTTPException(status_code=422, detail=str(e)) from e
+            financial_payload = FinancialResultPayload(
+                npv_mxn=fin_result.npv_mxn,
+                irr_percent=fin_result.irr_percent,
+                breakeven_year=fin_result.breakeven_year,
+                cumulative_savings_lifetime_mxn=fin_result.cumulative_savings_lifetime_mxn,
+                discount_rate_used=fin_result.inputs.discount_rate,
+                electricity_inflation_rate_used=fin_result.inputs.electricity_inflation_rate,
+                system_lifetime_years_used=fin_result.inputs.system_lifetime_years,
+                annual_degradation_used=fin_result.inputs.annual_degradation,
+                source=fin_result.source,
+            )
 
     return EstimateResponse(
         location={"lat": req.lat, "lon": req.lon},
@@ -170,6 +205,7 @@ def estimate(req: EstimateRequest) -> EstimateResponse:
             source=investment.source,
         ),
         payback=payback_payload,
+        financial=financial_payload,
         economics=economics,
     )
 

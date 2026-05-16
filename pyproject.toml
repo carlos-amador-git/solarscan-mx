@@ -21,6 +21,7 @@ dependencies = [
     "pvlib>=0.13",
     "pandas>=2.0",
     "numpy<2",
+    "numpy-financial>=1.0",
     "shapely>=2.0",
     "geopandas>=0.14",
     "pyproj>=3.6",

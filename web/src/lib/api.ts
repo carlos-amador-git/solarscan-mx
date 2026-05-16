@@ -7,6 +7,10 @@ export type EstimateRequest = {
   capacity_kw: number;
   tilt_deg: number;
   azimuth_deg: number;
+  annual_consumption_kwh?: number;
+  tariff_category?: string;
+  dac_region?: string;
+  financial?: FinancialInputs;
 };
 
 export type SystemRecommendation = {
@@ -30,6 +34,25 @@ export type Payback = {
   note: string;
 };
 
+export type FinancialInputs = {
+  discount_rate?: number;
+  electricity_inflation_rate?: number;
+  system_lifetime_years?: number;
+  annual_degradation?: number;
+};
+
+export type FinancialResult = {
+  npv_mxn: number;
+  irr_percent: number | null;
+  breakeven_year: number | null;
+  cumulative_savings_lifetime_mxn: number;
+  discount_rate_used: number;
+  electricity_inflation_rate_used: number;
+  system_lifetime_years_used: number;
+  annual_degradation_used: number;
+  source: string;
+};
+
 export type EstimateResponse = {
   location: { lat: number; lon: number };
   pv: {
@@ -40,6 +63,7 @@ export type EstimateResponse = {
   system: SystemRecommendation;
   investment: InvestmentRange;
   payback: Payback | null;
+  financial: FinancialResult | null;
   economics: {
     annual_savings_mxn: number | null;
     annual_bill_without_pv_mxn?: number | null;
