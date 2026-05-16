@@ -2,13 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "pendientes-tecnicos-*", "sprint-implement-*"]
   pull_request:
     branches: [main]
 
 jobs:
   python:
-    name: Python (lint + tests)
+    name: Python (lint + tests + coverage)
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -28,13 +28,21 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e '.[detection,api,dev]'
-      - name: Lint
+      - name: Lint (ruff)
         run: ruff check src/ tests/
-      - name: Test (no remote_data)
-        run: pytest -m 'not remote_data' --cov=src/solarscan_mx --cov-report=term-missing
+      - name: Tests (no remote_data) + coverage
+        env:
+          SOLARSCAN_RATE_LIMIT_DISABLED: "1"
+        run: pytest -m 'not remote_data' --cov=src/solarscan_mx --cov-report=term-missing --cov-report=xml
+      - name: Upload coverage XML
+        if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
 
-  web:
-    name: Web (build)
+  web-build:
+    name: Web (build + bundle budget)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -47,4 +55,105 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: npm run build
+      - name: Build (and capture bundle size)
+        id: build
+        run: |
+          npm run build 2>&1 | tee build.log
+          SIZE=$(grep -E "^\xE2\x94\x8C \xE2\x97\x8B / " build.log | awk '{print $(NF-1)}' | tr -d 'kB' || echo "0")
+          echo "first_load_kb=${SIZE}" >> "$GITHUB_OUTPUT"
+          echo "Home First Load: ${SIZE} kB"
+      - name: Gate bundle budget (home ≤180 kB)
+        env:
+          SIZE: ${{ steps.build.outputs.first_load_kb }}
+        run: |
+          INT_SIZE=${SIZE%.*}
+          if [ -z "$INT_SIZE" ] || [ "$INT_SIZE" = "0" ]; then
+            echo "ERROR: could not parse First Load size"
+            exit 1
+          fi
+          if [ "$INT_SIZE" -gt 180 ]; then
+            echo "ERROR: Home First Load ${SIZE} kB > 180 kB budget"
+            exit 1
+          fi
+          echo "Bundle gate OK (${SIZE} kB / 180 kB budget)"
+
+  lighthouse:
+    name: Lighthouse mobile gate (perf ≥95, a11y 100)
+    needs: web-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install GDAL system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gdal-bin libgdal-dev
+      - name: Install web deps
+        working-directory: web
+        run: npm ci
+      - name: Install Python backend (api extras)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[api]'
+      - name: Build web prod
+        working-directory: web
+        run: npm run build
+      - name: Start backend + frontend
+        working-directory: web
+        env:
+          SOLARSCAN_RATE_LIMIT_DISABLED: "1"
+        run: |
+          uvicorn solarscan_mx.api.main:app \
+            --host 127.0.0.1 --port 8000 \
+            --log-level warning --app-dir ../src &
+          npm run start --silent &
+          for i in {1..30}; do
+            if curl -sf http://127.0.0.1:8000/health >/dev/null \
+               && curl -sf http://127.0.0.1:3000 >/dev/null; then
+              echo "Servers ready"; break
+            fi
+            sleep 2
+          done
+      - name: Lighthouse mobile (home)
+        working-directory: web
+        run: |
+          npx lighthouse http://127.0.0.1:3000/ \
+            --form-factor=mobile \
+            --output=json --output-path=/tmp/lh-home.json \
+            --chrome-flags="--headless=new --no-sandbox" --quiet
+      - name: Gate Lighthouse mobile scores
+        run: |
+          python3 <<'EOF'
+          import json, sys
+          with open("/tmp/lh-home.json") as f:
+              d = json.load(f)
+          cats = d["categories"]
+          perf = int(cats["performance"]["score"] * 100)
+          a11y = int(cats["accessibility"]["score"] * 100)
+          bp = int(cats["best-practices"]["score"] * 100)
+          seo = int(cats["seo"]["score"] * 100)
+          print(f"Mobile · perf={perf} a11y={a11y} bp={bp} seo={seo}")
+          fails = []
+          if perf < 95: fails.append(f"perf {perf} < 95")
+          if a11y < 100: fails.append(f"a11y {a11y} < 100")
+          if bp < 95: fails.append(f"bp {bp} < 95")
+          if seo < 95: fails.append(f"seo {seo} < 95")
+          if fails:
+              print("GATE FAILED:", ", ".join(fails))
+              sys.exit(1)
+          print("GATE OK")
+          EOF
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-home-mobile
+          path: /tmp/lh-home.json
