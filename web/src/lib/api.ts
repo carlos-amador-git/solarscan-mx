@@ -179,3 +179,38 @@ export async function postCfeManual(
   }
   return res.json();
 }
+
+export type LeadSubmission = {
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  state?: string | null;
+  municipality?: string | null;
+  capacity_kw?: number | null;
+  annual_kwh?: number | null;
+  message?: string | null;
+  consent_accepted: boolean;
+  privacy_notice_version: string;
+};
+
+export type LeadAck = {
+  lead_id: string;
+  received_at: string;
+  storage: "memory_only" | "forwarded";
+  next_steps: string;
+};
+
+export async function postLead(submission: LeadSubmission): Promise<LeadAck> {
+  const res = await fetch(`${API_BASE}/lead`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(submission),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(
+      typeof body.detail === "string" ? body.detail : `HTTP ${res.status}`,
+    );
+  }
+  return res.json();
+}

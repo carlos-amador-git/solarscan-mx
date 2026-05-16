@@ -14,6 +14,7 @@ import {
   type FinancialFormState,
   financialFormToApi,
 } from "./FinancialForm";
+import { LeadForm } from "./LeadForm";
 import { MapWrapper } from "./MapWrapper";
 import { ReceiptUploader } from "./ReceiptUploader";
 
@@ -418,6 +419,13 @@ export function EstimatorForm() {
                   {result.economics.note}
                 </div>
               )}
+
+              <LeadForm
+                initialCapacityKw={parseFloat(capacity) || undefined}
+                initialAnnualKwh={
+                  annualKwh ? parseFloat(annualKwh) : undefined
+                }
+              />
             </CardContent>
           </Card>
         )}

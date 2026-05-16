@@ -17,6 +17,7 @@ from ..ingestion.privacy import AVISO_PRIVACIDAD_TEXT, AvisoPrivacidad
 from ..ingestion.schemas import CFEReceiptExtraction, ConsumptionPeriod
 from ..pv_calculation.pvgis_tmy import get_tmy
 from ..pv_calculation.pvwatts_chain import SystemSpec, simulate_annual
+from .lead import LeadAck, LeadSubmission, submit_lead
 from .schemas import (
     DetectRequest,
     DetectResponse,
@@ -302,6 +303,23 @@ async def ingest_cfe_xml(
     try:
         return parse_cfdi_xmls(xml_bytes_list)
     except CFDIParseError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+@app.post("/lead", response_model=LeadAck)
+def lead(submission: LeadSubmission) -> LeadAck:
+    """Captura opcional de contacto para conectar con instalador.
+
+    LFPDPPP compliant:
+    - `consent_accepted=True` obligatorio (sino HTTP 422)
+    - SIN storage por default: solo logs sin PII
+    - El `lead_id` UUIDv4 retornado es solo de referencia (no hay BD)
+
+    Ver `/legal/aviso-privacidad` y el módulo `api.lead` para detalles.
+    """
+    try:
+        return submit_lead(submission)
+    except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
 
