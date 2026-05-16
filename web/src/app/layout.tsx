@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import "./globals.css";
 
 const display = Space_Grotesk({
@@ -28,10 +29,23 @@ const META = {
   },
 } as const;
 
+export const viewport: Viewport = {
+  themeColor: "#059669",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const locale = (await getLocale()) as keyof typeof META;
   const m = META[locale] ?? META.es;
-  return { title: m.title, description: m.description };
+  // NOTA: description, manifest, e icon van en el <head> explícito del JSX
+  // (ver RootLayout abajo) porque Next.js 15 con rutas dinámicas streamea
+  // estos meta al final del <body>, y Lighthouse SEO los necesita en <head>.
+  // Aquí dejamos solo title (React 19 hoist confiable) + apple-web-app.
+  return {
+    title: m.title,
+    appleWebApp: { capable: true, statusBarStyle: "default", title: "solarscan-mx" },
+  };
 }
 
 export default async function RootLayout({
@@ -47,6 +61,8 @@ export default async function RootLayout({
     <html lang={locale}>
       <head>
         <meta name="description" content={m.description} />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
       </head>
       <body
         className={`${display.variable} ${mono.variable} font-[family-name:var(--font-display)] antialiased`}
@@ -54,6 +70,7 @@ export default async function RootLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
         </NextIntlClientProvider>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

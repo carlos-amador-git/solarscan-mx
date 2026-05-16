@@ -37,6 +37,8 @@ cache/
 web/.next/
 web/test-results/
 web/playwright-report/
+playwright-transform-cache-*/
+pytest-of-*/
 
 # Logs
 *.log
