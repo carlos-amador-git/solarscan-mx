@@ -1,0 +1,136 @@
+/**
+ * Sprint 4 (P0.2) — E2E live demo recorre el flujo principal.
+ *
+ * Sin mocks ni stubs: backend real + frontend real. PVGIS y Overpass
+ * deben responder durante el test (decisión CEO 2026-05-15).
+ *
+ * Cobertura:
+ *  1. Home renderiza con el header y el form.
+ *  2. Preset "Nicolás Romero" llena las coordenadas.
+ *  3. Submit dispara POST /estimate con PVGIS real.
+ *  4. La card "Resultado" aparece con kWh anual numérico.
+ *  5. El disclaimer del sesgo motor PV (Sprint 3A) está visible.
+ *  6. Captura manual: tabs XML/Manual, llenar form, /ingest/cfe-manual.
+ */
+import { expect, test } from "@playwright/test";
+
+test.describe("Estimador — flujo principal", () => {
+  test("home → preset Nicolás Romero → estimar → resultado + disclaimer", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    // 1. Header presente
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Potencial solar");
+
+    // 2. Preset llena coords
+    await page.getByRole("button", { name: "Nicolás Romero" }).click();
+    await expect(page.getByLabel("Latitud")).toHaveValue("19.62");
+    await expect(page.getByLabel("Longitud")).toHaveValue("-99.32");
+
+    // 3. Submit (POST /estimate → PVGIS real). Esperamos generación numérica.
+    await page.getByRole("button", { name: "Estimar generación" }).click();
+
+    // 4. Resultado aparece. Usamos timeout largo porque PVGIS puede tardar.
+    const resultadoCard = page.getByText("Resultado", { exact: true });
+    await expect(resultadoCard).toBeVisible({ timeout: 30_000 });
+    const kwhValue = page.getByText("kWh / año");
+    await expect(kwhValue).toBeVisible();
+
+    // Screenshot para evidencia del demo
+    await page.screenshot({
+      path: "test-results/screenshots/estimate-result.png",
+      fullPage: true,
+    });
+
+    // 5. Disclaimer del sesgo (Sprint 3A) visible — debe contener "+13%" y "+33%"
+    const disclaimerHeader = page.getByText(/\+13%.*\+33%/);
+    await expect(disclaimerHeader).toBeVisible();
+  });
+});
+
+test.describe("Página /api de documentación pública", () => {
+  test("renderiza heading, 3 endpoints y links a /docs + GitHub", async ({
+    page,
+  }) => {
+    await page.goto("/api");
+
+    // Heading
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "API pública de",
+    );
+
+    // 3 endpoints documentados
+    await expect(page.getByText("/estimate", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("/detect", { exact: true }).first()).toBeVisible();
+    await expect(
+      page.getByText("/ingest/cfe-manual", { exact: true }).first(),
+    ).toBeVisible();
+
+    // Links institucionales
+    await expect(
+      page.getByRole("link", { name: /OpenAPI interactivo|Abrir \/docs/i }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Código fuente|Ver en GitHub/i }).first(),
+    ).toBeVisible();
+  });
+});
+
+test.describe("Ingesta CFE — captura manual", () => {
+  test("tabs XML/Manual + form manual → /ingest/cfe-manual", async ({ page }) => {
+    await page.goto("/");
+
+    // Activar la sección de "Usar mi recibo"
+    await page.getByRole("button", { name: /Usar mi recibo/i }).click();
+
+    // Aviso de privacidad cargado vía /legal/aviso-privacidad
+    // Aceptar el consent — el checkbox shadcn renderiza span[role=checkbox]
+    // + un input hidden; el span es el visible/clicable.
+    await page
+      .getByRole("checkbox", { name: /Acepto el tratamiento/i })
+      .click();
+
+    // Cambiar al tab Manual
+    await page.getByRole("tab", { name: "Capturar manualmente" }).click();
+
+    // Form manual: tariff + 3 kWh con valores realistas. Usamos selectores
+    // por id porque "Categoría tarifaria" como label aparece también en el
+    // EstimatorForm (pero queda oculto cuando showUploader=true).
+    await page.locator("#tariff").selectOption("1");
+    await page.locator("#state").fill("Estado de México");
+    await page.locator("#municipality").fill("Nicolás Romero");
+
+    // Llenar 3 inputs de kWh (los primeros)
+    const kwhInputs = page.getByPlaceholder("kWh");
+    await kwhInputs.nth(0).fill("250");
+    await kwhInputs.nth(1).fill("280");
+    await kwhInputs.nth(2).fill("300");
+
+    // Submit del form manual
+    await page.getByRole("button", { name: "Calcular con estos datos" }).click();
+
+    // ExtractionReview aparece — anclamos al botón "Usar estos datos" que es
+    // único del review (no aparece en el form). Eso garantiza que el POST
+    // /ingest/cfe-manual completó y el form se reemplazó por el review.
+    const confirmBtn = page.getByRole("button", { name: "Usar estos datos" });
+    await expect(confirmBtn).toBeVisible({ timeout: 15_000 });
+
+    // Dentro del review verificamos el texto del label de la categoría
+    await expect(
+      page.getByText("Consumo anual estimado", { exact: true }),
+    ).toBeVisible();
+
+    await page.screenshot({
+      path: "test-results/screenshots/manual-ingest-review.png",
+      fullPage: true,
+    });
+
+    // Confirmar para volver al estimador con datos cargados
+    await confirmBtn.click();
+
+    // Volvimos al EstimatorForm con annual_consumption_kwh poblado.
+    // Usamos id directo porque "Consumo anual" también está en otros lugares.
+    await expect(page.locator("#annual")).toHaveValue(/^\d+$/);
+  });
+});

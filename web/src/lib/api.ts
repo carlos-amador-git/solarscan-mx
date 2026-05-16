@@ -7,6 +7,50 @@ export type EstimateRequest = {
   capacity_kw: number;
   tilt_deg: number;
   azimuth_deg: number;
+  annual_consumption_kwh?: number;
+  tariff_category?: string;
+  dac_region?: string;
+  financial?: FinancialInputs;
+};
+
+export type SystemRecommendation = {
+  panels_recommended: number;
+  panel_watts_assumed: number;
+  source: string;
+};
+
+export type InvestmentRange = {
+  low_mxn: number;
+  mid_mxn: number;
+  high_mxn: number;
+  range_per_kwp_mxn_low: number;
+  range_per_kwp_mxn_high: number;
+  source: string;
+};
+
+export type Payback = {
+  payback_years_low: number;
+  payback_years_high: number;
+  note: string;
+};
+
+export type FinancialInputs = {
+  discount_rate?: number;
+  electricity_inflation_rate?: number;
+  system_lifetime_years?: number;
+  annual_degradation?: number;
+};
+
+export type FinancialResult = {
+  npv_mxn: number;
+  irr_percent: number | null;
+  breakeven_year: number | null;
+  cumulative_savings_lifetime_mxn: number;
+  discount_rate_used: number;
+  electricity_inflation_rate_used: number;
+  system_lifetime_years_used: number;
+  annual_degradation_used: number;
+  source: string;
 };
 
 export type EstimateResponse = {
@@ -16,9 +60,17 @@ export type EstimateResponse = {
     specific_yield_kwh_per_kw: number;
     capacity_factor: number;
   };
+  system: SystemRecommendation;
+  investment: InvestmentRange;
+  payback: Payback | null;
+  financial: FinancialResult | null;
   economics: {
     annual_savings_mxn: number | null;
+    annual_bill_without_pv_mxn?: number | null;
+    annual_bill_with_pv_mxn?: number | null;
     tariff_category: string | null;
+    dac_region?: string | null;
+    tariff_dataset_source?: string | null;
     note: string | null;
   };
 };
@@ -95,6 +147,70 @@ export async function postCfeXmls(
   if (!res.ok) {
     const body = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Error(body.detail ?? `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+export type ManualPeriodEntry = {
+  period_label: string;
+  year: number;
+  month_end: number;
+  kwh: number;
+};
+
+export type ManualIngestRequest = {
+  tariff_category: "1" | "1A" | "1B" | "1C" | "1D" | "1E" | "1F" | "DAC";
+  state?: string | null;
+  municipality?: string | null;
+  periods: ManualPeriodEntry[];
+};
+
+export async function postCfeManual(
+  req: ManualIngestRequest,
+): Promise<CFEReceiptExtraction> {
+  const res = await fetch(`${API_BASE}/ingest/cfe-manual`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(body.detail ?? `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+export type LeadSubmission = {
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  state?: string | null;
+  municipality?: string | null;
+  capacity_kw?: number | null;
+  annual_kwh?: number | null;
+  message?: string | null;
+  consent_accepted: boolean;
+  privacy_notice_version: string;
+};
+
+export type LeadAck = {
+  lead_id: string;
+  received_at: string;
+  storage: "memory_only" | "forwarded";
+  next_steps: string;
+};
+
+export async function postLead(submission: LeadSubmission): Promise<LeadAck> {
+  const res = await fetch(`${API_BASE}/lead`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(submission),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(
+      typeof body.detail === "string" ? body.detail : `HTTP ${res.status}`,
+    );
   }
   return res.json();
 }

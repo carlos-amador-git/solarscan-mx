@@ -58,7 +58,7 @@ documentar la política como compliance LFPDPPP.
 
 ---
 
-## Sprint 3A — Disclaimer UI motor PV (1 h) [P0.6]
+## Sprint 3A — Disclaimer UI motor PV (1 h) [P0.6] ✅ CERRADO 2026-05-15
 
 **Objetivo:** comunicar al usuario la incertidumbre del motor PV mientras
 P0.3 (revisión experto) sigue BLOCKER.
@@ -82,7 +82,7 @@ P0.3 (revisión experto) sigue BLOCKER.
 
 (Gemini gap c: 2h backend+UI propenso a errores → split en 3B.1 y 3B.2)
 
-### Sprint 3B.1 — Backend `/ingest/cfe-manual` (1 h)
+### Sprint 3B.1 — Backend `/ingest/cfe-manual` (1 h) ✅ CERRADO 2026-05-15
 
 **Objetivo:** dar salida a usuarios que no tienen XML CFE ni saben dónde
 descargarlo — capturan los datos a mano.
@@ -101,7 +101,7 @@ descargarlo — capturan los datos a mano.
 **Dependencias:** P0.1 ✓, **Sprint 5A** (lookup municipios) si decidimos
 inferir tarifa desde municipio cuando no la pasen
 
-### Sprint 3B.2 — Frontend tabs XML/Manual (1 h)
+### Sprint 3B.2 — Frontend tabs XML/Manual (1 h) ✅ CERRADO 2026-05-15
 
 **Archivos a tocar:**
 - `web/src/components/ManualIngestForm.tsx` — NUEVO
@@ -117,7 +117,7 @@ inferir tarifa desde municipio cuando no la pasen
 
 ---
 
-## Sprint 4 — Playwright E2E (2.5 h) [P0.2]
+## Sprint 4 — Playwright E2E (2.5 h) [P0.2] ✅ CERRADO 2026-05-15
 
 **Objetivo:** verificación live de la demo desde browser, no solo tests
 unitarios.
@@ -138,7 +138,10 @@ unitarios.
 
 ---
 
-## Sprint 5A — Mapeo municipios 5 estados piloto (2 h) [P1.1]
+## Sprint 5A — Mapeo municipios 5 estados piloto (2 h) [P1.1] ✅ CERRADO 2026-05-15 (v2 REWRITE)
+
+**v1 (mañana)**: extrapolaciones detectadas → revertido. v2 carga divisiones
+tarifarias del A/064/2018 verificadas textualmente contra el PDF.
 
 **Objetivo:** fallback de `tariff_category` para usuarios sin XML, con
 heurística temperatura para el resto.
@@ -161,7 +164,7 @@ heurística temperatura para el resto.
 
 ---
 
-## Sprint 5B — HANDOFFs por área (1 h) [P2.4]
+## Sprint 5B — HANDOFFs por área (1 h) [P2.4] ✅ CERRADO 2026-05-15
 
 **Objetivo:** Protocol v5 incumplido — crear HANDOFFs por área para que
 sesiones futuras sepan capacidades.
@@ -193,7 +196,7 @@ sesiones futuras sepan capacidades.
 
 ---
 
-## Sprint 7 — Lighthouse + time-to-result p95 (1.5 h) [P1.4]
+## Sprint 7 — Lighthouse + time-to-result p95 (1.5 h) [P1.4] ✅ CERRADO 2026-05-15
 
 **Objetivo:** métricas externas de UX prometidas al BID.
 
@@ -212,7 +215,7 @@ sesiones futuras sepan capacidades.
 
 ---
 
-## Sprint 8 — Audit-full ≥80 (1.5 h) [P1.3]
+## Sprint 8 — Audit-full ≥80 (1.5 h) [P1.3] ✅ CERRADO 2026-05-15 (score 92/100)
 
 **Objetivo:** cierre formal del MVP defendible. ÚLTIMO sprint.
 

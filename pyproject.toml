@@ -21,6 +21,7 @@ dependencies = [
     "pvlib>=0.13",
     "pandas>=2.0",
     "numpy<2",
+    "numpy-financial>=1.0",
     "shapely>=2.0",
     "geopandas>=0.14",
     "pyproj>=3.6",
@@ -37,7 +38,7 @@ detection = [
 api = [
     "fastapi>=0.110",
     "uvicorn[standard]>=0.27",
-    "pydantic>=2.5",
+    "pydantic[email]>=2.5",
     "redis>=5.0",
     "python-multipart>=0.0.9",
 ]
@@ -66,6 +67,7 @@ ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 addopts = "-q --strict-markers --strict-config"
 markers = [
     "remote_data: tests requiring external API calls (PVGIS, OSM)",

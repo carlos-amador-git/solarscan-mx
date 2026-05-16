@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,7 +8,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { type CFEReceiptExtraction, postEstimate, type EstimateResponse } from "@/lib/api";
+import { EstimateDisclaimer } from "./EstimateDisclaimer";
+import {
+  DEFAULT_FINANCIAL_STATE,
+  type FinancialFormState,
+  financialFormToApi,
+} from "./FinancialForm";
+import { MapWrapper } from "./MapWrapper";
 import { ReceiptUploader } from "./ReceiptUploader";
+
+// Lazy-load forms que solo aparecen tras interacción (mejora TBT mobile).
+const FinancialForm = dynamic(
+  () => import("./FinancialForm").then((m) => ({ default: m.FinancialForm })),
+  { ssr: false },
+);
+const LeadForm = dynamic(
+  () => import("./LeadForm").then((m) => ({ default: m.LeadForm })),
+  { ssr: false },
+);
 
 const PRESETS = [
   { name: "Nicolás Romero", lat: 19.62, lon: -99.32 },
@@ -24,6 +42,11 @@ export function EstimatorForm() {
   const [tariff, setTariff] = useState("");
   const [annualKwh, setAnnualKwh] = useState("");
   const [showUploader, setShowUploader] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const [showFinancial, setShowFinancial] = useState(false);
+  const [financialState, setFinancialState] = useState<FinancialFormState>(
+    DEFAULT_FINANCIAL_STATE,
+  );
   const [result, setResult] = useState<EstimateResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -49,6 +72,7 @@ export function EstimatorForm() {
         azimuth_deg: parseFloat(azimuth),
         ...(tariff ? { tariff_category: tariff } : {}),
         ...(annualKwh ? { annual_consumption_kwh: parseFloat(annualKwh) } : {}),
+        ...(showFinancial ? { financial: financialFormToApi(financialState) } : {}),
       } as Parameters<typeof postEstimate>[0]);
       setResult(data);
     } catch (err) {
@@ -97,6 +121,37 @@ export function EstimatorForm() {
                 <Label htmlFor="lon">Longitud</Label>
                 <Input id="lon" value={lon} onChange={(e) => setLon(e.target.value)} />
               </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label className="text-sm">Mapa interactivo</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowMap((s) => !s)}
+                  aria-expanded={showMap}
+                  aria-controls="location-map"
+                >
+                  {showMap ? "← Ocultar mapa" : "Elegir en mapa"}
+                </Button>
+              </div>
+              {showMap && (
+                <div id="location-map" className="space-y-1">
+                  <MapWrapper
+                    lat={parseFloat(lat) || 19.62}
+                    lon={parseFloat(lon) || -99.32}
+                    onLocationChange={(la, lo) => {
+                      setLat(la.toFixed(6));
+                      setLon(lo.toFixed(6));
+                    }}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Click en el mapa para fijar la ubicación. OSM &amp; CC-BY-SA.
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -173,6 +228,32 @@ export function EstimatorForm() {
               )}
             </div>
 
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label className="text-sm">
+                  Análisis financiero detallado (NPV / IRR)
+                </Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowFinancial((s) => !s)}
+                  aria-expanded={showFinancial}
+                  aria-controls="financial-form"
+                >
+                  {showFinancial ? "← Ocultar" : "Mostrar"}
+                </Button>
+              </div>
+              {showFinancial && (
+                <div id="financial-form">
+                  <FinancialForm
+                    values={financialState}
+                    onChange={setFinancialState}
+                  />
+                </div>
+              )}
+            </div>
+
             <Button type="submit" disabled={loading} size="lg" className="w-full">
               {loading ? "Calculando…" : "Estimar generación"}
             </Button>
@@ -244,11 +325,116 @@ export function EstimatorForm() {
                 </div>
               </div>
 
+              <div className="grid grid-cols-2 gap-6 border-t pt-6">
+                <div>
+                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                    Paneles recomendados
+                  </div>
+                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                    {result.system.panels_recommended}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    de {result.system.panel_watts_assumed} Wp c/u
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                    Inversión orientativa
+                  </div>
+                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                    ${(result.investment.low_mxn / 1000).toFixed(0)}k–
+                    ${(result.investment.high_mxn / 1000).toFixed(0)}k
+                  </div>
+                  <div className="text-xs text-muted-foreground">MXN turnkey</div>
+                </div>
+              </div>
+
+              {result.payback && (
+                <div className="rounded-md border border-emerald-200 bg-emerald-50/50 p-4">
+                  <div className="text-xs uppercase tracking-widest text-emerald-900">
+                    Retorno de inversión
+                  </div>
+                  <div className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums text-emerald-900">
+                    {result.payback.payback_years_low.toFixed(1)}–
+                    {result.payback.payback_years_high.toFixed(1)} años
+                  </div>
+                  <div className="mt-1 text-xs text-emerald-800/80">
+                    {result.payback.note}
+                  </div>
+                </div>
+              )}
+
+              {result.financial && (
+                <div className="space-y-3 rounded-md border bg-muted/30 p-4">
+                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                    Análisis financiero
+                  </div>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <div className="text-xs text-muted-foreground">NPV</div>
+                      <div className="font-[family-name:var(--font-mono)] text-lg font-medium tabular-nums">
+                        ${(result.financial.npv_mxn / 1000).toFixed(0)}k
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">MXN @ año 0</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">IRR</div>
+                      <div className="font-[family-name:var(--font-mono)] text-lg font-medium tabular-nums">
+                        {result.financial.irr_percent != null
+                          ? `${result.financial.irr_percent.toFixed(1)}%`
+                          : "—"}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">anual</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">Breakeven</div>
+                      <div className="font-[family-name:var(--font-mono)] text-lg font-medium tabular-nums">
+                        {result.financial.breakeven_year != null
+                          ? `año ${result.financial.breakeven_year}`
+                          : "—"}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">
+                        de {result.financial.system_lifetime_years_used}
+                      </div>
+                    </div>
+                  </div>
+                  <details className="text-xs text-muted-foreground">
+                    <summary className="cursor-pointer">Asunciones usadas</summary>
+                    <ul className="mt-2 space-y-0.5 pl-4">
+                      <li>Tasa descuento: {(result.financial.discount_rate_used * 100).toFixed(1)}%</li>
+                      <li>Inflación CFE: {(result.financial.electricity_inflation_rate_used * 100).toFixed(1)}%</li>
+                      <li>Vida útil: {result.financial.system_lifetime_years_used} años</li>
+                      <li>Degradación: {(result.financial.annual_degradation_used * 100).toFixed(2)}%/año</li>
+                    </ul>
+                    <p className="mt-2">{result.financial.source}</p>
+                  </details>
+                </div>
+              )}
+
+              <EstimateDisclaimer />
+
+              <details className="rounded-md bg-muted/30 p-3 text-xs text-muted-foreground">
+                <summary className="cursor-pointer font-medium text-foreground">
+                  ¿De dónde vienen estos números?
+                </summary>
+                <div className="mt-2 space-y-1.5 pl-1">
+                  <div><span className="font-medium">Paneles:</span> {result.system.source}</div>
+                  <div><span className="font-medium">Inversión:</span> {result.investment.source}</div>
+                </div>
+              </details>
+
               {result.economics.note && (
                 <div className="rounded-md bg-muted/50 p-4 text-xs text-muted-foreground">
                   {result.economics.note}
                 </div>
               )}
+
+              <LeadForm
+                initialCapacityKw={parseFloat(capacity) || undefined}
+                initialAnnualKwh={
+                  annualKwh ? parseFloat(annualKwh) : undefined
+                }
+              />
             </CardContent>
           </Card>
         )}

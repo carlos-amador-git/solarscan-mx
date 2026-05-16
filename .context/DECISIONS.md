@@ -5,6 +5,56 @@ Solo entran aquí decisiones que impactan más de un módulo o que cierran un de
 
 ---
 
+## 2026-05-15 · Plan Estratégico post-investigación de competencia (6 sprints A+B)
+
+**Decisión:** ejecutar 6 sprints cerrando brechas competitivas críticas
+detectadas en `.context/INVESTIGACION-COMPETENCIA-2026-05-15.md` sin
+sacrificar el distintivo de honestidad (open source + fuentes citables).
+
+**Sprints ejecutados:**
+- A1: paneles + payback + rango inversión con fuentes ANES/Asolmex/GIZ/AMIF
+- A2: TrustCard en home con 3 pilares (open source / fuentes / API pública)
+- B1: LocationMap Leaflet click-to-bbox lazy-loaded
+- B2: NPV/IRR + FinancialForm con defaults Banxico/CFE-DOF/NREL
+- B3: Endpoint /lead + LeadForm LFPDPPP compliant sin storage default
+- B4: Página pública /api con docs curl/JS/Python
+
+**Razón:**
+1. Investigación cubrió 10 competidores (6 MX + 4 internacionales) — el
+   gap específico que ocupamos no existía en MX simultáneamente: traza-
+   bilidad + XML CFDI + API pública + detección techos + honestidad.
+2. CEO autorizó modo autónomo "para producto de alta calidad final".
+3. Loop de verificación entre sprints: pytest + build + e2e + ruff + audit
+   mini + cross-audit interno Gemini-sustituto.
+
+**Datos invented prohibidos:**
+- Rango MXN/kWp: ANES/Asolmex/GIZ/AMIF (2020) + benchmarks públicos 2025.
+- Tasa de descuento: Banxico CETES 28d.
+- Inflación CFE: DOF acuerdos CRE 2018-2025.
+- Degradación panel: NREL Jordan & Kurtz 2012.
+- Panel default 550 Wp: Tier-1 mono 2025 mercado MX (Jinko/Trina/JA/Canadian).
+
+**Consecuencias:**
+- 402 Python tests (era 257 baseline /sprint-implement, +145 acumulado).
+- 3 E2E specs (era 2, +1 para /api page).
+- Lighthouse desktop 100/100/100/100, mobile 97/100/100/100 (> target 95).
+- Bundle home 164→167 kB (Leaflet+forms lazy-loaded para evitar regresión).
+- Audit Score 94/100 mantenido (sin regresiones).
+- 6 brechas cerradas vs investigación.
+
+**Trade-offs aceptados:**
+- /lead endpoint sin storage por default es deliberadamente "menos útil"
+  para el operador que un lead-gen tradicional. Trade-off por compliance
+  LFPDPPP estricta + distintivo de honestidad.
+- Marker Leaflet vía CDN unpkg (24 KB) — alternativa a auto-host de PNGs.
+
+**Referencias:**
+- `.context/PLAN-ESTRATEGICO-2026-05-15.md`
+- `.context/INVESTIGACION-COMPETENCIA-2026-05-15.md`
+- `docs/lighthouse-2026-05-15-final-summary.json`
+
+---
+
 ## 2026-05-08 · Pivote ingesta a XML CFDI local (sin LLM)
 
 **Decisión:** eliminar dependencia de Anthropic API en el extractor de recibos.
@@ -117,3 +167,69 @@ temperatura como fallback. Los 2,469 completos van a P3.5.
    para MVP defendible.
 
 **Referencias:** BLOCKERS.md "Datos CFE oficiales"; PLAN-current.md P1.1.
+
+---
+
+## 2026-05-15 · Sprint 5A REWRITE con A/064 verificado (revertido extrapolación)
+
+**Decisión:** revertir el CSV original de Sprint 5A (que asignaba categorías
+1/1A–1F a 73 municipios) y cargar SÓLO datos verificables contra el Anexo
+Único del Acuerdo CRE A/064/2018.
+
+**Razón:**
+1. El CEO ordenó: "no quiero datos inventados de ningún tipo. No se trata de
+   quedar bien sino de hacer las cosas bien".
+2. Auditoría del CSV original encontró que 66 de 73 asignaciones eran
+   extrapolaciones mías (zona templada / cálida) sin verificación textual.
+3. Al recibir el PDF del A/064, descubrí dos hallazgos:
+   - El A/064 reorganiza el suministro en **17 divisiones tarifarias
+     geográficas**, no en categorías térmicas 1A–1F.
+   - El A/064 NO trae mapeo municipio → 1A–1F (vive en acuerdos previos
+     que aún no integramos).
+
+**Acción:**
+- Borrar `data/cfe_zona_tarifaria_municipios_v1.csv` (extrapolado).
+- Crear `data/cfe_divisiones_a064_2018.csv` (230 filas verificadas).
+- Reescribir `municipio_lookup.py` con `TariffDivision` (datos del A/064)
+  separado de `TariffCategory` 1A–1F (heurística temperatura, regla CFE).
+- Crear `scripts/extract_a064_divisions.py` para regenerar el CSV desde
+  el PDF; cada bloque referencia su rango de líneas para verificación.
+- 62 tests, todos verificables contra el texto del PDF.
+- OCR-fix documentado: "Útil" → "Átil" (Sonora — error de pdftotext).
+
+**Consecuencia:**
+- Para asignar 1A–1F a un usuario sin XML, la app le pide la categoría o
+  usa `infer_by_temperature(temp_min_verano_c)` con la regla CFE oficial.
+- Pendiente: localizar acuerdo de transición (probable A/058/2018) con el
+  mapeo histórico 1A–1F por municipio.
+
+**Principio reforzado:** ante duda sobre la fuente de un dato, NUNCA
+cargarlo. Reportar vacío y dejar al usuario completar manualmente. Mejor
+una matriz parcial pero correcta que una grande con asignaciones dudosas.
+
+**Referencias:** PDF Anexo Único A/064/2018 (DOF 28-dic-2018); commit del
+rewrite; `HANDOFF-economics.md`.
+
+---
+
+## 2026-05-15 · Sprint 4 (Playwright E2E) — APIs reales, sin mocks
+
+**Decisión:** el test E2E debe arrancar uvicorn real + next dev real y
+hacer requests contra PVGIS/Overpass online. No inyectar stubs ni
+`SOLARSCAN_DEMO_MODE`.
+
+**Razón:** un primer plan para Sprint 4 incluía `demo_mocks.py` que
+devolvía números fijos (annual_kwh=8000, polígonos=30) para que el E2E
+pudiera correr offline. Esos números aparecerían en pantalla durante el
+test y son inventados; viola la regla de "no datos inventados aunque sean
+para test".
+
+**Trade-off:** corrida más lenta (~30s), depende de internet, puede
+ser flaky en CI. Aceptable como test "live" opcional fuera del pipeline
+obligatorio. Si CI lo necesita determinista, se evaluarán fixtures con
+respuestas REALES capturadas y versionadas (no inventadas).
+
+**Estado:** Sprint 4 pausado, pending. Se retomará después de cerrar 5A v2.
+
+**Referencias:** PLAN-current.md P0.2; SPRINTS-pending.md Sprint 4.
+

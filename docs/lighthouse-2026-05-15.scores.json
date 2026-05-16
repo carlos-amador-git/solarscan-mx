@@ -1,0 +1,18 @@
+{
+  "fecha": "2026-05-15",
+  "tool": "lighthouse",
+  "lighthouse_version": "12.8.2",
+  "preset": "desktop",
+  "target_url": "http://localhost:3000/",
+  "fetch_time": "2026-05-15T15:42:15.316Z",
+  "scores": {
+    "performance": 98,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+  },
+  "targets_cumplidos": {
+    "performance_>=_85": true,
+    "accessibility_>=_95": true
+  }
+}

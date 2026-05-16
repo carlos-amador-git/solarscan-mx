@@ -10,18 +10,26 @@ from ..detection.detect import DetectionEmptyError, detect_buildings
 from ..detection.geo_validation import OutsideMexicoError
 from ..economics.billing import annual_savings_with_pv_mxn, get_default_dataset
 from ..economics.cfe_tariffs import TariffCategory
+from ..economics.financial import FinancialInputs, compute_financials
+from ..economics.pricing import estimate_investment, estimate_payback, recommend_system
 from ..ingestion.cfdi_parser import CFDIParseError, parse_cfdi_xmls
 from ..ingestion.privacy import AVISO_PRIVACIDAD_TEXT, AvisoPrivacidad
-from ..ingestion.schemas import CFEReceiptExtraction
+from ..ingestion.schemas import CFEReceiptExtraction, ConsumptionPeriod
 from ..pv_calculation.pvgis_tmy import get_tmy
 from ..pv_calculation.pvwatts_chain import SystemSpec, simulate_annual
+from .lead import LeadAck, LeadSubmission, submit_lead
 from .schemas import (
     DetectRequest,
     DetectResponse,
     EconomicsPayload,
     EstimateRequest,
     EstimateResponse,
+    FinancialResultPayload,
+    InvestmentRangePayload,
+    ManualIngestRequest,
+    PaybackPayload,
     PVResultPayload,
+    SystemRecommendationPayload,
 )
 
 # Tamaño máximo TOTAL del request multi-XML.
@@ -133,6 +141,50 @@ def estimate(req: EstimateRequest) -> EstimateResponse:
         dac_region=req.dac_region,
     )
 
+    system_rec = recommend_system(req.capacity_kw)
+    investment = estimate_investment(req.capacity_kw)
+    payback_payload: PaybackPayload | None = None
+    financial_payload: FinancialResultPayload | None = None
+    if economics.annual_savings_mxn and economics.annual_savings_mxn > 0:
+        payback = estimate_payback(economics.annual_savings_mxn, investment)
+        payback_payload = PaybackPayload(
+            payback_years_low=payback.payback_years_low,
+            payback_years_high=payback.payback_years_high,
+            note=payback.note,
+        )
+        if req.financial is not None:
+            try:
+                fin_defaults = FinancialInputs()
+                fin_inputs = FinancialInputs(
+                    discount_rate=req.financial.discount_rate or fin_defaults.discount_rate,
+                    electricity_inflation_rate=req.financial.electricity_inflation_rate
+                    if req.financial.electricity_inflation_rate is not None
+                    else fin_defaults.electricity_inflation_rate,
+                    system_lifetime_years=req.financial.system_lifetime_years
+                    or fin_defaults.system_lifetime_years,
+                    annual_degradation=req.financial.annual_degradation
+                    if req.financial.annual_degradation is not None
+                    else fin_defaults.annual_degradation,
+                )
+                fin_result = compute_financials(
+                    investment_mxn=investment.mid_mxn,
+                    annual_savings_mxn=economics.annual_savings_mxn,
+                    inputs=fin_inputs,
+                )
+            except ValueError as e:
+                raise HTTPException(status_code=422, detail=str(e)) from e
+            financial_payload = FinancialResultPayload(
+                npv_mxn=fin_result.npv_mxn,
+                irr_percent=fin_result.irr_percent,
+                breakeven_year=fin_result.breakeven_year,
+                cumulative_savings_lifetime_mxn=fin_result.cumulative_savings_lifetime_mxn,
+                discount_rate_used=fin_result.inputs.discount_rate,
+                electricity_inflation_rate_used=fin_result.inputs.electricity_inflation_rate,
+                system_lifetime_years_used=fin_result.inputs.system_lifetime_years,
+                annual_degradation_used=fin_result.inputs.annual_degradation,
+                source=fin_result.source,
+            )
+
     return EstimateResponse(
         location={"lat": req.lat, "lon": req.lon},
         pv=PVResultPayload(
@@ -140,6 +192,21 @@ def estimate(req: EstimateRequest) -> EstimateResponse:
             specific_yield_kwh_per_kw=round(pv_result.specific_yield_kwh_per_kw, 1),
             capacity_factor=round(pv_result.capacity_factor, 4),
         ),
+        system=SystemRecommendationPayload(
+            panels_recommended=system_rec.panels_recommended,
+            panel_watts_assumed=system_rec.panel_watts_assumed,
+            source=system_rec.source,
+        ),
+        investment=InvestmentRangePayload(
+            low_mxn=investment.low_mxn,
+            mid_mxn=investment.mid_mxn,
+            high_mxn=investment.high_mxn,
+            range_per_kwp_mxn_low=investment.range_per_kwp_mxn_low,
+            range_per_kwp_mxn_high=investment.range_per_kwp_mxn_high,
+            source=investment.source,
+        ),
+        payback=payback_payload,
+        financial=financial_payload,
         economics=economics,
     )
 
@@ -237,3 +304,52 @@ async def ingest_cfe_xml(
         return parse_cfdi_xmls(xml_bytes_list)
     except CFDIParseError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+@app.post("/lead", response_model=LeadAck)
+def lead(submission: LeadSubmission) -> LeadAck:
+    """Captura opcional de contacto para conectar con instalador.
+
+    LFPDPPP compliant:
+    - `consent_accepted=True` obligatorio (sino HTTP 422)
+    - SIN storage por default: solo logs sin PII
+    - El `lead_id` UUIDv4 retornado es solo de referencia (no hay BD)
+
+    Ver `/legal/aviso-privacidad` y el módulo `api.lead` para detalles.
+    """
+    try:
+        return submit_lead(submission)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+@app.post("/ingest/cfe-manual", response_model=CFEReceiptExtraction)
+def ingest_cfe_manual(req: ManualIngestRequest) -> CFEReceiptExtraction:
+    """Captura manual del recibo CFE para usuarios sin XML.
+
+    Convierte la entrada en el mismo `CFEReceiptExtraction` que `/ingest/cfe-xml`,
+    marcando los períodos como `data_source='html'`. No persiste nada a disco.
+    """
+    history = [
+        ConsumptionPeriod(
+            period_label=p.period_label,
+            year=p.year,
+            month_end=p.month_end,
+            kwh=p.kwh,
+            data_source="html",
+        )
+        for p in req.periods
+    ]
+
+    extraction = CFEReceiptExtraction(
+        tariff_category=req.tariff_category,
+        tariff_category_confidence="medium",
+        state=req.state,
+        municipality=req.municipality,
+        consumption_history=history,
+        notes="Captura manual sin XML CFDI — datos declarados por el usuario.",
+    )
+    annual, conf = extraction.derive_annual_kwh()
+    extraction.estimated_annual_kwh = annual
+    extraction.estimated_annual_kwh_confidence = conf
+    return extraction
