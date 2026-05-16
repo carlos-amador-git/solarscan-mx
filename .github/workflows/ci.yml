@@ -2,7 +2,12 @@ name: CI
 
 on:
   push:
-    branches: [main, "pendientes-tecnicos-*", "sprint-implement-*"]
+    branches:
+      - main
+      - "pendientes-tecnicos-*"
+      - "sprint-implement-*"
+      - "sprint-c-*"
+      - "feature/*"
   pull_request:
     branches: [main]
 
@@ -55,6 +60,8 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - name: Vitest (unit tests)
+        run: npm test
       - name: Build (and capture bundle size)
         id: build
         run: |
