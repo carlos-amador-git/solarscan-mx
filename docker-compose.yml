@@ -4,7 +4,9 @@ services:
       context: .
       dockerfile: Dockerfile.api
     ports:
-      - "8000:8000"
+      # Puerto host overridable (8 proyectos del owner usan 8000 también).
+      # Cambia SOLARSCAN_API_HOST_PORT en .env si chocas con brujula/aduanamx/etc.
+      - "${SOLARSCAN_API_HOST_PORT:-8000}:8000"
     volumes:
       - pvgis-cache:/cache
     environment:
@@ -27,7 +29,9 @@ services:
     build:
       context: ./web
     ports:
-      - "3000:3000"
+      # Puerto host overridable. Cambia SOLARSCAN_WEB_HOST_PORT en .env
+      # si chocas con otros stacks que también expongan 3000.
+      - "${SOLARSCAN_WEB_HOST_PORT:-3000}:3000"
     environment:
       # IMPORTANTE: NEXT_PUBLIC_* se inyectan en build-time del frontend.
       # Si cambias estas URLs, rebuild: `docker-compose build web`.
