@@ -1,0 +1,103 @@
+{
+  "cities": [
+    {
+      "name": "CDMX",
+      "lat": 19.43,
+      "lon": -99.13,
+      "pvgis_server_kwh": 6999.7,
+      "models": {
+        "isotropic": {
+          "kwh": 7798.9,
+          "bias_kwh": 799.3,
+          "bias_percent": 11.42
+        },
+        "haydavies": {
+          "kwh": 7862.3,
+          "bias_kwh": 862.6,
+          "bias_percent": 12.32
+        },
+        "reindl": {
+          "kwh": 7866.6,
+          "bias_kwh": 866.9,
+          "bias_percent": 12.39
+        },
+        "king": {
+          "kwh": 7886.9,
+          "bias_kwh": 887.2,
+          "bias_percent": 12.67
+        },
+        "perez": {
+          "kwh": 7933.2,
+          "bias_kwh": 933.5,
+          "bias_percent": 13.34
+        }
+      }
+    },
+    {
+      "name": "Mérida",
+      "lat": 20.97,
+      "lon": -89.62,
+      "pvgis_server_kwh": 6084.1,
+      "models": {
+        "isotropic": {
+          "kwh": 6839.2,
+          "bias_kwh": 755.1,
+          "bias_percent": 12.41
+        },
+        "haydavies": {
+          "kwh": 6895.3,
+          "bias_kwh": 811.2,
+          "bias_percent": 13.33
+        },
+        "reindl": {
+          "kwh": 6899.5,
+          "bias_kwh": 815.4,
+          "bias_percent": 13.4
+        },
+        "king": {
+          "kwh": 6919.0,
+          "bias_kwh": 834.9,
+          "bias_percent": 13.72
+        },
+        "perez": {
+          "kwh": 6987.7,
+          "bias_kwh": 903.6,
+          "bias_percent": 14.85
+        }
+      }
+    },
+    {
+      "name": "Tijuana",
+      "lat": 32.51,
+      "lon": -117.04,
+      "pvgis_server_kwh": 6291.8,
+      "models": {
+        "isotropic": {
+          "kwh": 8231.7,
+          "bias_kwh": 1940.0,
+          "bias_percent": 30.83
+        },
+        "haydavies": {
+          "kwh": 8346.5,
+          "bias_kwh": 2054.7,
+          "bias_percent": 32.66
+        },
+        "reindl": {
+          "kwh": 8349.7,
+          "bias_kwh": 2057.9,
+          "bias_percent": 32.71
+        },
+        "king": {
+          "kwh": 8333.0,
+          "bias_kwh": 2041.2,
+          "bias_percent": 32.44
+        },
+        "perez": {
+          "kwh": 8418.8,
+          "bias_kwh": 2127.1,
+          "bias_percent": 33.81
+        }
+      }
+    }
+  ]
+}

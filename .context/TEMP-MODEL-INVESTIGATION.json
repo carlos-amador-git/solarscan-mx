@@ -1,0 +1,76 @@
+{
+  "cities": [
+    {
+      "name": "CDMX",
+      "lat": 19.43,
+      "lon": -99.13,
+      "pvgis_server_kwh": 6999.7,
+      "models": {
+        "sapm/open_rack_glass_glass": {
+          "kwh": 8294.2,
+          "bias_percent": 18.49
+        },
+        "sapm/close_mount_glass_glass": {
+          "kwh": 7862.3,
+          "bias_percent": 12.32
+        },
+        "sapm/open_rack_glass_polymer": {
+          "kwh": 8373.8,
+          "bias_percent": 19.63
+        },
+        "sapm/insulated_back_glass_polymer": {
+          "kwh": 7660.0,
+          "bias_percent": 9.43
+        }
+      }
+    },
+    {
+      "name": "Mérida",
+      "lat": 20.97,
+      "lon": -89.62,
+      "pvgis_server_kwh": 6084.1,
+      "models": {
+        "sapm/open_rack_glass_glass": {
+          "kwh": 7236.7,
+          "bias_percent": 18.94
+        },
+        "sapm/close_mount_glass_glass": {
+          "kwh": 6895.3,
+          "bias_percent": 13.33
+        },
+        "sapm/open_rack_glass_polymer": {
+          "kwh": 7303.8,
+          "bias_percent": 20.05
+        },
+        "sapm/insulated_back_glass_polymer": {
+          "kwh": 6736.4,
+          "bias_percent": 10.72
+        }
+      }
+    },
+    {
+      "name": "Tijuana",
+      "lat": 32.51,
+      "lon": -117.04,
+      "pvgis_server_kwh": 6291.8,
+      "models": {
+        "sapm/open_rack_glass_glass": {
+          "kwh": 8781.1,
+          "bias_percent": 39.56
+        },
+        "sapm/close_mount_glass_glass": {
+          "kwh": 8346.5,
+          "bias_percent": 32.66
+        },
+        "sapm/open_rack_glass_polymer": {
+          "kwh": 8873.2,
+          "bias_percent": 41.03
+        },
+        "sapm/insulated_back_glass_polymer": {
+          "kwh": 8146.0,
+          "bias_percent": 29.47
+        }
+      }
+    }
+  ]
+}
