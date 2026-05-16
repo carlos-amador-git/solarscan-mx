@@ -1,5 +1,7 @@
+"use client";
+
 /**
- * TrustCard — Sprint A2.
+ * TrustCard — Sprint A2 (i18n actualizado en Sprint C-i18n).
  *
  * Comunicación visible de los 3 ejes del distintivo de solarscan-mx:
  *   1. Open source (código auditable)
@@ -10,43 +12,29 @@
  * (sin emojis, según design-standards). Tipografía consistente con la
  * card de resultados. Color neutro emerald-50/border-emerald-100 para no
  * competir con la card de acción primaria del estimador.
+ *
+ * Textos traducidos vía next-intl key "trustCard.*".
  */
 import { Code, FileCheck, FolderGit2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+
 import { REPO_URL } from "@/lib/constants";
 
 type Pillar = {
+  key: "openSource" | "officialSources" | "publicApi";
   Icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-  title: string;
-  body: string;
   href: string;
-  cta: string;
 };
 
 const PILLARS: Pillar[] = [
-  {
-    Icon: FolderGit2,
-    title: "Código abierto",
-    body: "Cada cálculo es auditable. Stack 100% open source (pvlib NREL, PVGIS, OSMnx).",
-    href: REPO_URL,
-    cta: "Ver repositorio",
-  },
-  {
-    Icon: FileCheck,
-    title: "Fuentes oficiales",
-    body: "Tarifas CFE del Acuerdo CRE A/064/2018 (DOF). Cada fila del dataset cita su fuente.",
-    href: "/api",
-    cta: "Ver dataset",
-  },
-  {
-    Icon: Code,
-    title: "API pública",
-    body: "Integra estimaciones en tu sitio sin pagar Aurora Solar. FastAPI + OpenAPI auto-docs.",
-    href: "/api",
-    cta: "Documentación",
-  },
+  { key: "openSource", Icon: FolderGit2, href: REPO_URL },
+  { key: "officialSources", Icon: FileCheck, href: "/api" },
+  { key: "publicApi", Icon: Code, href: "/api" },
 ];
 
 export function TrustCard() {
+  const t = useTranslations("trustCard");
+
   return (
     <section
       aria-labelledby="trust-heading"
@@ -56,21 +44,20 @@ export function TrustCard() {
         id="trust-heading"
         className="mb-1 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
       >
-        Por qué confiar en este estimador
+        {t("heading")}
       </h2>
       <p className="mb-6 max-w-2xl text-sm text-emerald-900">
-        Tres compromisos verificables que nos diferencian del resto de calculadoras
-        solares en México.
+        {t("subtitle")}
       </p>
       <div className="grid gap-6 sm:grid-cols-3">
-        {PILLARS.map(({ Icon, title, body, href, cta }) => (
-          <div key={title} className="space-y-2">
+        {PILLARS.map(({ key, Icon, href }) => (
+          <div key={key} className="space-y-2">
             <Icon
               aria-hidden={true}
               className="size-6 text-emerald-700"
             />
-            <h3 className="font-medium text-foreground">{title}</h3>
-            <p className="text-sm text-muted-foreground">{body}</p>
+            <h3 className="font-medium text-foreground">{t(`pillars.${key}.title`)}</h3>
+            <p className="text-sm text-muted-foreground">{t(`pillars.${key}.body`)}</p>
             <a
               href={href}
               className="inline-block text-xs font-medium uppercase tracking-widest text-emerald-800 underline-offset-4 hover:underline focus:underline focus:outline-none"
@@ -79,7 +66,7 @@ export function TrustCard() {
                 rel: "noopener noreferrer",
               })}
             >
-              {cta} →
+              {t(`pillars.${key}.cta`)} →
             </a>
           </div>
         ))}

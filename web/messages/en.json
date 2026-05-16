@@ -1,0 +1,142 @@
+{
+  "header": {
+    "tag": "solarscan-mx · pre-alpha",
+    "title": "Rooftop solar potential",
+    "titleEmphasis": "in Mexico",
+    "subtitle": "Estimate the annual photovoltaic generation of a system anywhere in the country using PVGIS weather data and the NREL PVWatts model.",
+    "footer": "MD Consultoría TI · Apache 2.0"
+  },
+  "languageToggle": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English"
+  },
+  "trustCard": {
+    "heading": "Why trust this estimator",
+    "subtitle": "Three verifiable commitments that set us apart from the rest of Mexican solar calculators.",
+    "pillars": {
+      "openSource": {
+        "title": "Open source",
+        "body": "Every calculation is auditable. 100% open source stack (pvlib NREL, PVGIS, OSMnx).",
+        "cta": "View repository"
+      },
+      "officialSources": {
+        "title": "Official sources",
+        "body": "CFE tariffs from CRE Agreement A/064/2018 (DOF). Every dataset row cites its source.",
+        "cta": "View dataset"
+      },
+      "publicApi": {
+        "title": "Public API",
+        "body": "Embed estimates in your site without paying Aurora Solar. FastAPI + OpenAPI auto-docs.",
+        "cta": "Documentation"
+      }
+    }
+  },
+  "estimator": {
+    "card": {
+      "title": "System parameters",
+      "description": "WGS84 coordinates within continental Mexico."
+    },
+    "fields": {
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "capacity": "Installed capacity (kWp)",
+      "tilt": "Tilt (°)",
+      "azimuth": "Azimuth (° from N)",
+      "tariff": "Tariff category",
+      "tariffPlaceholder": "— skip savings calculation —",
+      "tariffOption": "Tariff {category}",
+      "annual": "Annual consumption (kWh)",
+      "annualPlaceholder": "e.g. 5000"
+    },
+    "map": {
+      "label": "Interactive map",
+      "show": "Pick on map",
+      "hide": "← Hide map",
+      "help": "Click on the map to set the location. OSM & CC-BY-SA.",
+      "loading": "Loading map…"
+    },
+    "cfe": {
+      "label": "CFE data to compute savings (optional)",
+      "useReceipt": "📄 Use my bill",
+      "back": "← Back"
+    },
+    "financial": {
+      "label": "Detailed financial analysis (NPV / IRR)",
+      "show": "Show",
+      "hide": "← Hide"
+    },
+    "submit": {
+      "default": "Estimate generation",
+      "loading": "Computing…"
+    },
+    "empty": "Enter parameters and get an estimate from PVGIS data and the NREL PVWatts model.",
+    "result": {
+      "title": "Result",
+      "annualGeneration": "Annual generation",
+      "unitKwh": "kWh / year",
+      "specificYield": "Specific yield",
+      "specificYieldUnit": "kWh / kWp",
+      "capacityFactor": "Capacity factor",
+      "capacityFactorUnit": "capacity factor",
+      "panelsRecommended": "Panels recommended",
+      "panelsOf": "of {watts} Wp each",
+      "investmentLabel": "Indicative investment",
+      "investmentUnit": "MXN turnkey",
+      "payback": "Return on investment",
+      "paybackYears": "years",
+      "financialTitle": "Financial analysis",
+      "financialMxnYear0": "MXN @ year 0",
+      "financialIrrUnit": "annual",
+      "financialBreakeven": "Breakeven",
+      "financialBreakevenYear": "year {year}",
+      "financialBreakevenOf": "of {total}",
+      "assumptionsTitle": "Assumptions used",
+      "discountRate": "Discount rate",
+      "cfeInflation": "CFE inflation",
+      "lifetime": "Lifetime",
+      "lifetimeYears": "years",
+      "degradation": "Degradation",
+      "degradationPerYear": "%/year",
+      "whereFromTitle": "Where do these numbers come from?",
+      "panelsSourceLabel": "Panels",
+      "investmentSourceLabel": "Investment"
+    }
+  },
+  "financialForm": {
+    "intro": "Verifiable defaults: Banxico CETES 28d, DOF CRE agreements, NREL Jordan/Kurtz 2012. You can override any value.",
+    "discountRate": "Discount rate (%)",
+    "inflationRate": "Annual CFE inflation (%)",
+    "lifetime": "Lifetime (years)",
+    "degradation": "Annual degradation (%)"
+  },
+  "leadForm": {
+    "heading": "Want to connect with an installer? (optional)",
+    "intro": "Optional form. You only share your data if you decide to send it. Without consent, we keep nothing.",
+    "name": "Name",
+    "state": "State",
+    "email": "Email",
+    "phone": "Phone",
+    "message": "Message (optional)",
+    "messagePlaceholder": "e.g. I'd like a quote for my house in Nicolás Romero…",
+    "consentPrefix": "I accept the processing of my data per the ",
+    "consentLink": "Privacy Notice",
+    "consentSuffix": " (LFPDPPP v{version}). No storage by default.",
+    "errorConsent": "You must accept the Privacy Notice before sending your data.",
+    "errorContact": "Provide email or phone so we can contact you.",
+    "submit": "Send",
+    "submitting": "Sending…",
+    "ackTitle": "Thanks for your interest",
+    "ackMemoryOnly": "your data was NOT persisted on this server.",
+    "ackForwarded": "your data was forwarded to the operator to contact you.",
+    "ackPolicyPrefix": "Data policy: "
+  },
+  "disclaimer": {
+    "headerPrefix": "Preliminary estimate — expected difference ",
+    "headerRange": "+13% to +33%",
+    "headerSuffix": " vs PVGIS server-side",
+    "body1": "The calculation uses the local pvwatts_chain engine based on pvlib (NREL). In the three calibration cities we found a positive bias against PVGIS server-side: +13% in CDMX and Mérida, +33% in Tijuana.",
+    "body2": "The magnitude is enough that we recommend waiting for a diagnosis from a photovoltaic physics expert before making investment decisions based solely on this number. In the meantime, treat the result as an optimistic ceiling and discount between 13% and 33% to obtain a conservative band.",
+    "source": "Source: .context/REVISION-MODELOS-PV.md · Pending: P0.3 expert review."
+  }
+}

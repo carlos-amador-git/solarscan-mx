@@ -12,6 +12,7 @@
  * Solo se muestra si el cálculo arrojó resultados; si el usuario lo
  * cierra después de enviar, el lead_id sigue accesible como referencia.
  */
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -26,6 +27,7 @@ type Props = {
 };
 
 export function LeadForm({ initialCapacityKw, initialAnnualKwh }: Props) {
+  const t = useTranslations("leadForm");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -40,11 +42,11 @@ export function LeadForm({ initialCapacityKw, initialAnnualKwh }: Props) {
     e.preventDefault();
     setError(null);
     if (!consent) {
-      setError("Debes aceptar el Aviso de Privacidad para enviar tus datos.");
+      setError(t("errorConsent"));
       return;
     }
     if (!email && !phone) {
-      setError("Proporciona email o teléfono para que podamos contactarte.");
+      setError(t("errorContact"));
       return;
     }
     setSubmitting(true);
@@ -73,13 +75,13 @@ export function LeadForm({ initialCapacityKw, initialAnnualKwh }: Props) {
     return (
       <div className="space-y-2 rounded-md border border-emerald-200 bg-emerald-50/60 p-4">
         <div className="text-xs uppercase tracking-widest text-emerald-900">
-          Gracias por tu interés
+          {t("ackTitle")}
         </div>
         <p className="text-sm text-emerald-900">{ack.next_steps}</p>
         <p className="text-[10px] text-emerald-800/70">
-          Política de datos: {ack.storage === "memory_only"
-            ? "tus datos NO fueron persistidos en este servidor."
-            : "tus datos fueron enviados al operador para contactarte."}
+          {t("ackPolicyPrefix")}{ack.storage === "memory_only"
+            ? t("ackMemoryOnly")
+            : t("ackForwarded")}
         </p>
       </div>
     );
@@ -92,15 +94,14 @@ export function LeadForm({ initialCapacityKw, initialAnnualKwh }: Props) {
       aria-labelledby="lead-form-heading"
     >
       <h3 id="lead-form-heading" className="text-sm font-medium">
-        ¿Quieres conectar con un instalador? (opcional)
+        {t("heading")}
       </h3>
       <p className="text-xs text-muted-foreground">
-        Form opcional. Compartirás tus datos solo si decides enviarlos. Sin
-        consentimiento, no guardamos nada.
+        {t("intro")}
       </p>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
-          <Label htmlFor="lead-name" className="text-xs">Nombre</Label>
+          <Label htmlFor="lead-name" className="text-xs">{t("name")}</Label>
           <Input
             id="lead-name"
             value={name}
@@ -109,7 +110,7 @@ export function LeadForm({ initialCapacityKw, initialAnnualKwh }: Props) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="lead-state" className="text-xs">Estado</Label>
+          <Label htmlFor="lead-state" className="text-xs">{t("state")}</Label>
           <Input
             id="lead-state"
             value={state}
@@ -118,7 +119,7 @@ export function LeadForm({ initialCapacityKw, initialAnnualKwh }: Props) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="lead-email" className="text-xs">Email</Label>
+          <Label htmlFor="lead-email" className="text-xs">{t("email")}</Label>
           <Input
             id="lead-email"
             type="email"
@@ -128,7 +129,7 @@ export function LeadForm({ initialCapacityKw, initialAnnualKwh }: Props) {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="lead-phone" className="text-xs">Teléfono</Label>
+          <Label htmlFor="lead-phone" className="text-xs">{t("phone")}</Label>
           <Input
             id="lead-phone"
             type="tel"
@@ -139,14 +140,14 @@ export function LeadForm({ initialCapacityKw, initialAnnualKwh }: Props) {
         </div>
       </div>
       <div className="space-y-1">
-        <Label htmlFor="lead-message" className="text-xs">Mensaje (opcional)</Label>
+        <Label htmlFor="lead-message" className="text-xs">{t("message")}</Label>
         <textarea
           id="lead-message"
           value={message}
           maxLength={1000}
           onChange={(e) => setMessage(e.target.value)}
           className="min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-          placeholder="Ej. Me interesa una cotización para mi casa en Nicolás Romero…"
+          placeholder={t("messagePlaceholder")}
         />
       </div>
       <div className="flex items-start gap-2">
@@ -159,21 +160,21 @@ export function LeadForm({ initialCapacityKw, initialAnnualKwh }: Props) {
           htmlFor="lead-consent"
           className="text-xs leading-relaxed text-muted-foreground"
         >
-          Acepto el tratamiento de mis datos según el{" "}
+          {t("consentPrefix")}
           <a
             href={PRIVACY_NOTICE_URL}
             className="underline hover:text-foreground"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Aviso de Privacidad
-          </a>{" "}
-          (LFPDPPP v{PRIVACY_NOTICE_VERSION}). Sin storage por default.
+            {t("consentLink")}
+          </a>
+          {t("consentSuffix", { version: PRIVACY_NOTICE_VERSION })}
         </Label>
       </div>
       {error && <div className="text-xs text-destructive">{error}</div>}
       <Button type="submit" disabled={submitting} size="sm">
-        {submitting ? "Enviando…" : "Enviar"}
+        {submitting ? t("submitting") : t("submit")}
       </Button>
     </form>
   );
