@@ -40,6 +40,11 @@
       "title": "Parámetros del sistema",
       "description": "Coordenadas WGS84 dentro de México continental."
     },
+    "search": {
+      "label": "Localiza tu casa",
+      "placeholder": "Busca por municipio o estado…",
+      "ariaLabel": "Buscar localidad por nombre"
+    },
     "fields": {
       "lat": "Latitud",
       "lon": "Longitud",
@@ -56,13 +61,43 @@
       "label": "Mapa interactivo",
       "show": "Elegir en mapa",
       "hide": "← Ocultar mapa",
-      "help": "Click en el mapa para fijar la ubicación. OSM & CC-BY-SA.",
+      "help": "Click en el mapa para fijar la ubicación. Satélite & calles disponibles.",
       "loading": "Cargando mapa…"
+    },
+    "draw": {
+      "start": "Dibujar área del techo",
+      "close": "Cerrar herramientas de dibujo",
+      "recommendation": "{area} m² dibujados ≈ {panels} paneles ≈ {kwp} kWp",
+      "caveat": "Heurística: 1 kWp ≈ 6 m² (panel 400Wp + separaciones). Un instalador profesional considera orientación, sombras y pasillo de mantenimiento.",
+      "apply": "Aplicar a la capacidad"
+    },
+    "hints": {
+      "tilt": "Inclinación del panel respecto al techo plano. En México, ≈ latitud − 5° maximiza la producción anual.",
+      "azimuth": "Orientación. 180° = sur (óptimo en hemisferio norte). 90° = este, 270° = oeste. Usa la brújula a la derecha.",
+      "capacity": "Potencia pico instalada del arreglo. 5 kWp ≈ 12-13 paneles de 400Wp ≈ 30 m² de techo."
+    },
+    "optimize": {
+      "button": "Optimizar",
+      "title": "Aplica tilt y azimut óptimos para tu latitud"
     },
     "cfe": {
       "label": "Datos CFE para calcular ahorro (opcional)",
-      "useReceipt": "📄 Usar mi recibo",
-      "back": "← Volver"
+      "useReceipt": "📄 Usar mi recibo CFE",
+      "back": "← Volver",
+      "fastTrackTitle": "📄 Calcula tu ahorro real con tu recibo CFE",
+      "fastTrackBody": "Sube el XML del CFDI o captura los kWh de tus últimos bimestres. Detectamos automáticamente tu tarifa y consumo.",
+      "orManual": "O captura manual"
+    },
+    "steps": {
+      "location": "1. Ubicación",
+      "system": "2. Sistema solar",
+      "consumption": "3. Consumo CFE (opcional)"
+    },
+    "preview": {
+      "caveat": "Estimación rápida (yield promedio MX). El cálculo real considera tu coordenada exacta y meteorología."
+    },
+    "validation": {
+      "outOfMexico": "Coordenadas fuera del territorio mexicano. Ajusta lat/lon o usa la búsqueda de localidad."
     },
     "financial": {
       "label": "Análisis financiero detallado (NPV / IRR)",

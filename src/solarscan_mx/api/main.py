@@ -194,6 +194,69 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "solarscan-mx"}
 
 
+@app.get("/v1/geo/states")
+def geo_states() -> dict[str, list[dict]]:
+    """Sprint G2: lista las 32 entidades federativas con su centroide.
+
+    Sin rate limit — datos estáticos en memoria, ~3 KB de respuesta.
+    """
+    from ..geo.localities import list_states
+    return {
+        "states": [
+            {"inegi_key": s.inegi_key, "name": s.name, "lat": s.lat, "lon": s.lon}
+            for s in list_states()
+        ],
+    }
+
+
+@app.get("/v1/geo/municipalities")
+def geo_municipalities(state: str) -> dict[str, list[dict]]:
+    """Sprint G2: municipios de un estado. Param `state` = clave INEGI 2 dígitos."""
+    from ..geo.localities import list_municipalities
+    munis = list_municipalities(state)
+    if not munis:
+        raise HTTPException(status_code=404, detail=f"Estado '{state}' sin municipios o clave inválida")
+    return {
+        "municipalities": [
+            {
+                "inegi_key": m.inegi_mun_key,
+                "name": m.mun_name,
+                "lat": m.lat,
+                "lon": m.lon,
+                "centroid_source": m.centroid_source,
+            }
+            for m in munis
+        ],
+    }
+
+
+@app.get("/v1/geo/search")
+def geo_search(q: str, limit: int = 10) -> dict[str, list[dict]]:
+    """Sprint G2: búsqueda fuzzy por nombre de municipio o estado.
+
+    Devuelve hasta `limit` resultados (max 25). Ranking: prefix match en
+    municipio > substring match en municipio > substring match en estado.
+    """
+    from ..geo.localities import search
+    capped_limit = max(1, min(int(limit), 25))
+    results = search(q, limit=capped_limit)
+    return {
+        "results": [
+            {
+                "state_key": r.inegi_state_key,
+                "state_name": r.state_name,
+                "mun_key": r.inegi_mun_key,
+                "mun_name": r.mun_name,
+                "full_name": r.full_name,
+                "lat": r.lat,
+                "lon": r.lon,
+                "centroid_source": r.centroid_source,
+            }
+            for r in results
+        ],
+    }
+
+
 @app.post("/estimate", response_model=EstimateResponse)
 @limiter.limit(estimate_limit())
 def estimate(request: Request, req: EstimateRequest) -> EstimateResponse:

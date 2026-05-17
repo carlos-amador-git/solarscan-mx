@@ -1,0 +1,2111 @@
+inegi_state_key,state_name,inegi_mun_key,mun_name,lat,lon,centroid_source
+01,Aguascalientes,000,Aguascalientes (estado completo),21.8853,-102.2916,state
+01,Aguascalientes,001,Aguascalientes,21.8853,-102.2916,municipal
+01,Aguascalientes,002,Asientos,21.8853,-102.2916,state_fallback
+01,Aguascalientes,003,Calvillo,21.8853,-102.2916,state_fallback
+01,Aguascalientes,004,Cosío,21.8853,-102.2916,state_fallback
+01,Aguascalientes,005,El Llano,21.8853,-102.2916,state_fallback
+01,Aguascalientes,006,Jesús María,21.8853,-102.2916,state_fallback
+01,Aguascalientes,007,Pabellón de Arteaga,21.8853,-102.2916,state_fallback
+01,Aguascalientes,008,Rincón de Romos,21.8853,-102.2916,state_fallback
+01,Aguascalientes,009,San Francisco de los Romo,21.8853,-102.2916,state_fallback
+01,Aguascalientes,010,San José de Gracia,21.8853,-102.2916,state_fallback
+01,Aguascalientes,011,Tepezalá,21.8853,-102.2916,state_fallback
+02,Baja California,000,Baja California (estado completo),32.5149,-117.0382,state
+02,Baja California,001,Ensenada,31.8667,-116.6,municipal
+02,Baja California,002,Mexicali,32.6245,-115.4523,municipal
+02,Baja California,003,Tijuana,32.5149,-117.0382,municipal
+03,Baja California Sur,000,Baja California Sur (estado completo),24.1426,-110.3128,state
+04,Campeche,000,Campeche (estado completo),19.8302,-90.5349,state
+04,Campeche,001,Calakmul,19.8302,-90.5349,state_fallback
+04,Campeche,002,Calkiní,19.8302,-90.5349,state_fallback
+04,Campeche,003,Campeche,19.8302,-90.5349,state_fallback
+04,Campeche,004,Candelaria,19.8302,-90.5349,state_fallback
+04,Campeche,005,Carmen,19.8302,-90.5349,state_fallback
+04,Campeche,006,Champotón,19.8302,-90.5349,state_fallback
+04,Campeche,007,Escárcega,19.8302,-90.5349,state_fallback
+04,Campeche,008,Hecelchakán,19.8302,-90.5349,state_fallback
+04,Campeche,009,Hopelchén,19.8302,-90.5349,state_fallback
+04,Campeche,010,Palizada,19.8302,-90.5349,state_fallback
+04,Campeche,011,Tenabo,19.8302,-90.5349,state_fallback
+05,Coahuila de Zaragoza,000,Coahuila de Zaragoza (estado completo),25.4232,-101.0053,state
+05,Coahuila de Zaragoza,001,Abasolo,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,002,Acuña,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,003,Allende,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,004,Arteaga,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,005,Candela,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,006,Castaños,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,007,Cuatro Ciénegas,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,008,Escobedo,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,009,Francisco I. Madero,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,010,Frontera,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,011,General Cepeda,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,012,Guerrero,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,013,Hidalgo,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,014,Jiménez,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,015,Juárez,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,016,Lamadrid,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,017,Matamoros,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,018,Monclova,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,019,Morelos,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,020,Múzquiz,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,021,Nadadores,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,022,Nava,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,023,Ocampo,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,024,Parras,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,025,Piedras Negras,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,026,Progreso,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,027,Ramos Arizpe,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,028,Sabinas,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,029,Sacramento,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,030,Saltillo,25.4232,-101.0053,municipal
+05,Coahuila de Zaragoza,031,San Buenaventura,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,032,San Juan de Sabinas,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,033,San Pedro,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,034,Sierra Mojada,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,035,Torreón,25.5428,-103.4068,municipal
+05,Coahuila de Zaragoza,036,Viesca,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,037,Villa Unión,25.4232,-101.0053,state_fallback
+05,Coahuila de Zaragoza,038,Zaragoza,25.4232,-101.0053,state_fallback
+06,Colima,000,Colima (estado completo),19.2433,-103.7247,state
+06,Colima,001,Armería,19.2433,-103.7247,state_fallback
+06,Colima,002,Colima,19.2433,-103.7247,state_fallback
+06,Colima,003,Comala,19.2433,-103.7247,state_fallback
+06,Colima,004,Coquimatlán,19.2433,-103.7247,state_fallback
+06,Colima,005,Cuauhtémoc,19.2433,-103.7247,state_fallback
+06,Colima,006,Ixtlahuacán,19.2433,-103.7247,state_fallback
+06,Colima,007,Manzanillo,19.2433,-103.7247,state_fallback
+06,Colima,008,Minatitlán,19.2433,-103.7247,state_fallback
+06,Colima,009,Tecomán,19.2433,-103.7247,state_fallback
+06,Colima,010,Villa de Álvarez,19.2433,-103.7247,state_fallback
+07,Chiapas,000,Chiapas (estado completo),16.7569,-93.1292,state
+07,Chiapas,001,Acacoyagua,16.7569,-93.1292,state_fallback
+07,Chiapas,002,Acala,16.7569,-93.1292,state_fallback
+07,Chiapas,003,Acapetahua,16.7569,-93.1292,state_fallback
+07,Chiapas,004,Aldama,16.7569,-93.1292,state_fallback
+07,Chiapas,005,Altamirano,16.7569,-93.1292,state_fallback
+07,Chiapas,006,Amatenango de la Frontera,16.7569,-93.1292,state_fallback
+07,Chiapas,007,Amatenango del Valle,16.7569,-93.1292,state_fallback
+07,Chiapas,008,Amatán,16.7569,-93.1292,state_fallback
+07,Chiapas,009,Angel Albino Corzo,16.7569,-93.1292,state_fallback
+07,Chiapas,010,Arriaga,16.7569,-93.1292,state_fallback
+07,Chiapas,011,Bejucal de Ocampo,16.7569,-93.1292,state_fallback
+07,Chiapas,012,Bella Vista,16.7569,-93.1292,state_fallback
+07,Chiapas,013,Benemérito de las Américas,16.7569,-93.1292,state_fallback
+07,Chiapas,014,Berriozábal,16.7569,-93.1292,state_fallback
+07,Chiapas,015,Bochil,16.7569,-93.1292,state_fallback
+07,Chiapas,016,Cacahoatán,16.7569,-93.1292,state_fallback
+07,Chiapas,017,Catazajá,16.7569,-93.1292,state_fallback
+07,Chiapas,018,Chalchihuitán,16.7569,-93.1292,state_fallback
+07,Chiapas,019,Chamula,16.7569,-93.1292,state_fallback
+07,Chiapas,020,Chanal,16.7569,-93.1292,state_fallback
+07,Chiapas,021,Chapultenango,16.7569,-93.1292,state_fallback
+07,Chiapas,022,Chenalhó,16.7569,-93.1292,state_fallback
+07,Chiapas,023,Chiapa de Corzo,16.7569,-93.1292,state_fallback
+07,Chiapas,024,Chiapilla,16.7569,-93.1292,state_fallback
+07,Chiapas,025,Chicoasén,16.7569,-93.1292,state_fallback
+07,Chiapas,026,Chicomuselo,16.7569,-93.1292,state_fallback
+07,Chiapas,027,Chilón,16.7569,-93.1292,state_fallback
+07,Chiapas,028,Cintalapa,16.7569,-93.1292,state_fallback
+07,Chiapas,029,Coapilla,16.7569,-93.1292,state_fallback
+07,Chiapas,030,Comitán de Domínguez,16.7569,-93.1292,state_fallback
+07,Chiapas,031,Copainalá,16.7569,-93.1292,state_fallback
+07,Chiapas,032,El Bosque,16.7569,-93.1292,state_fallback
+07,Chiapas,033,El Porvenir,16.7569,-93.1292,state_fallback
+07,Chiapas,034,Escuintla,16.7569,-93.1292,state_fallback
+07,Chiapas,035,Francisco León,16.7569,-93.1292,state_fallback
+07,Chiapas,036,Frontera Comalapa,16.7569,-93.1292,state_fallback
+07,Chiapas,037,Frontera Hidalgo,16.7569,-93.1292,state_fallback
+07,Chiapas,038,Huehuetán,16.7569,-93.1292,state_fallback
+07,Chiapas,039,Huitiupán,16.7569,-93.1292,state_fallback
+07,Chiapas,040,Huixtla,16.7569,-93.1292,state_fallback
+07,Chiapas,041,Huixtán,16.7569,-93.1292,state_fallback
+07,Chiapas,042,Ixhuatán,16.7569,-93.1292,state_fallback
+07,Chiapas,043,Ixtacomitán,16.7569,-93.1292,state_fallback
+07,Chiapas,044,Ixtapa,16.7569,-93.1292,state_fallback
+07,Chiapas,045,Ixtapangajoya,16.7569,-93.1292,state_fallback
+07,Chiapas,046,Jiquipilas,16.7569,-93.1292,state_fallback
+07,Chiapas,047,Jitotol,16.7569,-93.1292,state_fallback
+07,Chiapas,048,Juárez,16.7569,-93.1292,state_fallback
+07,Chiapas,049,La Concordia,16.7569,-93.1292,state_fallback
+07,Chiapas,050,La Grandeza,16.7569,-93.1292,state_fallback
+07,Chiapas,051,La Independencia,16.7569,-93.1292,state_fallback
+07,Chiapas,052,La Libertad,16.7569,-93.1292,state_fallback
+07,Chiapas,053,La Trinitaria,16.7569,-93.1292,state_fallback
+07,Chiapas,054,Larráinzar,16.7569,-93.1292,state_fallback
+07,Chiapas,055,Las Margaritas,16.7569,-93.1292,state_fallback
+07,Chiapas,056,Las Rosas,16.7569,-93.1292,state_fallback
+07,Chiapas,057,Mapastepec,16.7569,-93.1292,state_fallback
+07,Chiapas,058,Maravilla Tenejapa,16.7569,-93.1292,state_fallback
+07,Chiapas,059,Marqués de Comillas,16.7569,-93.1292,state_fallback
+07,Chiapas,060,Mazapa de Madero,16.7569,-93.1292,state_fallback
+07,Chiapas,061,Mazatán,16.7569,-93.1292,state_fallback
+07,Chiapas,062,Metapa,16.7569,-93.1292,state_fallback
+07,Chiapas,063,Mitontic,16.7569,-93.1292,state_fallback
+07,Chiapas,064,Montecristo de Guerrero,16.7569,-93.1292,state_fallback
+07,Chiapas,065,Motozintla,16.7569,-93.1292,state_fallback
+07,Chiapas,066,Nicolás Ruíz,16.7569,-93.1292,state_fallback
+07,Chiapas,067,Ocosingo,16.7569,-93.1292,state_fallback
+07,Chiapas,068,Ocotepec,16.7569,-93.1292,state_fallback
+07,Chiapas,069,Ocozocoautla de Espinosa,16.7569,-93.1292,state_fallback
+07,Chiapas,070,Ostuacán,16.7569,-93.1292,state_fallback
+07,Chiapas,071,Osumacinta,16.7569,-93.1292,state_fallback
+07,Chiapas,072,Oxchuc,16.7569,-93.1292,state_fallback
+07,Chiapas,073,Palenque,16.7569,-93.1292,state_fallback
+07,Chiapas,074,Pantelhó,16.7569,-93.1292,state_fallback
+07,Chiapas,075,Pantepec,16.7569,-93.1292,state_fallback
+07,Chiapas,076,Pichucalco,16.7569,-93.1292,state_fallback
+07,Chiapas,077,Pijijiapan,16.7569,-93.1292,state_fallback
+07,Chiapas,078,Pueblo Nuevo Solistahuacán,16.7569,-93.1292,state_fallback
+07,Chiapas,079,Rayón,16.7569,-93.1292,state_fallback
+07,Chiapas,080,Reforma,16.7569,-93.1292,state_fallback
+07,Chiapas,081,Sabanilla,16.7569,-93.1292,state_fallback
+07,Chiapas,082,Salto de Agua,16.7569,-93.1292,state_fallback
+07,Chiapas,083,San Andrés Duraznal,16.7569,-93.1292,state_fallback
+07,Chiapas,084,San Cristóbal de las Casas,16.7569,-93.1292,state_fallback
+07,Chiapas,085,San Fernando,16.7569,-93.1292,state_fallback
+07,Chiapas,086,San Juan Cancuc,16.7569,-93.1292,state_fallback
+07,Chiapas,087,San Lucas,16.7569,-93.1292,state_fallback
+07,Chiapas,088,Santiago el Pinar,16.7569,-93.1292,state_fallback
+07,Chiapas,089,Siltepec,16.7569,-93.1292,state_fallback
+07,Chiapas,090,Simojovel,16.7569,-93.1292,state_fallback
+07,Chiapas,091,Sitalá,16.7569,-93.1292,state_fallback
+07,Chiapas,092,Socoltenango,16.7569,-93.1292,state_fallback
+07,Chiapas,093,Solosuchiapa,16.7569,-93.1292,state_fallback
+07,Chiapas,094,Soyaló,16.7569,-93.1292,state_fallback
+07,Chiapas,095,Suchiapa,16.7569,-93.1292,state_fallback
+07,Chiapas,096,Suchiate,16.7569,-93.1292,state_fallback
+07,Chiapas,097,Sunuapa,16.7569,-93.1292,state_fallback
+07,Chiapas,098,Tapachula,16.7569,-93.1292,state_fallback
+07,Chiapas,099,Tapalapa,16.7569,-93.1292,state_fallback
+07,Chiapas,100,Tapilula,16.7569,-93.1292,state_fallback
+07,Chiapas,101,Tecpatán,16.7569,-93.1292,state_fallback
+07,Chiapas,102,Tenejapa,16.7569,-93.1292,state_fallback
+07,Chiapas,103,Teopisca,16.7569,-93.1292,state_fallback
+07,Chiapas,104,Tila,16.7569,-93.1292,state_fallback
+07,Chiapas,105,Tonalá,16.7569,-93.1292,state_fallback
+07,Chiapas,106,Totolapa,16.7569,-93.1292,state_fallback
+07,Chiapas,107,Tumbalá,16.7569,-93.1292,state_fallback
+07,Chiapas,108,Tuxtla Chico,16.7569,-93.1292,state_fallback
+07,Chiapas,109,Tuxtla Gutiérrez,16.7569,-93.1292,state_fallback
+07,Chiapas,110,Tuzantán,16.7569,-93.1292,state_fallback
+07,Chiapas,111,Tzimol,16.7569,-93.1292,state_fallback
+07,Chiapas,112,Unión Juárez,16.7569,-93.1292,state_fallback
+07,Chiapas,113,Venustiano Carranza,16.7569,-93.1292,state_fallback
+07,Chiapas,114,Villa Comaltitlán,16.7569,-93.1292,state_fallback
+07,Chiapas,115,Villa Corzo,16.7569,-93.1292,state_fallback
+07,Chiapas,116,Villaflores,16.7569,-93.1292,state_fallback
+07,Chiapas,117,Yajalón,16.7569,-93.1292,state_fallback
+07,Chiapas,118,Zinacantán,16.7569,-93.1292,state_fallback
+08,Chihuahua,000,Chihuahua (estado completo),28.6353,-106.0889,state
+09,Ciudad de México,000,Ciudad de México (estado completo),19.4326,-99.1332,state
+09,Ciudad de México,001,Azcapotzalco,19.4853,-99.1844,municipal
+09,Ciudad de México,002,Benito Juárez,19.3725,-99.1565,municipal
+09,Ciudad de México,003,Coyoacán,19.3494,-99.162,municipal
+09,Ciudad de México,004,Cuajimalpa de Morelos,19.359,-99.2918,municipal
+09,Ciudad de México,005,Cuauhtémoc,19.4351,-99.1469,municipal
+09,Ciudad de México,006,Gustavo A. Madero,19.4849,-99.1132,municipal
+09,Ciudad de México,007,Iztacalco,19.3995,-99.0974,municipal
+09,Ciudad de México,008,Iztapalapa,19.3573,-99.0671,municipal
+09,Ciudad de México,009,La Magdalena Contreras,19.3217,-99.2178,municipal
+09,Ciudad de México,010,Miguel Hidalgo,19.44,-99.203,municipal
+09,Ciudad de México,011,Milpa Alta,19.1922,-99.0233,municipal
+09,Ciudad de México,012,Tlalpan,19.294,-99.1638,municipal
+09,Ciudad de México,013,Tláhuac,19.2855,-99.0148,municipal
+09,Ciudad de México,014,Venustiano Carranza,19.44,-99.1083,municipal
+09,Ciudad de México,015,Xochimilco,19.257,-99.1031,municipal
+09,Ciudad de México,016,Álvaro Obregón,19.3589,-99.2086,municipal
+10,Durango,000,Durango (estado completo),24.0277,-104.6532,state
+10,Durango,001,General Simón Bolívar,24.0277,-104.6532,state_fallback
+10,Durango,002,Santa Clara,24.0277,-104.6532,state_fallback
+10,Durango,003,Tamazula,24.0277,-104.6532,state_fallback
+11,Guanajuato,000,Guanajuato (estado completo),21.019,-101.2574,state
+11,Guanajuato,001,Abasolo,21.019,-101.2574,state_fallback
+11,Guanajuato,002,Acámbaro,21.019,-101.2574,state_fallback
+11,Guanajuato,003,Apaseo El Alto,21.019,-101.2574,state_fallback
+11,Guanajuato,004,Apaseo El Grande,21.019,-101.2574,state_fallback
+11,Guanajuato,005,Atarjea,21.019,-101.2574,state_fallback
+11,Guanajuato,006,Celaya,21.019,-101.2574,state_fallback
+11,Guanajuato,007,Comonfort,21.019,-101.2574,state_fallback
+11,Guanajuato,008,Coroneo,21.019,-101.2574,state_fallback
+11,Guanajuato,009,Cortazar,21.019,-101.2574,state_fallback
+11,Guanajuato,010,Cuerámaro,21.019,-101.2574,state_fallback
+11,Guanajuato,011,Doctor Mora,21.019,-101.2574,state_fallback
+11,Guanajuato,012,Dolores Hidalgo Cuna de la Independencia Nacional,21.019,-101.2574,state_fallback
+11,Guanajuato,013,Guanajuato,21.019,-101.2574,state_fallback
+11,Guanajuato,014,Huanímaro,21.019,-101.2574,state_fallback
+11,Guanajuato,015,Irapuato,21.019,-101.2574,state_fallback
+11,Guanajuato,016,Jaral del Progreso,21.019,-101.2574,state_fallback
+11,Guanajuato,017,Jerécuaro,21.019,-101.2574,state_fallback
+11,Guanajuato,018,León,21.019,-101.2574,state_fallback
+11,Guanajuato,019,Manuel Doblado,21.019,-101.2574,state_fallback
+11,Guanajuato,020,Moroleón,21.019,-101.2574,state_fallback
+11,Guanajuato,021,Ocampo,21.019,-101.2574,state_fallback
+11,Guanajuato,022,Pueblo Nuevo,21.019,-101.2574,state_fallback
+11,Guanajuato,023,Purísima del Rincón,21.019,-101.2574,state_fallback
+11,Guanajuato,024,Pénjamo,21.019,-101.2574,state_fallback
+11,Guanajuato,025,Romita,21.019,-101.2574,state_fallback
+11,Guanajuato,026,Salamanca,21.019,-101.2574,state_fallback
+11,Guanajuato,027,Salvatierra,21.019,-101.2574,state_fallback
+11,Guanajuato,028,San Diego de la Unión,21.019,-101.2574,state_fallback
+11,Guanajuato,029,San Felipe,21.019,-101.2574,state_fallback
+11,Guanajuato,030,San Francisco del Rincón,21.019,-101.2574,state_fallback
+11,Guanajuato,031,San José Iturbide,21.019,-101.2574,state_fallback
+11,Guanajuato,032,San Luis de La Paz,21.019,-101.2574,state_fallback
+11,Guanajuato,033,San Luis de la Paz,21.019,-101.2574,state_fallback
+11,Guanajuato,034,San Miguel de Allende,21.019,-101.2574,state_fallback
+11,Guanajuato,035,Santa Catarina,21.019,-101.2574,state_fallback
+11,Guanajuato,036,Santa Cruz de Juventino Rosas,21.019,-101.2574,state_fallback
+11,Guanajuato,037,Santiago Maravatío,21.019,-101.2574,state_fallback
+11,Guanajuato,038,Silao,21.019,-101.2574,state_fallback
+11,Guanajuato,039,Tarandacuao,21.019,-101.2574,state_fallback
+11,Guanajuato,040,Tarimoro,21.019,-101.2574,state_fallback
+11,Guanajuato,041,Tierra Blanca,21.019,-101.2574,state_fallback
+11,Guanajuato,042,Uriangato,21.019,-101.2574,state_fallback
+11,Guanajuato,043,Valle de Santiago,21.019,-101.2574,state_fallback
+11,Guanajuato,044,Victoria,21.019,-101.2574,state_fallback
+11,Guanajuato,045,Villagrán,21.019,-101.2574,state_fallback
+11,Guanajuato,046,Xichú,21.019,-101.2574,state_fallback
+11,Guanajuato,047,Yuriria,21.019,-101.2574,state_fallback
+12,Guerrero,000,Guerrero (estado completo),17.5506,-99.504,state
+12,Guerrero,001,Coahuayutla de José María Izazaga,17.5506,-99.504,state_fallback
+12,Guerrero,002,La Unión de Isidoro Montes de Oca,17.5506,-99.504,state_fallback
+12,Guerrero,003,Pilcaya,17.5506,-99.504,state_fallback
+12,Guerrero,004,Xochihuehuetlán,17.5506,-99.504,state_fallback
+13,Hidalgo,000,Hidalgo (estado completo),20.0911,-98.7624,state
+13,Hidalgo,001,Acatlán,20.0911,-98.7624,state_fallback
+13,Hidalgo,002,Acaxochitlán,20.0911,-98.7624,state_fallback
+13,Hidalgo,003,Actopan,20.0911,-98.7624,state_fallback
+13,Hidalgo,004,Agua Blanca de Iturbide,20.0911,-98.7624,state_fallback
+13,Hidalgo,005,Ajacuba,20.0911,-98.7624,state_fallback
+13,Hidalgo,006,Alfajayucan,20.0911,-98.7624,state_fallback
+13,Hidalgo,007,Almoloya,20.0911,-98.7624,state_fallback
+13,Hidalgo,008,Apan,20.0911,-98.7624,state_fallback
+13,Hidalgo,009,Atitalaquia,20.0911,-98.7624,state_fallback
+13,Hidalgo,010,Atlapexco,20.0911,-98.7624,state_fallback
+13,Hidalgo,011,Atotonilco de Tula,20.0911,-98.7624,state_fallback
+13,Hidalgo,012,Atotonilco el Grande,20.0911,-98.7624,state_fallback
+13,Hidalgo,013,Calnali,20.0911,-98.7624,state_fallback
+13,Hidalgo,014,Cardonal,20.0911,-98.7624,state_fallback
+13,Hidalgo,015,Chapantongo,20.0911,-98.7624,state_fallback
+13,Hidalgo,016,Chapulhuacán,20.0911,-98.7624,state_fallback
+13,Hidalgo,017,Chilcuautla,20.0911,-98.7624,state_fallback
+13,Hidalgo,018,Cuautepec de Hinojosa,20.0911,-98.7624,state_fallback
+13,Hidalgo,019,El Arenal,20.0911,-98.7624,state_fallback
+13,Hidalgo,020,Eloxochitlán,20.0911,-98.7624,state_fallback
+13,Hidalgo,021,Emiliano Zapata,20.0911,-98.7624,state_fallback
+13,Hidalgo,022,Epazoyucan,20.0911,-98.7624,state_fallback
+13,Hidalgo,023,Francisco I. Madero,20.0911,-98.7624,state_fallback
+13,Hidalgo,024,Huasca de Ocampo,20.0911,-98.7624,state_fallback
+13,Hidalgo,025,Huautla,20.0911,-98.7624,state_fallback
+13,Hidalgo,026,Huazalingo,20.0911,-98.7624,state_fallback
+13,Hidalgo,027,Huehuetla,20.0911,-98.7624,state_fallback
+13,Hidalgo,028,Huejutla de Reyes,20.0911,-98.7624,state_fallback
+13,Hidalgo,029,Huichapan,20.0911,-98.7624,state_fallback
+13,Hidalgo,030,Ixmiquilpan,20.0911,-98.7624,state_fallback
+13,Hidalgo,031,Jacala de Ledezma,20.0911,-98.7624,state_fallback
+13,Hidalgo,032,Juárez,20.0911,-98.7624,state_fallback
+13,Hidalgo,033,La Misión,20.0911,-98.7624,state_fallback
+13,Hidalgo,034,Lolotla,20.0911,-98.7624,state_fallback
+13,Hidalgo,035,Matacán,20.0911,-98.7624,state_fallback
+13,Hidalgo,036,Metepec,20.0911,-98.7624,state_fallback
+13,Hidalgo,037,Metztitlán,20.0911,-98.7624,state_fallback
+13,Hidalgo,038,Mineral de la Reforma,20.0911,-98.7624,state_fallback
+13,Hidalgo,039,Mineral del Chico,20.0911,-98.7624,state_fallback
+13,Hidalgo,040,Mineral del Monte,20.0911,-98.7624,state_fallback
+13,Hidalgo,041,Mixquiahuala de Juárez,20.0911,-98.7624,state_fallback
+13,Hidalgo,042,Molango de Escamilla,20.0911,-98.7624,state_fallback
+13,Hidalgo,043,Nicolás Flores,20.0911,-98.7624,state_fallback
+13,Hidalgo,044,Nopala de Villagrán,20.0911,-98.7624,state_fallback
+13,Hidalgo,045,Omitlán de Juárez,20.0911,-98.7624,state_fallback
+13,Hidalgo,046,Pachuca de Soto,20.0911,-98.7624,state_fallback
+13,Hidalgo,047,Pacula,20.0911,-98.7624,state_fallback
+13,Hidalgo,048,Pisaflores,20.0911,-98.7624,state_fallback
+13,Hidalgo,049,Progreso de Obregón,20.0911,-98.7624,state_fallback
+13,Hidalgo,050,San Agustín Metzquititlán,20.0911,-98.7624,state_fallback
+13,Hidalgo,051,San Agustín Tlaxiaca,20.0911,-98.7624,state_fallback
+13,Hidalgo,052,San Bartolo Tutotepec,20.0911,-98.7624,state_fallback
+13,Hidalgo,053,San Felipe Orizatlán,20.0911,-98.7624,state_fallback
+13,Hidalgo,054,San Salvador,20.0911,-98.7624,state_fallback
+13,Hidalgo,055,Santiago Tulantepec de Lugo Guerrero,20.0911,-98.7624,state_fallback
+13,Hidalgo,056,Santiago de Anaya,20.0911,-98.7624,state_fallback
+13,Hidalgo,057,Singuilucan,20.0911,-98.7624,state_fallback
+13,Hidalgo,058,Tasquillo,20.0911,-98.7624,state_fallback
+13,Hidalgo,059,Tecozautla,20.0911,-98.7624,state_fallback
+13,Hidalgo,060,Tenango de Doria,20.0911,-98.7624,state_fallback
+13,Hidalgo,061,Tepeapulco,20.0911,-98.7624,state_fallback
+13,Hidalgo,062,Tepehuacán de Guerrero,20.0911,-98.7624,state_fallback
+13,Hidalgo,063,Tepeji del Río de Ocampo,20.0911,-98.7624,state_fallback
+13,Hidalgo,064,Tepetitlán,20.0911,-98.7624,state_fallback
+13,Hidalgo,065,Tetepango,20.0911,-98.7624,state_fallback
+13,Hidalgo,066,Tezontepec de Aldama,20.0911,-98.7624,state_fallback
+13,Hidalgo,067,Tianguistengo,20.0911,-98.7624,state_fallback
+13,Hidalgo,068,Tizayuca,20.0911,-98.7624,state_fallback
+13,Hidalgo,069,Tlahuelilpan,20.0911,-98.7624,state_fallback
+13,Hidalgo,070,Tlahuiltepa,20.0911,-98.7624,state_fallback
+13,Hidalgo,071,Tlanalapa,20.0911,-98.7624,state_fallback
+13,Hidalgo,072,Tlanchinol,20.0911,-98.7624,state_fallback
+13,Hidalgo,073,Tlaxcoapan,20.0911,-98.7624,state_fallback
+13,Hidalgo,074,Tolcayuca,20.0911,-98.7624,state_fallback
+13,Hidalgo,075,Tula de Allende,20.0911,-98.7624,state_fallback
+13,Hidalgo,076,Tulancingo de Bravo,20.0911,-98.7624,state_fallback
+13,Hidalgo,077,Villa de Tezontepec,20.0911,-98.7624,state_fallback
+13,Hidalgo,078,Xochiatipan,20.0911,-98.7624,state_fallback
+13,Hidalgo,079,Xochicoatlán,20.0911,-98.7624,state_fallback
+13,Hidalgo,080,Yahualica,20.0911,-98.7624,state_fallback
+13,Hidalgo,081,Zacualtipán De Ángeles,20.0911,-98.7624,state_fallback
+13,Hidalgo,082,Zapotlán de Juárez,20.0911,-98.7624,state_fallback
+13,Hidalgo,083,Zempoala,20.0911,-98.7624,state_fallback
+13,Hidalgo,084,Zimapán,20.0911,-98.7624,state_fallback
+14,Jalisco,000,Jalisco (estado completo),20.6597,-103.3496,state
+14,Jalisco,001,Acatic,20.6597,-103.3496,state_fallback
+14,Jalisco,002,Acatlán de Juárez,20.6597,-103.3496,state_fallback
+14,Jalisco,003,Ahualulco de Mercado,20.6597,-103.3496,state_fallback
+14,Jalisco,004,Amacueca,20.6597,-103.3496,state_fallback
+14,Jalisco,005,Amatitán,20.6597,-103.3496,state_fallback
+14,Jalisco,006,Ameca,20.6597,-103.3496,state_fallback
+14,Jalisco,007,Antonio Escobedo,20.6597,-103.3496,state_fallback
+14,Jalisco,008,Arandas,20.6597,-103.3496,state_fallback
+14,Jalisco,009,Atemajac de Brizuela,20.6597,-103.3496,state_fallback
+14,Jalisco,010,Atengo,20.6597,-103.3496,state_fallback
+14,Jalisco,011,Atenguillo,20.6597,-103.3496,state_fallback
+14,Jalisco,012,Atotonilco el Alto,20.6597,-103.3496,state_fallback
+14,Jalisco,013,Atoyac,20.6597,-103.3496,state_fallback
+14,Jalisco,014,Autlán de Navarro,20.6597,-103.3496,state_fallback
+14,Jalisco,015,Ayotlán,20.6597,-103.3496,state_fallback
+14,Jalisco,016,Ayutla,20.6597,-103.3496,state_fallback
+14,Jalisco,017,Bolaños,20.6597,-103.3496,state_fallback
+14,Jalisco,018,Cabo Corrientes,20.6597,-103.3496,state_fallback
+14,Jalisco,019,Casimiro Castillo,20.6597,-103.3496,state_fallback
+14,Jalisco,020,Cañadas De Obregón,20.6597,-103.3496,state_fallback
+14,Jalisco,021,Chapala,20.6597,-103.3496,state_fallback
+14,Jalisco,022,Chimaltitán,20.6597,-103.3496,state_fallback
+14,Jalisco,023,Chiquilistlán,20.6597,-103.3496,state_fallback
+14,Jalisco,024,Cihuatlán,20.6597,-103.3496,state_fallback
+14,Jalisco,025,Ciudad Guzmán,20.6597,-103.3496,state_fallback
+14,Jalisco,026,Cocula,20.6597,-103.3496,state_fallback
+14,Jalisco,027,Colotlán,20.6597,-103.3496,state_fallback
+14,Jalisco,028,Concepción de Buenos Aires,20.6597,-103.3496,state_fallback
+14,Jalisco,029,Cuautitlán,20.6597,-103.3496,state_fallback
+14,Jalisco,030,Cuautla,20.6597,-103.3496,state_fallback
+14,Jalisco,031,Cuquío,20.6597,-103.3496,state_fallback
+14,Jalisco,032,Degollado,20.6597,-103.3496,state_fallback
+14,Jalisco,033,Ejutla,20.6597,-103.3496,state_fallback
+14,Jalisco,034,El Arenal,20.6597,-103.3496,state_fallback
+14,Jalisco,035,El Grullo,20.6597,-103.3496,state_fallback
+14,Jalisco,036,El Limón,20.6597,-103.3496,state_fallback
+14,Jalisco,037,El Salto,20.6597,-103.3496,state_fallback
+14,Jalisco,038,Encarnación de Díaz,20.6597,-103.3496,state_fallback
+14,Jalisco,039,Etzatlán,20.6597,-103.3496,state_fallback
+14,Jalisco,040,Guachinango,20.6597,-103.3496,state_fallback
+14,Jalisco,041,Guadalajara,20.6597,-103.3496,municipal
+14,Jalisco,042,Gómez Farías,20.6597,-103.3496,state_fallback
+14,Jalisco,043,Hostotipaquillo,20.6597,-103.3496,state_fallback
+14,Jalisco,044,Huejuquilla el Alto,20.6597,-103.3496,state_fallback
+14,Jalisco,045,Huejúcar,20.6597,-103.3496,state_fallback
+14,Jalisco,046,Ixtlahuacán Del Río,20.6597,-103.3496,state_fallback
+14,Jalisco,047,Ixtlahuacán de los Membrillos,20.6597,-103.3496,state_fallback
+14,Jalisco,048,Jalostotitlán,20.6597,-103.3496,state_fallback
+14,Jalisco,049,Jamay,20.6597,-103.3496,state_fallback
+14,Jalisco,050,Jesús María,20.6597,-103.3496,state_fallback
+14,Jalisco,051,Jilotlán de los Dolores,20.6597,-103.3496,state_fallback
+14,Jalisco,052,Jocotepec,20.6597,-103.3496,state_fallback
+14,Jalisco,053,Juanacatlán,20.6597,-103.3496,state_fallback
+14,Jalisco,054,Juchitlán,20.6597,-103.3496,state_fallback
+14,Jalisco,055,La Barca,20.6597,-103.3496,state_fallback
+14,Jalisco,056,La Huerta,20.6597,-103.3496,state_fallback
+14,Jalisco,057,La Manzanilla de La Paz,20.6597,-103.3496,state_fallback
+14,Jalisco,058,La Manzanilla de la Paz,20.6597,-103.3496,state_fallback
+14,Jalisco,059,Lagos de Moreno,20.6597,-103.3496,state_fallback
+14,Jalisco,060,Magdalena,20.6597,-103.3496,state_fallback
+14,Jalisco,061,Manuel M Dieguez,20.6597,-103.3496,state_fallback
+14,Jalisco,062,Mascota,20.6597,-103.3496,state_fallback
+14,Jalisco,063,Mazamitla,20.6597,-103.3496,state_fallback
+14,Jalisco,064,Mexticacán,20.6597,-103.3496,state_fallback
+14,Jalisco,065,Mezquitic,20.6597,-103.3496,state_fallback
+14,Jalisco,066,Mixtlán,20.6597,-103.3496,state_fallback
+14,Jalisco,067,Ocotlán,20.6597,-103.3496,state_fallback
+14,Jalisco,068,Ojuelos de Jalisco,20.6597,-103.3496,state_fallback
+14,Jalisco,069,Pihuamo,20.6597,-103.3496,state_fallback
+14,Jalisco,070,Poncitlán,20.6597,-103.3496,state_fallback
+14,Jalisco,071,Puerto Vallarta,20.6597,-103.3496,state_fallback
+14,Jalisco,072,Quitupan,20.6597,-103.3496,state_fallback
+14,Jalisco,073,San Cristóbal de La Barranca,20.6597,-103.3496,state_fallback
+14,Jalisco,074,San Diego de Alejandría,20.6597,-103.3496,state_fallback
+14,Jalisco,075,San Gabriel,20.6597,-103.3496,state_fallback
+14,Jalisco,076,San Juan de Los Lagos,20.6597,-103.3496,state_fallback
+14,Jalisco,077,San Julián,20.6597,-103.3496,state_fallback
+14,Jalisco,078,San Marcos,20.6597,-103.3496,state_fallback
+14,Jalisco,079,San Martín Hidalgo,20.6597,-103.3496,state_fallback
+14,Jalisco,080,San Martín de Bolaños,20.6597,-103.3496,state_fallback
+14,Jalisco,081,San Miguel El Alto,20.6597,-103.3496,state_fallback
+14,Jalisco,082,San Sebastian del Oeste,20.6597,-103.3496,state_fallback
+14,Jalisco,083,Santa María de los Ángeles,20.6597,-103.3496,state_fallback
+14,Jalisco,084,Santa María del Oro,20.6597,-103.3496,state_fallback
+14,Jalisco,085,Sayula,20.6597,-103.3496,state_fallback
+14,Jalisco,086,Tala,20.6597,-103.3496,state_fallback
+14,Jalisco,087,Talpa De Allende,20.6597,-103.3496,state_fallback
+14,Jalisco,088,Tamazula De Gordiano,20.6597,-103.3496,state_fallback
+14,Jalisco,089,Tamazula de Gordiano,20.6597,-103.3496,state_fallback
+14,Jalisco,090,Tapalpa,20.6597,-103.3496,state_fallback
+14,Jalisco,091,Tecalitlán,20.6597,-103.3496,state_fallback
+14,Jalisco,092,Techaluta de Montenegro,20.6597,-103.3496,state_fallback
+14,Jalisco,093,Tecolotlán,20.6597,-103.3496,state_fallback
+14,Jalisco,094,Tenamaxtlán,20.6597,-103.3496,state_fallback
+14,Jalisco,095,Teocaltiche,20.6597,-103.3496,state_fallback
+14,Jalisco,096,Teocuitatlán De Corona,20.6597,-103.3496,state_fallback
+14,Jalisco,097,Tepatitlán de Morelos,20.6597,-103.3496,state_fallback
+14,Jalisco,098,Tequila,20.6597,-103.3496,state_fallback
+14,Jalisco,099,Teuchitlán,20.6597,-103.3496,state_fallback
+14,Jalisco,100,Tizapán el Alto,20.6597,-103.3496,state_fallback
+14,Jalisco,101,Tlajomulco de Zúñiga,20.6597,-103.3496,state_fallback
+14,Jalisco,102,Tlaquepaque,20.6418,-103.294,municipal
+14,Jalisco,103,Tolimán,20.6597,-103.3496,state_fallback
+14,Jalisco,104,Tomatlán,20.6597,-103.3496,state_fallback
+14,Jalisco,105,Tonalá,20.6225,-103.2342,municipal
+14,Jalisco,106,Tonaya,20.6597,-103.3496,state_fallback
+14,Jalisco,107,Tonila,20.6597,-103.3496,state_fallback
+14,Jalisco,108,Totatiche,20.6597,-103.3496,state_fallback
+14,Jalisco,109,Tototlán,20.6597,-103.3496,state_fallback
+14,Jalisco,110,Tuxcacuesco,20.6597,-103.3496,state_fallback
+14,Jalisco,111,Tuxcueca,20.6597,-103.3496,state_fallback
+14,Jalisco,112,Tuxpan,20.6597,-103.3496,state_fallback
+14,Jalisco,113,Unión De Tula,20.6597,-103.3496,state_fallback
+14,Jalisco,114,Unión de San Antonio,20.6597,-103.3496,state_fallback
+14,Jalisco,115,Valle De Guadalupe,20.6597,-103.3496,state_fallback
+14,Jalisco,116,Valle de Juárez,20.6597,-103.3496,state_fallback
+14,Jalisco,117,Villa Corona,20.6597,-103.3496,state_fallback
+14,Jalisco,118,Villa Guerrero,20.6597,-103.3496,state_fallback
+14,Jalisco,119,Villa Hidalgo,20.6597,-103.3496,state_fallback
+14,Jalisco,120,Villa Purificación,20.6597,-103.3496,state_fallback
+14,Jalisco,121,Yahualica de González Gallo,20.6597,-103.3496,state_fallback
+14,Jalisco,122,Zacoalco De Torres,20.6597,-103.3496,state_fallback
+14,Jalisco,123,Zapopan,20.7239,-103.3858,municipal
+14,Jalisco,124,Zapotiltic,20.6597,-103.3496,state_fallback
+14,Jalisco,125,Zapotitlán De Vadillo,20.6597,-103.3496,state_fallback
+14,Jalisco,126,Zapotitlán de Vadillo,20.6597,-103.3496,state_fallback
+14,Jalisco,127,Zapotlanejo,20.6597,-103.3496,state_fallback
+14,Jalisco,128,Zapotlán Del Rey,20.6597,-103.3496,state_fallback
+15,México,000,México (estado completo),19.4969,-99.7233,state
+15,México,001,Acambay,19.4969,-99.7233,state_fallback
+15,México,002,Acolman,19.4969,-99.7233,state_fallback
+15,México,003,Aculco,19.4969,-99.7233,state_fallback
+15,México,004,Almoloya de Alquisiras,19.4969,-99.7233,state_fallback
+15,México,005,Almoloya de Juárez,19.4969,-99.7233,state_fallback
+15,México,006,Almoloya del Río,19.4969,-99.7233,state_fallback
+15,México,007,Amanalco,19.4969,-99.7233,state_fallback
+15,México,008,Amatepec,19.4969,-99.7233,state_fallback
+15,México,009,Amecameca,19.4969,-99.7233,state_fallback
+15,México,010,Apaxco,19.4969,-99.7233,state_fallback
+15,México,011,Atenco,19.4969,-99.7233,state_fallback
+15,México,012,Atizapán,19.4969,-99.7233,state_fallback
+15,México,013,Atizapán de Zaragoza,19.555,-99.2589,municipal
+15,México,014,Atlacomulco,19.4969,-99.7233,state_fallback
+15,México,015,Atlautla,19.4969,-99.7233,state_fallback
+15,México,016,Axapusco,19.4969,-99.7233,state_fallback
+15,México,017,Ayapango,19.4969,-99.7233,state_fallback
+15,México,018,Calimaya,19.4969,-99.7233,state_fallback
+15,México,019,Capulhuac,19.4969,-99.7233,state_fallback
+15,México,020,Chalco,19.4969,-99.7233,state_fallback
+15,México,021,Chapa de Mota,19.4969,-99.7233,state_fallback
+15,México,022,Chapultepec,19.4969,-99.7233,state_fallback
+15,México,023,Chiautla,19.4969,-99.7233,state_fallback
+15,México,024,Chicoloapan,19.4969,-99.7233,state_fallback
+15,México,025,Chiconcuac,19.4969,-99.7233,state_fallback
+15,México,026,Chimalhuacán,19.4969,-99.7233,state_fallback
+15,México,027,Coacalco de Berriozábal,19.4969,-99.7233,state_fallback
+15,México,028,Coatepec Harinas,19.4969,-99.7233,state_fallback
+15,México,029,Cocotitlán,19.4969,-99.7233,state_fallback
+15,México,030,Contepec,19.4969,-99.7233,state_fallback
+15,México,031,Coyotepec,19.4969,-99.7233,state_fallback
+15,México,032,Cuautitlán,19.4969,-99.7233,state_fallback
+15,México,033,Cuautitlán Izcalli,19.6453,-99.2122,municipal
+15,México,034,Donato Guerra,19.4969,-99.7233,state_fallback
+15,México,035,Ecatepec de Morelos,19.601,-99.0593,municipal
+15,México,036,Ecatzingo,19.4969,-99.7233,state_fallback
+15,México,037,El Oro,19.4969,-99.7233,state_fallback
+15,México,038,Huehuetoca,19.4969,-99.7233,state_fallback
+15,México,039,Huixquilucan,19.4969,-99.7233,state_fallback
+15,México,040,Isidro Fabela,19.4969,-99.7233,state_fallback
+15,México,041,Ixtapaluca,19.4969,-99.7233,state_fallback
+15,México,042,Ixtapan de la Sal,19.4969,-99.7233,state_fallback
+15,México,043,Ixtapan del Oro,19.4969,-99.7233,state_fallback
+15,México,044,Ixtlahuaca,19.4969,-99.7233,state_fallback
+15,México,045,Jaltenco,19.4969,-99.7233,state_fallback
+15,México,046,Jilotepec,19.4969,-99.7233,state_fallback
+15,México,047,Jilotzingo,19.4969,-99.7233,state_fallback
+15,México,048,Jiquipilco,19.4969,-99.7233,state_fallback
+15,México,049,Jocotitlán,19.4969,-99.7233,state_fallback
+15,México,050,Joquicingo,19.4969,-99.7233,state_fallback
+15,México,051,Juchitepec,19.4969,-99.7233,state_fallback
+15,México,052,La Paz,19.4969,-99.7233,state_fallback
+15,México,053,Lerma,19.4969,-99.7233,state_fallback
+15,México,054,Luvianos,19.4969,-99.7233,state_fallback
+15,México,055,Malinalco,19.4969,-99.7233,state_fallback
+15,México,056,Metepec,19.4969,-99.7233,state_fallback
+15,México,057,Mexicaltzingo,19.4969,-99.7233,state_fallback
+15,México,058,Morelos,19.4969,-99.7233,state_fallback
+15,México,059,Naucalpan de Juárez,19.475,-99.2391,municipal
+15,México,060,Nextlalpan,19.4969,-99.7233,state_fallback
+15,México,061,Nezahualcóyotl,19.4111,-99.0103,municipal
+15,México,062,Nicolás Romero,19.6235,-99.3163,municipal
+15,México,063,Ocoyoacac,19.4969,-99.7233,state_fallback
+15,México,064,Ocuilan,19.4969,-99.7233,state_fallback
+15,México,065,Otumba,19.4969,-99.7233,state_fallback
+15,México,066,Otzoloapan,19.4969,-99.7233,state_fallback
+15,México,067,Otzolotepec,19.4969,-99.7233,state_fallback
+15,México,068,Ozumba,19.4969,-99.7233,state_fallback
+15,México,069,Papalotla,19.4969,-99.7233,state_fallback
+15,México,070,Pilcaya,19.4969,-99.7233,state_fallback
+15,México,071,Polotitlán,19.4969,-99.7233,state_fallback
+15,México,072,Rayón,19.4969,-99.7233,state_fallback
+15,México,073,San Antonio La Isla,19.4969,-99.7233,state_fallback
+15,México,074,San Felipe del Progreso,19.4969,-99.7233,state_fallback
+15,México,075,San José del Rincón,19.4969,-99.7233,state_fallback
+15,México,076,San Martín de las Pirámides,19.4969,-99.7233,state_fallback
+15,México,077,San Mateo Atenco,19.4969,-99.7233,state_fallback
+15,México,078,San Simón de Guerrero,19.4969,-99.7233,state_fallback
+15,México,079,Santo Tomás,19.4969,-99.7233,state_fallback
+15,México,080,Soyaniquilpan de Juárez,19.4969,-99.7233,state_fallback
+15,México,081,Sultepec,19.4969,-99.7233,state_fallback
+15,México,082,Tecámac,19.4969,-99.7233,state_fallback
+15,México,083,Tejupilco,19.4969,-99.7233,state_fallback
+15,México,084,Temamatla,19.4969,-99.7233,state_fallback
+15,México,085,Temascalapa,19.4969,-99.7233,state_fallback
+15,México,086,Temascalcingo,19.4969,-99.7233,state_fallback
+15,México,087,Temascaltepec,19.4969,-99.7233,state_fallback
+15,México,088,Temoaya,19.4969,-99.7233,state_fallback
+15,México,089,Tenancingo,19.4969,-99.7233,state_fallback
+15,México,090,Tenango del Aire,19.4969,-99.7233,state_fallback
+15,México,091,Tenango del Valle,19.4969,-99.7233,state_fallback
+15,México,092,Teoloyucan,19.4969,-99.7233,state_fallback
+15,México,093,Teotihuacán,19.4969,-99.7233,state_fallback
+15,México,094,Tepetlaoxtoc,19.4969,-99.7233,state_fallback
+15,México,095,Tepetlixpa,19.4969,-99.7233,state_fallback
+15,México,096,Tepotzotlán,19.4969,-99.7233,state_fallback
+15,México,097,Tequixquiac,19.4969,-99.7233,state_fallback
+15,México,098,Tetipac,19.4969,-99.7233,state_fallback
+15,México,099,Texcaltitlán,19.4969,-99.7233,state_fallback
+15,México,100,Texcalyacac,19.4969,-99.7233,state_fallback
+15,México,101,Texcoco,19.4969,-99.7233,state_fallback
+15,México,102,Tezoyuca,19.4969,-99.7233,state_fallback
+15,México,103,Tianguistenco,19.4969,-99.7233,state_fallback
+15,México,104,Timilpan,19.4969,-99.7233,state_fallback
+15,México,105,Tlalmanalco,19.4969,-99.7233,state_fallback
+15,México,106,Tlalnepantla de Baz,19.541,-99.1956,municipal
+15,México,107,Tlalpujahua,19.4969,-99.7233,state_fallback
+15,México,108,Tlatlaya,19.4969,-99.7233,state_fallback
+15,México,109,Toluca,19.2926,-99.6569,municipal
+15,México,110,Tonanitla,19.4969,-99.7233,state_fallback
+15,México,111,Tonatico,19.4969,-99.7233,state_fallback
+15,México,112,Tultepec,19.4969,-99.7233,state_fallback
+15,México,113,Tultitlán,19.4969,-99.7233,state_fallback
+15,México,114,Valle de Bravo,19.4969,-99.7233,state_fallback
+15,México,115,Villa Guerrero,19.4969,-99.7233,state_fallback
+15,México,116,Villa Victoria,19.4969,-99.7233,state_fallback
+15,México,117,Villa de Allende,19.4969,-99.7233,state_fallback
+15,México,118,Villa del Carbón,19.4969,-99.7233,state_fallback
+15,México,119,Xalatlaco,19.4969,-99.7233,state_fallback
+15,México,120,Xonacatlán,19.4969,-99.7233,state_fallback
+15,México,121,Zacazonapan,19.4969,-99.7233,state_fallback
+15,México,122,Zinacantepec,19.4969,-99.7233,state_fallback
+15,México,123,Zumpahuacán,19.4969,-99.7233,state_fallback
+15,México,124,Zumpango,19.4969,-99.7233,state_fallback
+15,México,125,Atizapán de Zaragoza,19.555,-99.2589,municipal
+15,México,126,Cuautitlán Izcalli,19.6453,-99.2122,municipal
+15,México,127,Ecatepec de Morelos,19.601,-99.0593,municipal
+15,México,128,Naucalpan de Juárez,19.475,-99.2391,municipal
+15,México,129,Nezahualcóyotl,19.4111,-99.0103,municipal
+15,México,130,Nicolás Romero,19.6235,-99.3163,municipal
+15,México,131,Tlalnepantla de Baz,19.541,-99.1956,municipal
+15,México,132,Toluca,19.2926,-99.6569,municipal
+16,Michoacán de Ocampo,000,Michoacán de Ocampo (estado completo),19.7008,-101.1846,state
+16,Michoacán de Ocampo,001,Acuitzio,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,002,Aguililla,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,003,Angamacutiro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,004,Angangueo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,005,Apatzingán,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,006,Aporo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,007,Aquila,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,008,Ario,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,009,Arteaga,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,010,Briseñas,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,011,Buenavista,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,012,Carácuaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,013,Charapan,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,014,Charo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,015,Chavinda,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,016,Cherán,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,017,Chilchota,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,018,Chinicuila,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,019,Chucándiro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,020,Churintzio,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,021,Churumuco,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,022,Coahuayana,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,023,Coalcomán de Vázquez Pallares,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,024,Coeneo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,025,Cojumatlán de Régules,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,026,Contepec,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,027,Copándaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,028,Cotija,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,029,Cuitzeo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,030,Ecuandureo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,031,Epitacio Huerta,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,032,Erongarícuaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,033,Gabriel Zamora,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,034,Hidalgo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,035,Huandacareo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,036,Huaniqueo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,037,Huetamo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,038,Huiramba,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,039,Indaparapeo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,040,Irimbo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,041,Ixtlán,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,042,Jacona,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,043,Jiménez,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,044,Jiquilpan,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,045,José Sixto Verduzco,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,046,Jungapeo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,047,Juárez,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,048,La Huacana,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,049,La Piedad,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,050,Lagunillas,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,051,Los Reyes,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,052,Lázaro Cárdenas,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,053,Madero,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,054,Maravatío,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,055,Maravatío y Santa Ana Maya,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,056,Marcos Castellanos,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,057,Morelia,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,058,Morelos,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,059,Múgica,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,060,Nahuatzen,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,061,Nocupétaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,062,Nuevo Parangaricutiro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,063,Nuevo Urecho,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,064,Numarán,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,065,Ocampo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,066,Pajacuarán,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,067,Panindícuaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,068,Paracho,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,069,Parácuaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,070,Penjamillo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,071,Peribán,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,072,Puruándiro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,073,Purépero,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,074,Pátzcuaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,075,Queréndaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,076,Quiroga,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,077,Sahuayo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,078,Salvador Escalante,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,079,San Lucas,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,080,Senguio,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,081,Susupuato,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,082,Tacámbaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,083,Tancítaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,084,Tangamandapio,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,085,Tangancícuaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,086,Tanhuato,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,087,Taretan,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,088,Tarímbaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,089,Tepalcatepec,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,090,Tingambato,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,091,Tingüindín,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,092,Tiquicheo de Nicolás Romero,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,093,Tlalpujahua,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,094,Tlazazalca,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,095,Tocumbo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,096,Tumbiscatío,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,097,Turicato,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,098,Tuxpan,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,099,Tuzantla,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,100,Tzintzuntzan,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,101,Tzitzio,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,102,Uruapan,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,103,Venustiano Carranza,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,104,Villamar,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,105,Vista Hermosa,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,106,Yurécuaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,107,Zacapu,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,108,Zamora,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,109,Zinapécuaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,110,Zináparo,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,111,Ziracuaretiro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,112,Zitácuaro,19.7008,-101.1846,state_fallback
+16,Michoacán de Ocampo,113,Álvaro Obregón,19.7008,-101.1846,state_fallback
+17,Morelos,000,Morelos (estado completo),18.9244,-99.221,state
+17,Morelos,001,Axochiapan,18.9244,-99.221,state_fallback
+18,Nayarit,000,Nayarit (estado completo),21.7514,-104.8455,state
+18,Nayarit,001,Acaponeta,21.7514,-104.8455,state_fallback
+18,Nayarit,002,Ahuacatlán,21.7514,-104.8455,state_fallback
+18,Nayarit,003,Amatlán de Cañas,21.7514,-104.8455,state_fallback
+18,Nayarit,004,Bahía de Banderas,21.7514,-104.8455,state_fallback
+18,Nayarit,005,Compostela,21.7514,-104.8455,state_fallback
+18,Nayarit,006,Del Nayar,21.7514,-104.8455,state_fallback
+18,Nayarit,007,Huajicori,21.7514,-104.8455,state_fallback
+18,Nayarit,008,Ixtlán del Río,21.7514,-104.8455,state_fallback
+18,Nayarit,009,Jala,21.7514,-104.8455,state_fallback
+18,Nayarit,010,La Yesca,21.7514,-104.8455,state_fallback
+18,Nayarit,011,Rosamorada,21.7514,-104.8455,state_fallback
+18,Nayarit,012,Ruíz,21.7514,-104.8455,state_fallback
+18,Nayarit,013,San Blas,21.7514,-104.8455,state_fallback
+18,Nayarit,014,San Pedro Lagunillas,21.7514,-104.8455,state_fallback
+18,Nayarit,015,Santa María del Oro,21.7514,-104.8455,state_fallback
+18,Nayarit,016,Santiago Ixcuintla,21.7514,-104.8455,state_fallback
+18,Nayarit,017,Tecuala,21.7514,-104.8455,state_fallback
+18,Nayarit,018,Tepic,21.7514,-104.8455,state_fallback
+18,Nayarit,019,Tuxpan,21.7514,-104.8455,state_fallback
+18,Nayarit,020,Xalisco,21.7514,-104.8455,state_fallback
+19,Nuevo León,000,Nuevo León (estado completo),25.6866,-100.3161,state
+19,Nuevo León,001,Abasolo,25.6866,-100.3161,state_fallback
+19,Nuevo León,002,Agualeguas,25.6866,-100.3161,state_fallback
+19,Nuevo León,003,Allende,25.6866,-100.3161,state_fallback
+19,Nuevo León,004,Anáhuac,25.6866,-100.3161,state_fallback
+19,Nuevo León,005,Apodaca,25.78,-100.1881,municipal
+19,Nuevo León,006,Aramberri,25.6866,-100.3161,state_fallback
+19,Nuevo León,007,Benito Juárez,25.6866,-100.3161,state_fallback
+19,Nuevo León,008,Bustamante,25.6866,-100.3161,state_fallback
+19,Nuevo León,009,Cadereyta Jiménez,25.6866,-100.3161,state_fallback
+19,Nuevo León,010,Carmen,25.6866,-100.3161,state_fallback
+19,Nuevo León,011,Cerralvo,25.6866,-100.3161,state_fallback
+19,Nuevo León,012,China,25.6866,-100.3161,state_fallback
+19,Nuevo León,013,Ciénega de Flores,25.6866,-100.3161,state_fallback
+19,Nuevo León,014,Dr. Arroyo,25.6866,-100.3161,state_fallback
+19,Nuevo León,015,Dr. Coss,25.6866,-100.3161,state_fallback
+19,Nuevo León,016,Dr. González,25.6866,-100.3161,state_fallback
+19,Nuevo León,017,Galeana,25.6866,-100.3161,state_fallback
+19,Nuevo León,018,García,25.6866,-100.3161,state_fallback
+19,Nuevo León,019,General Escobedo,25.796,-100.3187,municipal
+19,Nuevo León,020,Gral. Bravo,25.6866,-100.3161,state_fallback
+19,Nuevo León,021,Gral. Escobedo,25.6866,-100.3161,state_fallback
+19,Nuevo León,022,Gral. Terán,25.6866,-100.3161,state_fallback
+19,Nuevo León,023,Gral. Treviño,25.6866,-100.3161,state_fallback
+19,Nuevo León,024,Gral. Zaragoza,25.6866,-100.3161,state_fallback
+19,Nuevo León,025,Gral. Zuazua,25.6866,-100.3161,state_fallback
+19,Nuevo León,026,Guadalupe,25.677,-100.2596,municipal
+19,Nuevo León,027,Hidalgo,25.6866,-100.3161,state_fallback
+19,Nuevo León,028,Higueras,25.6866,-100.3161,state_fallback
+19,Nuevo León,029,Hualahuises,25.6866,-100.3161,state_fallback
+19,Nuevo León,030,Iturbide,25.6866,-100.3161,state_fallback
+19,Nuevo León,031,Lampazos de Naranjo,25.6866,-100.3161,state_fallback
+19,Nuevo León,032,Linares,25.6866,-100.3161,state_fallback
+19,Nuevo León,033,Los Aldamas,25.6866,-100.3161,state_fallback
+19,Nuevo León,034,Los Herreras,25.6866,-100.3161,state_fallback
+19,Nuevo León,035,Los Ramones,25.6866,-100.3161,state_fallback
+19,Nuevo León,036,Marín,25.6866,-100.3161,state_fallback
+19,Nuevo León,037,Melchor Ocampo,25.6866,-100.3161,state_fallback
+19,Nuevo León,038,Mier y Noriega,25.6866,-100.3161,state_fallback
+19,Nuevo León,039,Mina,25.6866,-100.3161,state_fallback
+19,Nuevo León,040,Montemorelos,25.6866,-100.3161,state_fallback
+19,Nuevo León,041,Monterrey,25.6866,-100.3161,municipal
+19,Nuevo León,042,Parás,25.6866,-100.3161,state_fallback
+19,Nuevo León,043,Pesquería,25.6866,-100.3161,state_fallback
+19,Nuevo León,044,Rayones,25.6866,-100.3161,state_fallback
+19,Nuevo León,045,Sabinas Hidalgo,25.6866,-100.3161,state_fallback
+19,Nuevo León,046,Salinas Victoria,25.6866,-100.3161,state_fallback
+19,Nuevo León,047,San Nicolás de los Garza,25.7415,-100.3022,municipal
+19,Nuevo León,048,San Pedro Garza García,25.6601,-100.4023,municipal
+19,Nuevo León,049,Santa Catarina,25.6731,-100.4583,municipal
+19,Nuevo León,050,Santiago,25.6866,-100.3161,state_fallback
+19,Nuevo León,051,Vallecillo,25.6866,-100.3161,state_fallback
+19,Nuevo León,052,Villaldama,25.6866,-100.3161,state_fallback
+20,Oaxaca de Juárez,000,Oaxaca de Juárez (estado completo),17.0732,-96.7266,state
+20,Oaxaca de Juárez,001,Abejones,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,002,Acatlán de Pérez Figueroa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,003,Asunción Cacalotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,004,Asunción Cuyotepeji,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,005,Asunción Ixtaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,006,Asunción Nochixtlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,007,Asunción Ocotlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,008,Asunción Tlacolulita,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,009,Ayoquezco de Aldama,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,010,Ayotzintepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,011,Calihualá,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,012,Candelaria Loxicha,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,013,Capulálpam de Méndez,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,014,Chahuites,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,015,Chalcatongo de Hidalgo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,016,Chiquihuitlán de Benito Juárez,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,017,Ciudad Ixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,018,Ciénega de Zimatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,019,Coatecas Altas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,020,Coicoyán de las Flores,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,021,Concepción Buenavista,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,022,Concepción Pápalo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,023,Constancia del Rosario,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,024,Cosolapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,025,Cosoltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,026,Cuilápam de Guerrero,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,027,Cuyamecalco Villa de Zaragoza,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,028,El Barrio de la Soledad,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,029,El Espinal,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,030,Eloxochitlán de Flores Magón,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,031,Fresnillo de Trujano,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,032,Guadalupe Etla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,033,Guadalupe de Ramírez,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,034,Guelatao de Juárez,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,035,Guevea de Humboldt,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,036,Heroica Ciudad de Ejutla de Crespo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,037,Heroica Ciudad de Huajuapan de León,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,038,Heroica Ciudad de Juchitán de Zaragoza,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,039,Heroica Ciudad de Tlaxiaco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,040,Huautepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,041,Huautla de Jiménez,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,042,Independencia,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,043,Ixpantepec Nieves,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,044,Ixtlán de Juárez,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,045,Jalapa de Díaz,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,046,La Compañía,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,047,La Pe,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,048,La Reforma,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,049,La Trinidad Vista Hermosa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,050,Loma Bonita,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,051,Magdalena Apasco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,052,Magdalena Jaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,053,Magdalena Mixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,054,Magdalena Ocotlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,055,Magdalena Peñasco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,056,Magdalena Teitipac,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,057,Magdalena Tequisistlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,058,Magdalena Tlacotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,059,Magdalena Yodocono de Porfirio Díaz,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,060,Magdalena Zahuatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,061,Mariscala de Juárez,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,062,Matías Romero Avendaño,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,063,Mazatlán Villa de Flores,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,064,Mesones Hidalgo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,065,Miahuatlán de Porfirio Díaz,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,066,Mixistlán de la Reforma,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,067,Monjas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,068,Mártires de Tacubaya,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,069,Natividad,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,070,Nazareno Etla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,071,Nejapa de Madero,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,072,Nuevo Zoquiápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,073,Oaxaca de Juárez,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,074,Ocotlán de Morelos,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,075,Pinotepa de Don Luis,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,076,Pluma Hidalgo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,077,Putla Villa de Guerrero,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,078,Reforma de Pineda,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,079,Reyes Etla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,080,Rojas de Cuauhtémoc,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,081,Salina Cruz,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,082,San,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,083,San Agustín Amatengo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,084,San Agustín Atenango,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,085,San Agustín Chayuco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,086,San Agustín Etla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,087,San Agustín Loxicha,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,088,San Agustín Tlacotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,089,San Agustín Yatareni,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,090,San Agustín de las Juntas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,091,San Andrés Cabecera Nueva,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,092,San Andrés Dinicuiti,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,093,San Andrés Huaxpaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,094,San Andrés Huayápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,095,San Andrés Ixtlahuaca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,096,San Andrés Lagunas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,097,San Andrés Nuxiño,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,098,San Andrés Paxtlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,099,San Andrés Sinaxtla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,100,San Andrés Solaga,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,101,San Andrés Teotilalpam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,102,San Andrés Teotilálpam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,103,San Andrés Tepetlapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,104,San Andrés Yaá,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,105,San Andrés Zabache,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,106,San Andrés Zautla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,107,San Antonino Castillo Velasco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,108,San Antonino Monte Verde,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,109,San Antonino el Alto,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,110,San Antonio Acutla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,111,San Antonio Huitepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,112,San Antonio Nanahuatípam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,113,San Antonio Sinicahua,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,114,San Antonio Tepetlapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,115,San Antonio de la Cal,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,116,San Baltazar Chichicápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,117,San Baltazar Loxicha,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,118,San Baltazar Yatzachi el Bajo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,119,San Bartolo Coyotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,120,San Bartolo Soyaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,121,San Bartolo Yautepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,122,San Bartolomé Ayautla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,123,San Bartolomé Loxicha,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,124,San Bartolomé Quialana,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,125,San Bartolomé Yucuañe,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,126,San Bartolomé Zoogocho,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,127,San Bernardo Mixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,128,San Blas Atempa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,129,San Carlos Yautepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,130,San Cristóbal Amatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,131,San Cristóbal Amoltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,132,San Cristóbal Lachirioag,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,133,San Cristóbal Suchixtlahuaca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,134,San Dionisio Ocotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,135,San Dionisio Ocotlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,136,San Dionisio del Mar,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,137,San Esteban Atatlahuca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,138,San Felipe,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,139,San Felipe Tejalápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,140,San Felipe Usila,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,141,San Francisco Cahuacuá,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,142,San Francisco Cajonos,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,143,San Francisco Chapulapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,144,San Francisco Chindúa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,145,San Francisco Huehuetlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,146,San Francisco Ixhuatán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,147,San Francisco Jaltepetongo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,148,San Francisco Lachigoló,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,149,San Francisco Logueche,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,150,San Francisco Nuxaño,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,151,San Francisco Ozolotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,152,San Francisco Sola,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,153,San Francisco Telixtlahuaca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,154,San Francisco Teopan,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,155,San Francisco Tlapancingo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,156,San Francisco del Mar,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,157,San Gabriel Mixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,158,San Ildefonso Amatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,159,San Ildefonso Sola,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,160,San Ildefonso Villa Alta,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,161,San Jacinto Amilpas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,162,San Jacinto Tlacotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,163,San Jerónimo Coatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,164,San Jerónimo Silacayoapilla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,165,San Jerónimo Sosola,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,166,San Jerónimo Taviche,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,167,San Jerónimo Tecóatl,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,168,San Jerónimo Tlacochahuaya,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,169,San Jorge Nuchita,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,170,San José,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,171,San José Ayuquila,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,172,San José Chiltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,173,San José Estancia Grande,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,174,San José Lachiguiri,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,175,San José Tenango,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,176,San José del Peñasco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,177,San José del Progreso,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,178,San Juan Achiutla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,179,San Juan Atepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,180,San Juan Bautista,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,181,San Juan Bautista Atatlahuca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,182,San Juan Bautista Coixtlahuaca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,183,San Juan Bautista Cuicatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,184,San Juan Bautista Guelache,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,185,San Juan Bautista Jayacatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,186,San Juan Bautista Lo de Soto,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,187,San Juan Bautista Suchitepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,188,San Juan Bautista Tlachichilco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,189,San Juan Bautista Tlacoatzintepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,190,San Juan Bautista Valle Nacional,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,191,San Juan Cacahuatepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,192,San Juan Chicomezúchil,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,193,San Juan Chilateca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,194,San Juan Cieneguilla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,195,San Juan Coatzóspam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,196,San Juan Colorado,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,197,San Juan Comaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,198,San Juan Cotzocón,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,199,San Juan Diuxi,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,200,San Juan Evangelista Analco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,201,San Juan Guelavía,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,202,San Juan Guichicovi,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,203,San Juan Ihualtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,204,San Juan Juquila Mixes,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,205,San Juan Juquila Vijanos,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,206,San Juan Lachao,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,207,San Juan Lachigalla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,208,San Juan Lajarcia,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,209,San Juan Lalana,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,210,San Juan Mazatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,211,San Juan Mixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,212,San Juan Ozolotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,213,San Juan Petlapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,214,San Juan Quiahije,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,215,San Juan Quiotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,216,San Juan Sayultepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,217,San Juan Tabaá,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,218,San Juan Tamazola,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,219,San Juan Teita,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,220,San Juan Teitipac,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,221,San Juan Tepeuxila,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,222,San Juan Teposcolula,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,223,San Juan Yaeé,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,224,San Juan Yatzona,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,225,San Juan Yucuita,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,226,San Juan de los Cués,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,227,San Juan del Estado,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,228,San Juan del Río,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,229,San Juan Ðumí,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,230,San Lorenzo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,231,San Lorenzo Albarradas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,232,San Lorenzo Cacaotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,233,San Lorenzo Cuaunecuiltitla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,234,San Lorenzo Texmelucan,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,235,San Lorenzo Victoria,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,236,San Lucas Camotlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,237,San Lucas Ojitlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,238,San Lucas Quiaviní,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,239,San Lucas Zoquiápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,240,San Luis Amatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,241,San Marcial Ozolotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,242,San Marcos Arteaga,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,243,San Martín Huamelúlpam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,244,San Martín Itunyoso,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,245,San Martín Lachilá,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,246,San Martín Peras,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,247,San Martín Tilcajete,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,248,San Martín Toxpalan,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,249,San Martín Zacatepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,250,San Martín de los Cansecos,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,251,San Mateo Cajonos,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,252,San Mateo Etlatongo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,253,San Mateo Nejápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,254,San Mateo Peñasco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,255,San Mateo Piñas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,256,San Mateo Río Hondo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,257,San Mateo Sindihui,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,258,San Mateo Tlapiltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,259,San Mateo Yoloxochitlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,260,San Mateo del Mar,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,261,San Melchor Betaza,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,262,San Miguel Achiutla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,263,San Miguel Ahuehuetitlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,264,San Miguel Aloápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,265,San Miguel Amatitlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,266,San Miguel Amatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,267,San Miguel Chicahua,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,268,San Miguel Chimalapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,269,San Miguel Coatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,270,San Miguel Ejutla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,271,San Miguel Huautla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,272,San Miguel Mixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,273,San Miguel Panixtlahuaca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,274,San Miguel Peras,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,275,San Miguel Piedras,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,276,San Miguel Quetzaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,277,San Miguel Santa Flor,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,278,San Miguel Soyaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,279,San Miguel Suchixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,280,San Miguel Tecomatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,281,San Miguel Tenango,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,282,San Miguel Tequixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,283,San Miguel Tilquiápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,284,San Miguel Tlacamama,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,285,San Miguel Tlacotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,286,San Miguel Tulancingo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,287,San Miguel Yotao,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,288,San Miguel del Puerto,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,289,San Miguel del Río,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,290,San Miguel el Grande,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,291,San Nicolás,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,292,San Nicolás Hidalgo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,293,San Pablo Coatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,294,San Pablo Cuatro Venados,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,295,San Pablo Etla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,296,San Pablo Huitzo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,297,San Pablo Huixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,298,San Pablo Macuiltianguis,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,299,San Pablo Tequixtepec y Santiago Chazumba,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,300,San Pablo Tijaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,301,San Pablo Villa de Mitla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,302,San Pablo Yaganiza,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,303,San Pedro,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,304,San Pedro Amuzgos,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,305,San Pedro Apóstol,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,306,San Pedro Atoyac,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,307,San Pedro Cajonos,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,308,San Pedro Comitancillo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,309,San Pedro Coxcaltepec Cántaros,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,310,San Pedro Huamelula,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,311,San Pedro Huilotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,312,San Pedro Ixcatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,313,San Pedro Ixtlahuaca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,314,San Pedro Jaltepetongo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,315,San Pedro Jicayán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,316,San Pedro Jocotipac,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,317,San Pedro Juchatengo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,318,San Pedro Mixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,319,San Pedro Molinos,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,320,San Pedro Mártir,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,321,San Pedro Mártir Quiechapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,322,San Pedro Mártir Yucuxaco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,323,San Pedro Nopala,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,324,San Pedro Ocopetatillo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,325,San Pedro Ocotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,326,San Pedro Pochutla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,327,San Pedro Quiatoni,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,328,San Pedro Sochiapam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,329,San Pedro Tapanatepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,330,San Pedro Taviche,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,331,San Pedro Teozacoalco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,332,San Pedro Teutila,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,333,San Pedro Tidaá,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,334,San Pedro Topiltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,335,San Pedro Totolapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,336,San Pedro Yaneri,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,337,San Pedro Yucunama,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,338,San Pedro Yólox,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,339,San Pedro el Alto,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,340,San Pedro y San Pablo Ayutla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,341,San Pedro y San Pablo Teposcolula,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,342,San Pedro y San Pablo Tequixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,343,San Raymundo Jalpan,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,344,San Sebastián Abasolo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,345,San Sebastián Coatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,346,San Sebastián Ixcapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,347,San Sebastián Nicananduta,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,348,San Sebastián Río Hondo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,349,San Sebastián Tecomaxtlahuaca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,350,San Sebastián Teitipac,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,351,San Sebastián Tutla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,352,San Simón Almolongas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,353,San Simón Zahuatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,354,San Vicente Coatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,355,San Vicente Lachixío,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,356,San Vicente Nuñú,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,357,Santa Ana,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,358,Santa Ana Ateixtlahuaca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,359,Santa Ana Cuauhtémoc,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,360,Santa Ana Tavela,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,361,Santa Ana Tlapacoyan,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,362,Santa Ana Yareni,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,363,Santa Ana Zegache,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,364,Santa Ana del Valle,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,365,Santa Catalina Quierí,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,366,Santa Catarina Cuixtla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,367,Santa Catarina Ixtepeji,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,368,Santa Catarina Juquila,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,369,Santa Catarina Lachatao,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,370,Santa Catarina Loxicha,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,371,Santa Catarina Mechoacán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,372,Santa Catarina Minas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,373,Santa Catarina Quiané,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,374,Santa Catarina Quioquitani,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,375,Santa Catarina Tayata,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,376,Santa Catarina Ticuá,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,377,Santa Catarina Yosonotú,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,378,Santa Catarina Zapoquila,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,379,Santa Cruz Acatepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,380,Santa Cruz Amilpas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,381,Santa Cruz Itundujia,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,382,Santa Cruz Mixtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,383,Santa Cruz Nundaco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,384,Santa Cruz Papalutla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,385,Santa Cruz Tacache de Mina,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,386,Santa Cruz Tacahua,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,387,Santa Cruz Tayata,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,388,Santa Cruz Xitla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,389,Santa Cruz Xoxocotlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,390,Santa Cruz Zenzontepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,391,Santa Cruz de Bravo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,392,Santa Gertrudis,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,393,Santa Inés Yatzeche,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,394,Santa Inés de Zaragoza,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,395,Santa Inés del Monte,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,396,Santa Lucía Miahuatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,397,Santa Lucía Monteverde,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,398,Santa Lucía Ocotlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,399,Santa Lucía del Camino,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,400,Santa Magdalena Jicotlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,401,Santa María Alotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,402,Santa María Apazco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,403,Santa María Atzompa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,404,Santa María Camotlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,405,Santa María Chachoápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,406,Santa María Chilchotla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,407,Santa María Chimalapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,408,Santa María Colotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,409,Santa María Cortijo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,410,Santa María Coyotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,411,Santa María Ecatepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,412,Santa María Guelacé,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,413,Santa María Guienagati,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,414,Santa María Huatulco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,415,Santa María Huazolotitlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,416,Santa María Ipalapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,417,Santa María Ixcatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,418,Santa María Jacatepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,419,Santa María Jalapa del Marqués,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,420,Santa María Jaltianguis,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,421,Santa María Lachixío,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,422,Santa María Mixtequilla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,423,Santa María Nativitas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,424,Santa María Nduayaco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,425,Santa María Ozolotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,426,Santa María Petapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,427,Santa María Peñoles,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,428,Santa María Pápalo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,429,Santa María Quiegolani,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,430,Santa María Sola,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,431,Santa María Tataltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,432,Santa María Tecomavaca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,433,Santa María Temaxcalapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,434,Santa María Temaxcaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,435,Santa María Teopoxco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,436,Santa María Tepantlali,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,437,Santa María Texcatitlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,438,Santa María Tlahuitoltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,439,Santa María Tlalixtac,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,440,Santa María Tonameca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,441,Santa María Totolapilla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,442,Santa María Xadani,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,443,Santa María Yalina,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,444,Santa María Yavesía,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,445,Santa María Yolotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,446,Santa María Yosoyúa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,447,Santa María Yucuhiti,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,448,Santa María Zacatepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,449,Santa María Zaniza,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,450,Santa María Zoquitlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,451,Santa María del Rosario,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,452,Santa María del Tule,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,453,Santa María la Asunción,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,454,Santiago Amoltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,455,Santiago Apoala,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,456,Santiago Apóstol,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,457,Santiago Astata,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,458,Santiago Atitlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,459,Santiago Ayuquililla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,460,Santiago Cacaloxtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,461,Santiago Camotlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,462,Santiago Chazumba,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,463,Santiago Choapam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,464,Santiago Choápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,465,Santiago Comaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,466,Santiago Huajolotitlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,467,Santiago Huauclilla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,468,Santiago Ihuitlán Plumas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,469,Santiago Ixcuintepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,470,Santiago Ixtayutla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,471,Santiago Jamiltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,472,Santiago Jocotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,473,Santiago Juxtlahuaca,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,474,Santiago Lachiguiri,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,475,Santiago Lalopa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,476,Santiago Laollaga,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,477,Santiago Laxopa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,478,Santiago Llano Grande,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,479,Santiago Matatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,480,Santiago Miltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,481,Santiago Minas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,482,Santiago Nacaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,483,Santiago Nejapilla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,484,Santiago Niltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,485,Santiago Nundiche,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,486,Santiago Nuyoó,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,487,Santiago Pinotepa Nacional,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,488,Santiago Suchilquitongo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,489,Santiago Tamazola,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,490,Santiago Tapextla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,491,Santiago Tenango,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,492,Santiago Tepetlapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,493,Santiago Tetepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,494,Santiago Texcalcingo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,495,Santiago Textitlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,496,Santiago Tilantongo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,497,Santiago Tillo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,498,Santiago Tlazoyaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,499,Santiago Xanica,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,500,Santiago Xiacuí,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,501,Santiago Yaitepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,502,Santiago Yaveo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,503,Santiago Yolomécatl,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,504,Santiago Yosondúa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,505,Santiago Yucuyachi,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,506,Santiago Zacatepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,507,Santiago Zoochila,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,508,Santiago del Río,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,509,Santo Domingo Albarradas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,510,Santo Domingo Armenta,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,511,Santo Domingo Chihuitán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,512,Santo Domingo Ingenio,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,513,Santo Domingo Ixcatlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,514,Santo Domingo Nuxaá,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,515,Santo Domingo Ozolotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,516,Santo Domingo Petapa,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,517,Santo Domingo Roayaga,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,518,Santo Domingo Tehuantepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,519,Santo Domingo Teojomulco,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,520,Santo Domingo Tepuxtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,521,Santo Domingo Tlatayápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,522,Santo Domingo Tomaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,523,Santo Domingo Tonaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,524,Santo Domingo Tonalá,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,525,Santo Domingo Xagacía,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,526,Santo Domingo Yanhuitlán,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,527,Santo Domingo Yodohino,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,528,Santo Domingo Zanatepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,529,Santo Domingo de Morelos,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,530,Santo Tomás Jalieza,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,531,Santo Tomás Mazaltepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,532,Santo Tomás Ocotepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,533,Santo Tomás Tamazulapan,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,534,Santos Reyes Nopala,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,535,Santos Reyes Pápalo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,536,Santos Reyes Tepejillo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,537,Santos Reyes Yucuná,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,538,Silacayoápam,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,539,Sitio de Xitlapehua,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,540,Soledad Etla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,541,Tamazulápam del Espíritu Santo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,542,Tanetze de Zaragoza,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,543,Taniche,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,544,Tataltepec de Valdés,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,545,Teococuilco de Marcos Pérez,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,546,Teotitlán de Flores Magón,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,547,Teotitlán del Valle,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,548,Teotongo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,549,Tepelmeme Villa de Morelos,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,550,Tezoatlán de Segura y Luna,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,551,Tlacolula de Matamoros,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,552,Tlacotepec Plumas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,553,Tlalixtac de Cabrera,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,554,Totontepec Villa de Morelos,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,555,Trinidad Zaachila,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,556,Tuxtepec,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,557,Unión Hidalgo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,558,Valerio Trujano,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,559,Valle Nacional,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,560,Villa Díaz Ordaz,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,561,Villa Hidalgo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,562,Villa Sola de Vega,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,563,Villa Talea de Castro,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,564,Villa Tejúpam de la Unión,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,565,Villa de Chilapa de Díaz,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,566,Villa de Etla,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,567,Villa de Tamazulápam del Progreso,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,568,Villa de Tututepec de Melchor Ocampo,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,569,Villa de Zaachila,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,570,Yaxe,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,571,Yogana,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,572,Yutanduchi de Guerrero,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,573,Zapotitlán Lagunas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,574,Zapotitlán Palmas,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,575,Zapotitlán del Río,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,576,Zimatlán de Álvarez,17.0732,-96.7266,state_fallback
+20,Oaxaca de Juárez,577,Ánimas Trujano,17.0732,-96.7266,state_fallback
+21,Puebla,000,Puebla (estado completo),19.0414,-98.2063,state
+21,Puebla,001,Acajete,19.0414,-98.2063,state_fallback
+21,Puebla,002,Acateno,19.0414,-98.2063,state_fallback
+21,Puebla,003,Acatlán,19.0414,-98.2063,state_fallback
+21,Puebla,004,Acatzingo,19.0414,-98.2063,state_fallback
+21,Puebla,005,Ahuacatlán,19.0414,-98.2063,state_fallback
+21,Puebla,006,Ahuatlán,19.0414,-98.2063,state_fallback
+21,Puebla,007,Ahuazotepec,19.0414,-98.2063,state_fallback
+21,Puebla,008,Ahuehuetitla,19.0414,-98.2063,state_fallback
+21,Puebla,009,Ajalpan,19.0414,-98.2063,state_fallback
+21,Puebla,010,Albino Zertuche,19.0414,-98.2063,state_fallback
+21,Puebla,011,Aljojuca,19.0414,-98.2063,state_fallback
+21,Puebla,012,Altepexi,19.0414,-98.2063,state_fallback
+21,Puebla,013,Amixtlán,19.0414,-98.2063,state_fallback
+21,Puebla,014,Amozoc,19.0414,-98.2063,state_fallback
+21,Puebla,015,Aquixtla,19.0414,-98.2063,state_fallback
+21,Puebla,016,Atempan,19.0414,-98.2063,state_fallback
+21,Puebla,017,Atexcal,19.0414,-98.2063,state_fallback
+21,Puebla,018,Atlequizayan,19.0414,-98.2063,state_fallback
+21,Puebla,019,Atlixco,19.0414,-98.2063,state_fallback
+21,Puebla,020,Atoyatempan,19.0414,-98.2063,state_fallback
+21,Puebla,021,Atzala,19.0414,-98.2063,state_fallback
+21,Puebla,022,Atzitzihuacán,19.0414,-98.2063,state_fallback
+21,Puebla,023,Atzitzintla,19.0414,-98.2063,state_fallback
+21,Puebla,024,Axutla,19.0414,-98.2063,state_fallback
+21,Puebla,025,Ayotoxco de Guerrero,19.0414,-98.2063,state_fallback
+21,Puebla,026,Calpan,19.0414,-98.2063,state_fallback
+21,Puebla,027,Caltepec,19.0414,-98.2063,state_fallback
+21,Puebla,028,Camocuautla,19.0414,-98.2063,state_fallback
+21,Puebla,029,Caxhuacan,19.0414,-98.2063,state_fallback
+21,Puebla,030,Cañada Morelos,19.0414,-98.2063,state_fallback
+21,Puebla,031,Chalchicomula de Sesma,19.0414,-98.2063,state_fallback
+21,Puebla,032,Chapulco,19.0414,-98.2063,state_fallback
+21,Puebla,033,Chiautla,19.0414,-98.2063,state_fallback
+21,Puebla,034,Chiautzingo,19.0414,-98.2063,state_fallback
+21,Puebla,035,Chichiquila,19.0414,-98.2063,state_fallback
+21,Puebla,036,Chiconcuautla,19.0414,-98.2063,state_fallback
+21,Puebla,037,Chietla,19.0414,-98.2063,state_fallback
+21,Puebla,038,Chigmecatitlán,19.0414,-98.2063,state_fallback
+21,Puebla,039,Chignahuapan,19.0414,-98.2063,state_fallback
+21,Puebla,040,Chignautla,19.0414,-98.2063,state_fallback
+21,Puebla,041,Chila,19.0414,-98.2063,state_fallback
+21,Puebla,042,Chila de La Sal,19.0414,-98.2063,state_fallback
+21,Puebla,043,Chilchotla,19.0414,-98.2063,state_fallback
+21,Puebla,044,Chinantla,19.0414,-98.2063,state_fallback
+21,Puebla,045,Coatepec,19.0414,-98.2063,state_fallback
+21,Puebla,046,Coatzingo,19.0414,-98.2063,state_fallback
+21,Puebla,047,Cohetzala,19.0414,-98.2063,state_fallback
+21,Puebla,048,Coronango,19.0414,-98.2063,state_fallback
+21,Puebla,049,Coxcatlán,19.0414,-98.2063,state_fallback
+21,Puebla,050,Coyomeapan,19.0414,-98.2063,state_fallback
+21,Puebla,051,Coyotepec,19.0414,-98.2063,state_fallback
+21,Puebla,052,Cuapiaxtla de Madero,19.0414,-98.2063,state_fallback
+21,Puebla,053,Cuautempan,19.0414,-98.2063,state_fallback
+21,Puebla,054,Cuautinchán,19.0414,-98.2063,state_fallback
+21,Puebla,055,Cuautlancingo,19.0414,-98.2063,state_fallback
+21,Puebla,056,Cuayuca de Andrade,19.0414,-98.2063,state_fallback
+21,Puebla,057,Cuetzalan del Progreso,19.0414,-98.2063,state_fallback
+21,Puebla,058,Cuyoaco,19.0414,-98.2063,state_fallback
+21,Puebla,059,Domingo Arenas,19.0414,-98.2063,state_fallback
+21,Puebla,060,Eloxochitlán,19.0414,-98.2063,state_fallback
+21,Puebla,061,Epatlán,19.0414,-98.2063,state_fallback
+21,Puebla,062,Esperanza,19.0414,-98.2063,state_fallback
+21,Puebla,063,Francisco Z. Mena,19.0414,-98.2063,state_fallback
+21,Puebla,064,General Felipe Ángeles,19.0414,-98.2063,state_fallback
+21,Puebla,065,Guadalupe,19.0414,-98.2063,state_fallback
+21,Puebla,066,Guadalupe Victoria,19.0414,-98.2063,state_fallback
+21,Puebla,067,Hermenegildo Galeana,19.0414,-98.2063,state_fallback
+21,Puebla,068,Honey,19.0414,-98.2063,state_fallback
+21,Puebla,069,Huaquechula,19.0414,-98.2063,state_fallback
+21,Puebla,070,Huatlatlauca,19.0414,-98.2063,state_fallback
+21,Puebla,071,Huauchinango,19.0414,-98.2063,state_fallback
+21,Puebla,072,Huehuetla,19.0414,-98.2063,state_fallback
+21,Puebla,073,Huehuetlán El Chico,19.0414,-98.2063,state_fallback
+21,Puebla,074,Huehuetlán El Grande,19.0414,-98.2063,state_fallback
+21,Puebla,075,Huejotzingo,19.0414,-98.2063,state_fallback
+21,Puebla,076,Hueyapan,19.0414,-98.2063,state_fallback
+21,Puebla,077,Hueytamalco,19.0414,-98.2063,state_fallback
+21,Puebla,078,Hueytlalpan,19.0414,-98.2063,state_fallback
+21,Puebla,079,Huitzilan de Serdán,19.0414,-98.2063,state_fallback
+21,Puebla,080,Huitziltepec,19.0414,-98.2063,state_fallback
+21,Puebla,081,Ixcamilpa de Guerrero,19.0414,-98.2063,state_fallback
+21,Puebla,082,Ixcaquixtla,19.0414,-98.2063,state_fallback
+21,Puebla,083,Ixtacamaxtitlán,19.0414,-98.2063,state_fallback
+21,Puebla,084,Ixtepec,19.0414,-98.2063,state_fallback
+21,Puebla,085,Izúcar de Matamoros,19.0414,-98.2063,state_fallback
+21,Puebla,086,Jalpan,19.0414,-98.2063,state_fallback
+21,Puebla,087,Jolalpan,19.0414,-98.2063,state_fallback
+21,Puebla,088,Jonotla,19.0414,-98.2063,state_fallback
+21,Puebla,089,Jopala,19.0414,-98.2063,state_fallback
+21,Puebla,090,Juan C. Bonilla,19.0414,-98.2063,state_fallback
+21,Puebla,091,Juan Galindo,19.0414,-98.2063,state_fallback
+21,Puebla,092,Juan N. Méndez,19.0414,-98.2063,state_fallback
+21,Puebla,093,La Magdalena Tlatlauquitepec,19.0414,-98.2063,state_fallback
+21,Puebla,094,Lafragua,19.0414,-98.2063,state_fallback
+21,Puebla,095,Libres,19.0414,-98.2063,state_fallback
+21,Puebla,096,Los Reyes de Juárez,19.0414,-98.2063,state_fallback
+21,Puebla,097,Mazapiltepec de Juárez,19.0414,-98.2063,state_fallback
+21,Puebla,098,Mixtla,19.0414,-98.2063,state_fallback
+21,Puebla,099,Molcaxac,19.0414,-98.2063,state_fallback
+21,Puebla,100,Naupan,19.0414,-98.2063,state_fallback
+21,Puebla,101,Nauzontla,19.0414,-98.2063,state_fallback
+21,Puebla,102,Nealtican,19.0414,-98.2063,state_fallback
+21,Puebla,103,Nicolás Bravo,19.0414,-98.2063,state_fallback
+21,Puebla,104,Nopalucan,19.0414,-98.2063,state_fallback
+21,Puebla,105,Ocotepec,19.0414,-98.2063,state_fallback
+21,Puebla,106,Ocoyucan,19.0414,-98.2063,state_fallback
+21,Puebla,107,Olintla,19.0414,-98.2063,state_fallback
+21,Puebla,108,Oriental,19.0414,-98.2063,state_fallback
+21,Puebla,109,Pahuatlán,19.0414,-98.2063,state_fallback
+21,Puebla,110,Palmar de Bravo,19.0414,-98.2063,state_fallback
+21,Puebla,111,Pantepec,19.0414,-98.2063,state_fallback
+21,Puebla,112,Petlalcingo,19.0414,-98.2063,state_fallback
+21,Puebla,113,Piaxtla,19.0414,-98.2063,state_fallback
+21,Puebla,114,Puebla,19.0414,-98.2063,municipal
+21,Puebla,115,Quecholac,19.0414,-98.2063,state_fallback
+21,Puebla,116,Quimixtlán,19.0414,-98.2063,state_fallback
+21,Puebla,117,Rafael Lara Grajales,19.0414,-98.2063,state_fallback
+21,Puebla,118,San Andrés Cholula,19.0414,-98.2063,state_fallback
+21,Puebla,119,San Antonio Cañada,19.0414,-98.2063,state_fallback
+21,Puebla,120,San Diego La Mesa Tochimiltzingo,19.0414,-98.2063,state_fallback
+21,Puebla,121,San Felipe Teotlalcingo,19.0414,-98.2063,state_fallback
+21,Puebla,122,San Felipe Tepatlán,19.0414,-98.2063,state_fallback
+21,Puebla,123,San Gabriel Chilac,19.0414,-98.2063,state_fallback
+21,Puebla,124,San Gregorio Atzompa,19.0414,-98.2063,state_fallback
+21,Puebla,125,San Jerónimo Tecuanipan,19.0414,-98.2063,state_fallback
+21,Puebla,126,San Jerónimo Xayacatlán,19.0414,-98.2063,state_fallback
+21,Puebla,127,San José Chiapa,19.0414,-98.2063,state_fallback
+21,Puebla,128,San José Miahuatlán,19.0414,-98.2063,state_fallback
+21,Puebla,129,San Juan Atenco,19.0414,-98.2063,state_fallback
+21,Puebla,130,San Juan Atzompa,19.0414,-98.2063,state_fallback
+21,Puebla,131,San Martín Texmelucan,19.0414,-98.2063,state_fallback
+21,Puebla,132,San Martín Totoltepec,19.0414,-98.2063,state_fallback
+21,Puebla,133,San Matías Tlalancaleca,19.0414,-98.2063,state_fallback
+21,Puebla,134,San Miguel Ixitlán,19.0414,-98.2063,state_fallback
+21,Puebla,135,San Miguel Xoxtla,19.0414,-98.2063,state_fallback
+21,Puebla,136,San Nicolás Buenos Aires,19.0414,-98.2063,state_fallback
+21,Puebla,137,San Nicolás de Los Ranchos,19.0414,-98.2063,state_fallback
+21,Puebla,138,San Pablo Anicano,19.0414,-98.2063,state_fallback
+21,Puebla,139,San Pedro Cholula,19.0414,-98.2063,state_fallback
+21,Puebla,140,San Pedro Yeloixtlahuaca,19.0414,-98.2063,state_fallback
+21,Puebla,141,San Salvador El Seco,19.0414,-98.2063,state_fallback
+21,Puebla,142,San Salvador El Verde,19.0414,-98.2063,state_fallback
+21,Puebla,143,San Salvador Huixcolotla,19.0414,-98.2063,state_fallback
+21,Puebla,144,San Sebastián Tlacotepec,19.0414,-98.2063,state_fallback
+21,Puebla,145,Santa Catarina Tlaltempan,19.0414,-98.2063,state_fallback
+21,Puebla,146,Santa Inés Ahuatempan,19.0414,-98.2063,state_fallback
+21,Puebla,147,Santa Isabel Cholula,19.0414,-98.2063,state_fallback
+21,Puebla,148,Santiago Miahuatlán,19.0414,-98.2063,state_fallback
+21,Puebla,149,Santo Tomás Hueyotlipan,19.0414,-98.2063,state_fallback
+21,Puebla,150,Soltepec,19.0414,-98.2063,state_fallback
+21,Puebla,151,Tecali de Herrera,19.0414,-98.2063,state_fallback
+21,Puebla,152,Tecamachalco,19.0414,-98.2063,state_fallback
+21,Puebla,153,Tecomatlán,19.0414,-98.2063,state_fallback
+21,Puebla,154,Tehuacán,19.0414,-98.2063,state_fallback
+21,Puebla,155,Tehuitzingo,19.0414,-98.2063,state_fallback
+21,Puebla,156,Tenampulco,19.0414,-98.2063,state_fallback
+21,Puebla,157,Teopantlán,19.0414,-98.2063,state_fallback
+21,Puebla,158,Teotlalco,19.0414,-98.2063,state_fallback
+21,Puebla,159,Tepanco de López,19.0414,-98.2063,state_fallback
+21,Puebla,160,Tepango de Rodríguez,19.0414,-98.2063,state_fallback
+21,Puebla,161,Tepatlaxco de Hidalgo,19.0414,-98.2063,state_fallback
+21,Puebla,162,Tepeaca,19.0414,-98.2063,state_fallback
+21,Puebla,163,Tepemaxalco,19.0414,-98.2063,state_fallback
+21,Puebla,164,Tepeojuma,19.0414,-98.2063,state_fallback
+21,Puebla,165,Tepetzintla,19.0414,-98.2063,state_fallback
+21,Puebla,166,Tepexco,19.0414,-98.2063,state_fallback
+21,Puebla,167,Tepexi de Rodríguez,19.0414,-98.2063,state_fallback
+21,Puebla,168,Tepeyahualco,19.0414,-98.2063,state_fallback
+21,Puebla,169,Tepeyahualco de Cuauhtémoc,19.0414,-98.2063,state_fallback
+21,Puebla,170,Tetela de Ocampo,19.0414,-98.2063,state_fallback
+21,Puebla,171,Teteles de Avila Castillo,19.0414,-98.2063,state_fallback
+21,Puebla,172,Teziutlán,19.0414,-98.2063,state_fallback
+21,Puebla,173,Tianguismanalco,19.0414,-98.2063,state_fallback
+21,Puebla,174,Tilapa,19.0414,-98.2063,state_fallback
+21,Puebla,175,Timimilcingo,19.0414,-98.2063,state_fallback
+21,Puebla,176,Tlachichuca,19.0414,-98.2063,state_fallback
+21,Puebla,177,Tlacotepec de Benito Juárez,19.0414,-98.2063,state_fallback
+21,Puebla,178,Tlacuilotepec,19.0414,-98.2063,state_fallback
+21,Puebla,179,Tlahuapan,19.0414,-98.2063,state_fallback
+21,Puebla,180,Tlaltenango,19.0414,-98.2063,state_fallback
+21,Puebla,181,Tlanepantla,19.0414,-98.2063,state_fallback
+21,Puebla,182,Tlaola,19.0414,-98.2063,state_fallback
+21,Puebla,183,Tlapacoya,19.0414,-98.2063,state_fallback
+21,Puebla,184,Tlapanalá,19.0414,-98.2063,state_fallback
+21,Puebla,185,Tlatlauquitepec,19.0414,-98.2063,state_fallback
+21,Puebla,186,Tlaxco,19.0414,-98.2063,state_fallback
+21,Puebla,187,Tochimilco,19.0414,-98.2063,state_fallback
+21,Puebla,188,Tochtepec,19.0414,-98.2063,state_fallback
+21,Puebla,189,Totoltepec de Guerrero,19.0414,-98.2063,state_fallback
+21,Puebla,190,Tulcingo,19.0414,-98.2063,state_fallback
+21,Puebla,191,Tuzamapan de Galeana,19.0414,-98.2063,state_fallback
+21,Puebla,192,Tzicatlacoyan,19.0414,-98.2063,state_fallback
+21,Puebla,193,Venustiano Carranza,19.0414,-98.2063,state_fallback
+21,Puebla,194,Vicente Guerrero,19.0414,-98.2063,state_fallback
+21,Puebla,195,Xayacatlán de Bravo,19.0414,-98.2063,state_fallback
+21,Puebla,196,Xicotepec,19.0414,-98.2063,state_fallback
+21,Puebla,197,Xicotlán,19.0414,-98.2063,state_fallback
+21,Puebla,198,Xiutetelco,19.0414,-98.2063,state_fallback
+21,Puebla,199,Xochiapulco,19.0414,-98.2063,state_fallback
+21,Puebla,200,Xochiltepec,19.0414,-98.2063,state_fallback
+21,Puebla,201,Xochitlán Todos Santos,19.0414,-98.2063,state_fallback
+21,Puebla,202,Xochitlán de Vicente Suárez,19.0414,-98.2063,state_fallback
+21,Puebla,203,Yaonáhuac,19.0414,-98.2063,state_fallback
+21,Puebla,204,Yehualtepec,19.0414,-98.2063,state_fallback
+21,Puebla,205,Zacapala,19.0414,-98.2063,state_fallback
+21,Puebla,206,Zacapoaxtla,19.0414,-98.2063,state_fallback
+21,Puebla,207,Zacatlán,19.0414,-98.2063,state_fallback
+21,Puebla,208,Zapotitlán,19.0414,-98.2063,state_fallback
+21,Puebla,209,Zapotitlán de Méndez,19.0414,-98.2063,state_fallback
+21,Puebla,210,Zaragoza,19.0414,-98.2063,state_fallback
+21,Puebla,211,Zautla,19.0414,-98.2063,state_fallback
+21,Puebla,212,Zihuateutla,19.0414,-98.2063,state_fallback
+21,Puebla,213,Zinacatepec,19.0414,-98.2063,state_fallback
+21,Puebla,214,Zongozotla,19.0414,-98.2063,state_fallback
+21,Puebla,215,Zoquiapan,19.0414,-98.2063,state_fallback
+21,Puebla,216,Zoquitlán,19.0414,-98.2063,state_fallback
+22,Querétaro,000,Querétaro (estado completo),20.5888,-100.3899,state
+22,Querétaro,001,Amealco de Bonfil,20.5888,-100.3899,state_fallback
+22,Querétaro,002,Arroyo Seco,20.5888,-100.3899,state_fallback
+22,Querétaro,003,Cadereyta de Montes,20.5888,-100.3899,state_fallback
+22,Querétaro,004,Colón,20.5888,-100.3899,state_fallback
+22,Querétaro,005,Corregidora,20.5888,-100.3899,state_fallback
+22,Querétaro,006,El Marqués,20.5888,-100.3899,state_fallback
+22,Querétaro,007,Ezequiel Montes,20.5888,-100.3899,state_fallback
+22,Querétaro,008,Huimilpan,20.5888,-100.3899,state_fallback
+22,Querétaro,009,Jalpan de Serra,20.5888,-100.3899,state_fallback
+22,Querétaro,010,Landa de Matamoros,20.5888,-100.3899,state_fallback
+22,Querétaro,011,Pedro Escobedo,20.5888,-100.3899,state_fallback
+22,Querétaro,012,Peñamiller,20.5888,-100.3899,state_fallback
+22,Querétaro,013,Pinal de Amoles,20.5888,-100.3899,state_fallback
+22,Querétaro,014,Querétaro,20.5888,-100.3899,municipal
+22,Querétaro,015,San Joaquín,20.5888,-100.3899,state_fallback
+22,Querétaro,016,San Juan del Río,20.5888,-100.3899,state_fallback
+22,Querétaro,017,Tequisquiapan,20.5888,-100.3899,state_fallback
+22,Querétaro,018,Tolimán,20.5888,-100.3899,state_fallback
+23,Quintana Roo,000,Quintana Roo (estado completo),21.1619,-86.8515,state
+23,Quintana Roo,001,Benito Juárez,21.1619,-86.8515,municipal
+23,Quintana Roo,002,Solidaridad,20.6296,-87.0739,municipal
+24,San Luis Potosí,000,San Luis Potosí (estado completo),22.1565,-100.9855,state
+24,San Luis Potosí,001,Ahualulco,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,002,Alaquines,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,003,Aquismón,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,004,Armadillo de Los Infante,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,005,Axtla de Terrazas,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,006,Catorce,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,007,Cedral,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,008,Cerritos,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,009,Cerro de San Pedro,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,010,Charcas,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,011,Ciudad Fernández,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,012,Ciudad Valles,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,013,Ciudad del Maíz,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,014,Coxcatlan,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,015,Cárdenas,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,016,Ebano,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,017,El Naranjo,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,018,Guadalcázar,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,019,Huehuetlán,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,020,Lagunillas,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,021,Matehuala,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,022,Matlapa,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,023,Mexquitic de Carmona,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,024,Moctezuma,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,025,Rayón,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,026,Rioverde,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,027,Salinas,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,028,San Antonio,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,029,San Ciro de Acosta,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,030,San Luis Potosí,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,031,San Martín Chalchicuautla,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,032,San Nicolás Tolentino,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,033,San Vicente Tancuayalab,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,034,Santa Catarina,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,035,Santa María del Río,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,036,Santo Domingo,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,037,Soledad de Graciano Sánchez,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,038,Tamasopo,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,039,Tamazunchale,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,040,Tampacán,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,041,Tampamolón Corona,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,042,Tamuín,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,043,Tancanhuitz,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,044,Tanlajas,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,045,Tanquián de Escobedo,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,046,Tierra Nueva,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,047,Vanegas,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,048,Venado,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,049,Villa De Guadalupe,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,050,Villa De Reyes,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,051,Villa Hidalgo,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,052,Villa Juárez,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,053,Villa de Arista,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,054,Villa de Arriaga,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,055,Villa de La Paz,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,056,Villa de Ramos,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,057,Xilitla,22.1565,-100.9855,state_fallback
+24,San Luis Potosí,058,Zaragoza,22.1565,-100.9855,state_fallback
+25,Sinaloa,000,Sinaloa (estado completo),24.8091,-107.394,state
+25,Sinaloa,001,Ahome,24.8091,-107.394,state_fallback
+25,Sinaloa,002,Angostura,24.8091,-107.394,state_fallback
+25,Sinaloa,003,Badiraguato,24.8091,-107.394,state_fallback
+25,Sinaloa,004,Choix,24.8091,-107.394,state_fallback
+25,Sinaloa,005,Concordia,24.8091,-107.394,state_fallback
+25,Sinaloa,006,Cosalà,24.8091,-107.394,state_fallback
+25,Sinaloa,007,Culiacán,24.8091,-107.394,state_fallback
+25,Sinaloa,008,El Fuerte,24.8091,-107.394,state_fallback
+25,Sinaloa,009,Elota,24.8091,-107.394,state_fallback
+25,Sinaloa,010,Escuinapa,24.8091,-107.394,state_fallback
+25,Sinaloa,011,Guasave,24.8091,-107.394,state_fallback
+25,Sinaloa,012,Mazatlán,24.8091,-107.394,state_fallback
+25,Sinaloa,013,Mocorito,24.8091,-107.394,state_fallback
+25,Sinaloa,014,Navolato,24.8091,-107.394,state_fallback
+25,Sinaloa,015,Rosario,24.8091,-107.394,state_fallback
+25,Sinaloa,016,Salvador Alvarado,24.8091,-107.394,state_fallback
+25,Sinaloa,017,San Ignacio,24.8091,-107.394,state_fallback
+25,Sinaloa,018,Sinaloa,24.8091,-107.394,state_fallback
+26,Sonora,000,Sonora (estado completo),29.0729,-110.9559,state
+26,Sonora,001,Aconchi,29.0729,-110.9559,state_fallback
+26,Sonora,002,Agua Prieta,29.0729,-110.9559,state_fallback
+26,Sonora,003,Alamos,29.0729,-110.9559,state_fallback
+26,Sonora,004,Altar,29.0729,-110.9559,state_fallback
+26,Sonora,005,Arivechi,29.0729,-110.9559,state_fallback
+26,Sonora,006,Arizpe,29.0729,-110.9559,state_fallback
+26,Sonora,007,Bacadéhuachi,29.0729,-110.9559,state_fallback
+26,Sonora,008,Bacanora,29.0729,-110.9559,state_fallback
+26,Sonora,009,Bacerac,29.0729,-110.9559,state_fallback
+26,Sonora,010,Bacoachi,29.0729,-110.9559,state_fallback
+26,Sonora,011,Banámichi,29.0729,-110.9559,state_fallback
+26,Sonora,012,Bavispe,29.0729,-110.9559,state_fallback
+26,Sonora,013,Baviácora,29.0729,-110.9559,state_fallback
+26,Sonora,014,Benito Juárez,29.0729,-110.9559,state_fallback
+26,Sonora,015,Benjamín Hill,29.0729,-110.9559,state_fallback
+26,Sonora,016,Bácum,29.0729,-110.9559,state_fallback
+26,Sonora,017,Caborca,29.0729,-110.9559,state_fallback
+26,Sonora,018,Cajeme,27.4823,-109.9416,municipal
+26,Sonora,019,Cananea,29.0729,-110.9559,state_fallback
+26,Sonora,020,Carbó,29.0729,-110.9559,state_fallback
+26,Sonora,021,Cucurpe,29.0729,-110.9559,state_fallback
+26,Sonora,022,Cumpas,29.0729,-110.9559,state_fallback
+26,Sonora,023,Divisaderos,29.0729,-110.9559,state_fallback
+26,Sonora,024,Empalme,29.0729,-110.9559,state_fallback
+26,Sonora,025,Etchojoa,29.0729,-110.9559,state_fallback
+26,Sonora,026,Fronteras,29.0729,-110.9559,state_fallback
+26,Sonora,027,General Plutarco Elías Calles (Sonoyta),29.0729,-110.9559,state_fallback
+26,Sonora,028,Granados,29.0729,-110.9559,state_fallback
+26,Sonora,029,Guaymas,29.0729,-110.9559,state_fallback
+26,Sonora,030,Hermosillo,29.0729,-110.9559,municipal
+26,Sonora,031,Huachinera,29.0729,-110.9559,state_fallback
+26,Sonora,032,Huatabampo,29.0729,-110.9559,state_fallback
+26,Sonora,033,Huásabas,29.0729,-110.9559,state_fallback
+26,Sonora,034,Huèpac,29.0729,-110.9559,state_fallback
+26,Sonora,035,Imuris,29.0729,-110.9559,state_fallback
+26,Sonora,036,La Colorada,29.0729,-110.9559,state_fallback
+26,Sonora,037,Magdalena,29.0729,-110.9559,state_fallback
+26,Sonora,038,Mazatán,29.0729,-110.9559,state_fallback
+26,Sonora,039,Moctezuma,29.0729,-110.9559,state_fallback
+26,Sonora,040,Naco,29.0729,-110.9559,state_fallback
+26,Sonora,041,Nacozari de García,29.0729,-110.9559,state_fallback
+26,Sonora,042,Navojoa,29.0729,-110.9559,state_fallback
+26,Sonora,043,Nogales,29.0729,-110.9559,state_fallback
+26,Sonora,044,Nácori Chico,29.0729,-110.9559,state_fallback
+26,Sonora,045,Onavas,29.0729,-110.9559,state_fallback
+26,Sonora,046,Opodepe,29.0729,-110.9559,state_fallback
+26,Sonora,047,Oquitoa,29.0729,-110.9559,state_fallback
+26,Sonora,048,Pitiquito,29.0729,-110.9559,state_fallback
+26,Sonora,049,Puerto Peñasco,31.3145,-113.535,municipal
+26,Sonora,050,Quiriego,29.0729,-110.9559,state_fallback
+26,Sonora,051,Rayón,29.0729,-110.9559,state_fallback
+26,Sonora,052,Rosario,29.0729,-110.9559,state_fallback
+26,Sonora,053,Sahuaripa,29.0729,-110.9559,state_fallback
+26,Sonora,054,San Felipe de Jesús,29.0729,-110.9559,state_fallback
+26,Sonora,055,San Ignacio Río Muerto,29.0729,-110.9559,state_fallback
+26,Sonora,056,San Javier,29.0729,-110.9559,state_fallback
+26,Sonora,057,San Luis Río Colorado,32.4528,-114.7726,municipal
+26,Sonora,058,San Miguel de Horcasitas,29.0729,-110.9559,state_fallback
+26,Sonora,059,San Pedro de la Cueva,29.0729,-110.9559,state_fallback
+26,Sonora,060,Santa Ana,29.0729,-110.9559,state_fallback
+26,Sonora,061,Santa Cruz,29.0729,-110.9559,state_fallback
+26,Sonora,062,Soyopa,29.0729,-110.9559,state_fallback
+26,Sonora,063,Suaqui Grande,29.0729,-110.9559,state_fallback
+26,Sonora,064,Sáric,29.0729,-110.9559,state_fallback
+26,Sonora,065,Tepache,29.0729,-110.9559,state_fallback
+26,Sonora,066,Trincheras,29.0729,-110.9559,state_fallback
+26,Sonora,067,Tubutama,29.0729,-110.9559,state_fallback
+26,Sonora,068,Ures,29.0729,-110.9559,state_fallback
+26,Sonora,069,Villa Hidalgo,29.0729,-110.9559,state_fallback
+26,Sonora,070,Villa Pesqueira,29.0729,-110.9559,state_fallback
+26,Sonora,071,Yécora,29.0729,-110.9559,state_fallback
+26,Sonora,072,Átil,29.0729,-110.9559,state_fallback
+27,Tabasco,000,Tabasco (estado completo),17.9892,-92.9281,state
+27,Tabasco,001,Balancán,17.9892,-92.9281,state_fallback
+27,Tabasco,002,Centla,17.9892,-92.9281,state_fallback
+27,Tabasco,003,Centro,17.9892,-92.9281,state_fallback
+27,Tabasco,004,Comalcalco,17.9892,-92.9281,state_fallback
+27,Tabasco,005,Cunduacán,17.9892,-92.9281,state_fallback
+27,Tabasco,006,Cárdenas,17.9892,-92.9281,state_fallback
+27,Tabasco,007,Emiliano Zapata,17.9892,-92.9281,state_fallback
+27,Tabasco,008,Huimanguillo,17.9892,-92.9281,state_fallback
+27,Tabasco,009,Jalapa,17.9892,-92.9281,state_fallback
+27,Tabasco,010,Jalpa de Méndez,17.9892,-92.9281,state_fallback
+27,Tabasco,011,Jonuta,17.9892,-92.9281,state_fallback
+27,Tabasco,012,Macuspana,17.9892,-92.9281,state_fallback
+27,Tabasco,013,Nacajuca,17.9892,-92.9281,state_fallback
+27,Tabasco,014,Paraíso,17.9892,-92.9281,state_fallback
+27,Tabasco,015,Tacotalpa,17.9892,-92.9281,state_fallback
+27,Tabasco,016,Teapa,17.9892,-92.9281,state_fallback
+27,Tabasco,017,Tenosique,17.9892,-92.9281,state_fallback
+28,Tamaulipas,000,Tamaulipas (estado completo),23.7369,-99.1411,state
+28,Tamaulipas,001,Abasolo,23.7369,-99.1411,state_fallback
+28,Tamaulipas,002,Aldama,23.7369,-99.1411,state_fallback
+28,Tamaulipas,003,Altamira,23.7369,-99.1411,state_fallback
+28,Tamaulipas,004,Antiguo Morelos,23.7369,-99.1411,state_fallback
+28,Tamaulipas,005,Burgos,23.7369,-99.1411,state_fallback
+28,Tamaulipas,006,Bustamante,23.7369,-99.1411,state_fallback
+28,Tamaulipas,007,Camargo,23.7369,-99.1411,state_fallback
+28,Tamaulipas,008,Casas,23.7369,-99.1411,state_fallback
+28,Tamaulipas,009,Ciudad Madero,23.7369,-99.1411,state_fallback
+28,Tamaulipas,010,Cruillas,23.7369,-99.1411,state_fallback
+28,Tamaulipas,011,El Mante,23.7369,-99.1411,state_fallback
+28,Tamaulipas,012,González,23.7369,-99.1411,state_fallback
+28,Tamaulipas,013,Guerrero,23.7369,-99.1411,state_fallback
+28,Tamaulipas,014,Gustavo Díaz Ordaz,23.7369,-99.1411,state_fallback
+28,Tamaulipas,015,Gómez Farías,23.7369,-99.1411,state_fallback
+28,Tamaulipas,016,Güémez,23.7369,-99.1411,state_fallback
+28,Tamaulipas,017,Hidalgo,23.7369,-99.1411,state_fallback
+28,Tamaulipas,018,Jaumave,23.7369,-99.1411,state_fallback
+28,Tamaulipas,019,Jiménez,23.7369,-99.1411,state_fallback
+28,Tamaulipas,020,Llera,23.7369,-99.1411,state_fallback
+28,Tamaulipas,021,Mainero,23.7369,-99.1411,state_fallback
+28,Tamaulipas,022,Matamoros,23.7369,-99.1411,state_fallback
+28,Tamaulipas,023,Mier,23.7369,-99.1411,state_fallback
+28,Tamaulipas,024,Miguel Alemán,23.7369,-99.1411,state_fallback
+28,Tamaulipas,025,Miquihuana,23.7369,-99.1411,state_fallback
+28,Tamaulipas,026,Méndez,23.7369,-99.1411,state_fallback
+28,Tamaulipas,027,Nuevo Laredo,23.7369,-99.1411,state_fallback
+28,Tamaulipas,028,Nuevo Morelos,23.7369,-99.1411,state_fallback
+28,Tamaulipas,029,Ocampo,23.7369,-99.1411,state_fallback
+28,Tamaulipas,030,Padilla,23.7369,-99.1411,state_fallback
+28,Tamaulipas,031,Palmillas,23.7369,-99.1411,state_fallback
+28,Tamaulipas,032,Reynosa,23.7369,-99.1411,state_fallback
+28,Tamaulipas,033,Río Bravo,23.7369,-99.1411,state_fallback
+28,Tamaulipas,034,San Carlos,23.7369,-99.1411,state_fallback
+28,Tamaulipas,035,San Fernando,23.7369,-99.1411,state_fallback
+28,Tamaulipas,036,San Nicolás,23.7369,-99.1411,state_fallback
+28,Tamaulipas,037,Soto la Marina,23.7369,-99.1411,state_fallback
+28,Tamaulipas,038,Tampico,23.7369,-99.1411,state_fallback
+28,Tamaulipas,039,Tula,23.7369,-99.1411,state_fallback
+28,Tamaulipas,040,Valle Hermoso,23.7369,-99.1411,state_fallback
+28,Tamaulipas,041,Victoria,23.7369,-99.1411,state_fallback
+28,Tamaulipas,042,Villagrán,23.7369,-99.1411,state_fallback
+28,Tamaulipas,043,Xicoténcatl,23.7369,-99.1411,state_fallback
+29,Tlaxcala,000,Tlaxcala (estado completo),19.3139,-98.2404,state
+29,Tlaxcala,001,Atenango del Río,19.3139,-98.2404,state_fallback
+29,Tlaxcala,002,Huamuxtitlán,19.3139,-98.2404,state_fallback
+30,Veracruz de Ignacio de la Llave,000,Veracruz de Ignacio de la Llave (estado completo),19.1738,-96.1342,state
+30,Veracruz de Ignacio de la Llave,001,Acajete,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,002,Acatlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,003,Acayucan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,004,Actopan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,005,Acula,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,006,Acultzingo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,007,Agua Dulce,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,008,Alpatláhuac,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,009,Alto Lucero de Gutiérrez Barrios,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,010,Altotonga,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,011,Alvarado,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,012,Amatitlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,013,Amatlan Tuxpam,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,014,Amatlán de los Reyes,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,015,Angel R. Cabada La Antigua,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,016,Apazapan Aquila,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,017,Aquila,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,018,Astacinga Atlahuilco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,019,Atoyac,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,020,Atzacan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,021,Atzalan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,022,Ayahualulco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,023,Banderilla Benito Juárez,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,024,Boca del Río,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,025,Calcahualco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,026,Camarón de Tejeda,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,027,Camerino Z. Mendoza,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,028,Carlos A. Carrillo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,029,Carrillo Puerto,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,030,Castillo de Teayo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,031,Catemaco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,032,Cazones,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,033,Cerro Azul,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,034,Chacaltianguis,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,035,Chalma,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,036,Chiconamel,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,037,Chiconquiaco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,038,Chicontepec,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,039,Chinameca,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,040,Chinampa de Gorostiza,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,041,Chocamán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,042,Chontla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,043,Chumatlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,044,Citlaltépetl,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,045,Coacoatzintla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,046,Coahuitlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,047,Coatepec,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,048,Coatzacoalcos,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,049,Coatzintla Coetzala,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,050,Colipa Córdoba,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,051,Cosamaloapan de Carpio,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,052,Cosautlán de Carvajal,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,053,Coscomatepec,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,054,Cosoleacaque,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,055,Cotaxtla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,056,Coxquihui,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,057,Coyutla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,058,Cuichapa,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,059,Cuitláhuac,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,060,El Higo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,061,Emiliano Zapata,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,062,Espinal,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,063,Filomeno Mata,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,064,Fortín,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,065,Fuentes Zozocolco de Hidalgo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,066,Gutiérrez Zamora,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,067,Hidalgotitlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,068,Huatusco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,069,Huayacocotla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,070,Hueyapan de Ocampo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,071,Huiloapan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,072,Ignacio de la,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,073,Ilamatlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,074,Isla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,075,Ixcatepec,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,076,Ixhuacán de los Reyes,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,077,Ixhuatlancillo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,078,Ixhuatlán de Madero,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,079,Ixhuatlán del Café,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,080,Ixhuatlán del Sureste,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,081,Ixmatlahuacan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,082,Ixtaczoquitlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,083,Jalacingo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,084,Jalcomulco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,085,Jamapa,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,086,Jesús Carranza,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,087,Jilotepec,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,088,José Azueta,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,089,Juan Rodríguez Clara,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,090,Juchique de Ferrer,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,091,Jáltipan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,092,La Perla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,093,Landero y Coss,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,094,Las Choapas,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,095,Las Minas,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,096,Las Vigas de Ramírez,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,097,Lerdo de Tejada,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,098,Los Reyes,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,099,Magdalena,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,100,Maltrata,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,101,Manlio Fabio Altamirano,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,102,Mariano Escobedo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,103,Martínez de la Torre,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,104,Mecatlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,105,Mecayapan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,106,Medellín,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,107,Miahuatlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,108,Minatitlán Misantla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,109,Mixtla de Altamirano,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,110,Moloacán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,111,Nanchital de Lázaro Cárdenas del Río,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,112,Naolinco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,113,Naranjal,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,114,Nautla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,115,Nogales,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,116,Oluta,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,117,Omealca,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,118,Orizaba,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,119,Otatitlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,120,Oteapan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,121,Ozuluama de Mascareñas,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,122,Ozuluma,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,123,Pajapan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,124,Papantla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,125,Paso de Ovejas,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,126,Paso del Macho,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,127,Perote,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,128,Platón Sánchez,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,129,Playa Vicente,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,130,Poza Rica de Hidalgo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,131,Pueblo Viejo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,132,Puente Nacional,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,133,Pánuco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,134,Rafael Delgado,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,135,Rafael Lucio,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,136,Río Blanco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,137,Saltabarranca,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,138,San Andrés Tenejapan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,139,San Andrés Tuxtla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,140,San Juan Evangelista,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,141,San Rafael,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,142,Santiago Sochiapan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,143,Santiago Tuxtla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,144,Sayula de Alemán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,145,Sochiapa,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,146,Soconusco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,147,Soledad Atzompa,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,148,Soledad de Doblado,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,149,Soteapan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,150,Tamalín,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,151,Tamiahua,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,152,Tampico Alto,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,153,Tancoco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,154,Tantima,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,155,Tantoyuca,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,156,Tatahuicapan de Juárez,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,157,Tatatila,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,158,Tecolutla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,159,Tehuipango,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,160,Temapache,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,161,Tempoal,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,162,Tenampa,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,163,Tenochtitlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,164,Teocelo,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,165,Tepatlaxco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,166,Tepetlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,167,Tepetzintla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,168,Tequila,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,169,Texcatepec,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,170,Texhuacán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,171,Texistepec,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,172,Tezonapa,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,173,Tierra Blanca,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,174,Tihuatlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,175,Tlachichilco,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,176,Tlacojalpa,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,177,Tlacolulan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,178,Tlacotalpan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,179,Tlacotepec de Mejía,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,180,Tlalixcoyan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,181,Tlalnelhuayocan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,182,Tlaltetela,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,183,Tlapacoyan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,184,Tlaquilpa,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,185,Tlilapan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,186,Tomatlán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,187,Tonayán,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,188,Totutla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,189,Tres Valles,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,190,Tuxtilla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,191,Túxpam,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,192,Ursulo Galván,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,193,Uxpanapa,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,194,Vega de Alatorre,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,195,Veracruz,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,196,Villa Aldama,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,197,Xalapa,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,198,Xico,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,199,Xoxocotla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,200,Yanga,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,201,Yecuatla,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,202,Zacualpan,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,203,Zaragoza,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,204,Zentla Zongolica,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,205,Zontecomatlan de López y Fuentes,19.1738,-96.1342,state_fallback
+30,Veracruz de Ignacio de la Llave,206,Zontecomatlán de López,19.1738,-96.1342,state_fallback
+31,Yucatán,000,Yucatán (estado completo),20.9674,-89.5926,state
+31,Yucatán,001,Mérida,20.9674,-89.5926,municipal
+32,Zacatecas,000,Zacatecas (estado completo),22.7709,-102.5832,state
+32,Zacatecas,001,Apozol,22.7709,-102.5832,state_fallback
+32,Zacatecas,002,Apulco,22.7709,-102.5832,state_fallback
+32,Zacatecas,003,Atolinga,22.7709,-102.5832,state_fallback
+32,Zacatecas,004,Benito Juárez,22.7709,-102.5832,state_fallback
+32,Zacatecas,005,Calera,22.7709,-102.5832,state_fallback
+32,Zacatecas,006,Cañitas de Felipe Pescador,22.7709,-102.5832,state_fallback
+32,Zacatecas,007,Chalchihuites,22.7709,-102.5832,state_fallback
+32,Zacatecas,008,Concepción del Oro,22.7709,-102.5832,state_fallback
+32,Zacatecas,009,Cuauhtémoc,22.7709,-102.5832,state_fallback
+32,Zacatecas,010,El Salvador,22.7709,-102.5832,state_fallback
+32,Zacatecas,011,Fresnillo,22.7709,-102.5832,state_fallback
+32,Zacatecas,012,Genaro Codina,22.7709,-102.5832,state_fallback
+32,Zacatecas,013,General Enrique Estrada,22.7709,-102.5832,state_fallback
+32,Zacatecas,014,General Francisco R. Murguía,22.7709,-102.5832,state_fallback
+32,Zacatecas,015,General Pánfilo Natera,22.7709,-102.5832,state_fallback
+32,Zacatecas,016,Gral. El Plateado de Joaquín Amaro,22.7709,-102.5832,state_fallback
+32,Zacatecas,017,Guadalupe,22.7709,-102.5832,state_fallback
+32,Zacatecas,018,Huanusco,22.7709,-102.5832,state_fallback
+32,Zacatecas,019,Jalpa,22.7709,-102.5832,state_fallback
+32,Zacatecas,020,Jerez,22.7709,-102.5832,state_fallback
+32,Zacatecas,021,Jiménez del Teul,22.7709,-102.5832,state_fallback
+32,Zacatecas,022,Juan Aldama,22.7709,-102.5832,state_fallback
+32,Zacatecas,023,Juchipila,22.7709,-102.5832,state_fallback
+32,Zacatecas,024,Loreto,22.7709,-102.5832,state_fallback
+32,Zacatecas,025,Luis Moya,22.7709,-102.5832,state_fallback
+32,Zacatecas,026,Mazapil,22.7709,-102.5832,state_fallback
+32,Zacatecas,027,Melchor Ocampo,22.7709,-102.5832,state_fallback
+32,Zacatecas,028,Mezquital del Oro,22.7709,-102.5832,state_fallback
+32,Zacatecas,029,Miguel Auza,22.7709,-102.5832,state_fallback
+32,Zacatecas,030,Momax,22.7709,-102.5832,state_fallback
+32,Zacatecas,031,Monte Escobedo,22.7709,-102.5832,state_fallback
+32,Zacatecas,032,Morelos,22.7709,-102.5832,state_fallback
+32,Zacatecas,033,Moyahua de Estrada,22.7709,-102.5832,state_fallback
+32,Zacatecas,034,Nochistlán de Mejía,22.7709,-102.5832,state_fallback
+32,Zacatecas,035,Noria de Ángeles,22.7709,-102.5832,state_fallback
+32,Zacatecas,036,Ojocaliente,22.7709,-102.5832,state_fallback
+32,Zacatecas,037,Pánuco,22.7709,-102.5832,state_fallback
+32,Zacatecas,038,Río Grande,22.7709,-102.5832,state_fallback
+32,Zacatecas,039,Sain Alto,22.7709,-102.5832,state_fallback
+32,Zacatecas,040,Santa María de la Paz,22.7709,-102.5832,state_fallback
+32,Zacatecas,041,Sombrerete,22.7709,-102.5832,state_fallback
+32,Zacatecas,042,Susticacán,22.7709,-102.5832,state_fallback
+32,Zacatecas,043,Tabasco,22.7709,-102.5832,state_fallback
+32,Zacatecas,044,Tepechitlán,22.7709,-102.5832,state_fallback
+32,Zacatecas,045,Tepetongo,22.7709,-102.5832,state_fallback
+32,Zacatecas,046,Teúl de González Ortega,22.7709,-102.5832,state_fallback
+32,Zacatecas,047,Tlaltenango de Sánchez Román,22.7709,-102.5832,state_fallback
+32,Zacatecas,048,Trancoso,22.7709,-102.5832,state_fallback
+32,Zacatecas,049,Trinidad García de la Cadena,22.7709,-102.5832,state_fallback
+32,Zacatecas,050,Valparaíso,22.7709,-102.5832,state_fallback
+32,Zacatecas,051,Vetagrande,22.7709,-102.5832,state_fallback
+32,Zacatecas,052,Villa García,22.7709,-102.5832,state_fallback
+32,Zacatecas,053,Villa González Ortega,22.7709,-102.5832,state_fallback
+32,Zacatecas,054,Villa Hidalgo,22.7709,-102.5832,state_fallback
+32,Zacatecas,055,Villa de Cos,22.7709,-102.5832,state_fallback
+32,Zacatecas,056,Villanueva,22.7709,-102.5832,state_fallback
+32,Zacatecas,057,Zacatecas,22.7709,-102.5832,state_fallback

@@ -14,7 +14,7 @@ const LocationMap = dynamic(() => import("./LocationMap"), {
   loading: () => (
     <div
       className="flex items-center justify-center rounded-md border bg-muted/30 text-sm text-muted-foreground"
-      style={{ height: 280 }}
+      style={{ height: 320 }}
     >
       Cargando mapa…
     </div>
@@ -25,6 +25,9 @@ type Props = {
   lat: number;
   lon: number;
   onLocationChange: (lat: number, lon: number) => void;
+  drawingEnabled?: boolean;
+  onPolygonComplete?: (areaM2: number, geometry: GeoJSON.Polygon) => void;
+  onPolygonClear?: () => void;
 };
 
 export function MapWrapper(props: Props) {

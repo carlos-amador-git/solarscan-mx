@@ -40,6 +40,11 @@
       "title": "System parameters",
       "description": "WGS84 coordinates within continental Mexico."
     },
+    "search": {
+      "label": "Find your home",
+      "placeholder": "Search by municipality or state…",
+      "ariaLabel": "Search location by name"
+    },
     "fields": {
       "lat": "Latitude",
       "lon": "Longitude",
@@ -56,13 +61,43 @@
       "label": "Interactive map",
       "show": "Pick on map",
       "hide": "← Hide map",
-      "help": "Click on the map to set the location. OSM & CC-BY-SA.",
+      "help": "Click on the map to set the location. Satellite & streets available.",
       "loading": "Loading map…"
+    },
+    "draw": {
+      "start": "Draw roof area",
+      "close": "Close drawing tools",
+      "recommendation": "{area} m² drawn ≈ {panels} panels ≈ {kwp} kWp",
+      "caveat": "Heuristic: 1 kWp ≈ 6 m² (400Wp panel + spacing). A professional installer considers orientation, shading, and maintenance corridors.",
+      "apply": "Apply to capacity"
+    },
+    "hints": {
+      "tilt": "Panel angle vs flat roof. In Mexico, ≈ latitude − 5° maximizes annual output.",
+      "azimuth": "Orientation. 180° = south (optimal in northern hemisphere). 90° = east, 270° = west. Use the compass to the right.",
+      "capacity": "Installed peak power. 5 kWp ≈ 12-13 panels of 400Wp ≈ 30 m² of roof."
+    },
+    "optimize": {
+      "button": "Optimize",
+      "title": "Apply optimal tilt and azimuth for your latitude"
     },
     "cfe": {
       "label": "CFE data to compute savings (optional)",
-      "useReceipt": "📄 Use my bill",
+      "useReceipt": "📄 Use my CFE bill",
+      "fastTrackTitle": "📄 Calculate real savings with your CFE bill",
+      "fastTrackBody": "Upload the CFDI XML or capture the kWh of your last billing periods. We auto-detect your tariff and consumption.",
+      "orManual": "Or capture manually",
       "back": "← Back"
+    },
+    "steps": {
+      "location": "1. Location",
+      "system": "2. Solar system",
+      "consumption": "3. CFE consumption (optional)"
+    },
+    "preview": {
+      "caveat": "Quick estimate (MX average yield). The real calculation uses your exact coordinate and weather."
+    },
+    "validation": {
+      "outOfMexico": "Coordinates outside Mexico. Adjust lat/lon or use the location search."
     },
     "financial": {
       "label": "Detailed financial analysis (NPV / IRR)",

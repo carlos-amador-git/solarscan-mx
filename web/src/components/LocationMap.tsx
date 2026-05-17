@@ -1,24 +1,46 @@
 "use client";
 
 /**
- * LocationMap — Sprint B1.
+ * LocationMap — Sprint B1 (refactor Sprint G1).
  *
  * Mapa interactivo Leaflet centrado en México. El usuario hace click en
  * cualquier punto y `onLocationChange` recibe lat/lon. El marker sigue
  * al último click.
  *
+ * Sprint G1 (2026-05-17) añade:
+ *   - Tile layer dual: Esri World Imagery (satelital) + OSM, toggle.
+ *     Razón: el usuario necesita VER su techo para validar el punto,
+ *     no solo una capa política gris.
+ *   - Cap de zoom: minZoom=5 (bbox MX visible), maxZoom=19 (calle).
+ *   - maxBounds + maxBoundsViscosity=1.0: no se puede arrastrar fuera
+ *     de México continental.
+ *   - ScaleControl bottomleft: referencia de km.
+ *   - scrollWheelZoom=true: era false, causaba fricción.
+ *
  * Nota técnica: `react-leaflet` rompe en SSR (depende del DOM `window`).
  * Por eso este archivo NO se importa directamente — se carga vía
- * `next/dynamic({ ssr: false })` desde `MapWrapper.tsx`. Mantener este
- * patrón si se agregan más capas.
+ * `next/dynamic({ ssr: false })` desde `MapWrapper.tsx`.
  *
- * Tiles: OpenStreetMap (CC-BY-SA), atribución obligatoria. No requiere
- * API key y respeta el ethos open source del proyecto.
+ * Tiles:
+ *   - OpenStreetMap (CC-BY-SA), atribución obligatoria, sin API key.
+ *   - Esri World Imagery (sin API key, atribución obligatoria).
+ *     Política: https://www.esri.com/en-us/legal/terms/data-attributions
  */
 import "leaflet/dist/leaflet.css";
-import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
+import dynamic from "next/dynamic";
+import {
+  LayersControl,
+  MapContainer,
+  Marker,
+  ScaleControl,
+  TileLayer,
+  useMapEvents,
+} from "react-leaflet";
 import L from "leaflet";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+
+// DrawLayer importa leaflet-draw (~35 kB) — lazy, solo cuando draw=true.
+const DrawLayer = dynamic(() => import("./DrawLayer"), { ssr: false });
 
 // Workaround Leaflet+webpack: el default marker icon usa rutas relativas que
 // no resuelve Next.js. Servimos los 3 PNG desde public/leaflet/ (self-hosted
@@ -34,10 +56,23 @@ const DEFAULT_ICON = L.icon({
   shadowSize: [41, 41],
 });
 
+// Bbox de México continental, alineado con `src/solarscan_mx/detection/bbox.py`.
+// El maxBounds incluye un padding pequeño para que el borde no quede atrapado.
+const MEXICO_BOUNDS: L.LatLngBoundsExpression = [
+  [14.5, -118.4], // SW corner (Chiapas / Pacífico)
+  [32.7, -86.7], // NE corner (Sonora / Quintana Roo)
+];
+
 type Props = {
   lat: number;
   lon: number;
   onLocationChange: (lat: number, lon: number) => void;
+  /** Sprint G3: activa leaflet-draw para que el usuario marque el polígono del techo. */
+  drawingEnabled?: boolean;
+  /** Sprint G3: invocado cuando el usuario completa un polígono. */
+  onPolygonComplete?: (areaM2: number, geometry: GeoJSON.Polygon) => void;
+  /** Sprint G3: invocado cuando el usuario elimina el polígono. */
+  onPolygonClear?: () => void;
 };
 
 function ClickHandler({
@@ -59,21 +94,61 @@ function MarkerWithRefresh({ lat, lon }: Pick<Props, "lat" | "lon">) {
   return <Marker position={[lat, lon]} icon={DEFAULT_ICON} />;
 }
 
-export default function LocationMap({ lat, lon, onLocationChange }: Props) {
+export default function LocationMap({
+  lat,
+  lon,
+  onLocationChange,
+  drawingEnabled = false,
+  onPolygonComplete,
+  onPolygonClear,
+}: Props) {
+  // Default satelital: el usuario necesita ver su techo, no calles abstractas.
+  // El toggle de capas está en la esquina superior derecha (LayersControl).
+  const [defaultLayer] = useState<"satellite" | "streets">("satellite");
+
   return (
-    <div className="overflow-hidden rounded-md border" style={{ height: 280 }}>
+    <div className="overflow-hidden rounded-md border" style={{ height: 320 }}>
       <MapContainer
         center={[lat, lon]}
         zoom={13}
+        minZoom={5}
+        maxZoom={19}
+        maxBounds={MEXICO_BOUNDS}
+        maxBoundsViscosity={1.0}
         style={{ height: "100%", width: "100%" }}
-        scrollWheelZoom={false}
+        scrollWheelZoom={true}
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <LayersControl position="topright">
+          <LayersControl.BaseLayer
+            checked={defaultLayer === "satellite"}
+            name="Satélite"
+          >
+            <TileLayer
+              attribution='Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              maxZoom={19}
+            />
+          </LayersControl.BaseLayer>
+          <LayersControl.BaseLayer
+            checked={defaultLayer === "streets"}
+            name="Calles"
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              maxZoom={19}
+            />
+          </LayersControl.BaseLayer>
+        </LayersControl>
+        <ScaleControl position="bottomleft" imperial={false} />
         <MarkerWithRefresh key={`${lat}-${lon}`} lat={lat} lon={lon} />
         <ClickHandler onLocationChange={onLocationChange} />
+        {drawingEnabled && onPolygonComplete && (
+          <DrawLayer
+            onPolygonComplete={onPolygonComplete}
+            onPolygonClear={onPolygonClear}
+          />
+        )}
       </MapContainer>
     </div>
   );

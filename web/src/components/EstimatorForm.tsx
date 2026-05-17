@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,10 @@ import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { type CFEReceiptExtraction, postEstimate, type EstimateResponse } from "@/lib/api";
 import { EstimateDisclaimer } from "./EstimateDisclaimer";
+import { LocationSearch } from "./LocationSearch";
+import { AzimuthCompass } from "./AzimuthCompass";
+import { recommendFromArea } from "@/lib/solarArea";
+import { HelpCircle, Wand2 } from "lucide-react";
 import {
   DEFAULT_FINANCIAL_STATE,
   type FinancialFormState,
@@ -34,11 +38,9 @@ const QuoteComparison = dynamic(
   { ssr: false },
 );
 
-const PRESETS = [
-  { name: "Nicolás Romero", lat: 19.62, lon: -99.32 },
-  { name: "Mérida", lat: 20.97, lon: -89.62 },
-  { name: "Tijuana", lat: 32.51, lon: -117.04 },
-];
+// Presets Sprint B1 reemplazados por LocationSearch (G2). Las 3 ciudades
+// históricamente usadas como pruebas (Nicolás Romero, Mérida, Tijuana)
+// ahora son buscables vía /v1/geo/search.
 
 export function EstimatorForm() {
   const t = useTranslations("estimator");
@@ -51,6 +53,12 @@ export function EstimatorForm() {
   const [annualKwh, setAnnualKwh] = useState("");
   const [showUploader, setShowUploader] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [drawingEnabled, setDrawingEnabled] = useState(false);
+  const [areaRecommendation, setAreaRecommendation] = useState<{
+    area_m2: number;
+    panels: number;
+    kwp: number;
+  } | null>(null);
   const [showFinancial, setShowFinancial] = useState(false);
   const [financialState, setFinancialState] = useState<FinancialFormState>(
     DEFAULT_FINANCIAL_STATE,
@@ -58,6 +66,11 @@ export function EstimatorForm() {
   const [result, setResult] = useState<EstimateResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Sprint G6: gate visual del preview client-side. Evita hydration mismatch
+  // por `toLocaleString("es-MX")` (Node sin ICU completo da fallback distinto
+  // al browser). El preview solo se muestra tras hidratación.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   function handleReceiptConfirm(ext: CFEReceiptExtraction) {
     if (ext.tariff_category) setTariff(ext.tariff_category);
@@ -102,33 +115,67 @@ export function EstimatorForm() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="flex flex-wrap gap-2">
-              {PRESETS.map((p) => (
-                <Button
-                  key={p.name}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setLat(p.lat.toString());
-                    setLon(p.lon.toString());
-                  }}
-                >
-                  {p.name}
-                </Button>
-              ))}
+          <form onSubmit={handleSubmit} className="space-y-8">
+            <section aria-labelledby="step-1-heading" className="space-y-4">
+              <h3
+                id="step-1-heading"
+                className="border-b pb-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
+              >
+                {t("steps.location")}
+              </h3>
+            <div className="space-y-2">
+              <Label htmlFor="location-search" className="text-sm">
+                {t("search.label")}
+              </Label>
+              <LocationSearch
+                id="location-search"
+                onSelect={(r) => {
+                  setLat(r.lat.toFixed(6));
+                  setLon(r.lon.toFixed(6));
+                }}
+                placeholder={t("search.placeholder")}
+                ariaLabel={t("search.ariaLabel")}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="lat">{t("fields.lat")}</Label>
-                <Input id="lat" value={lat} onChange={(e) => setLat(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lon">{t("fields.lon")}</Label>
-                <Input id="lon" value={lon} onChange={(e) => setLon(e.target.value)} />
-              </div>
+              {(() => {
+                // Sprint G6: validación visual coordenadas dentro de México.
+                const la = parseFloat(lat);
+                const lo = parseFloat(lon);
+                const mxBbox = la >= 14.5 && la <= 32.7 && lo >= -118.4 && lo <= -86.7;
+                const outOfMx = Number.isFinite(la) && Number.isFinite(lo) && !mxBbox;
+                return (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="lat">{t("fields.lat")}</Label>
+                      <Input
+                        id="lat"
+                        value={lat}
+                        onChange={(e) => setLat(e.target.value)}
+                        aria-invalid={outOfMx || undefined}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="lon">{t("fields.lon")}</Label>
+                      <Input
+                        id="lon"
+                        value={lon}
+                        onChange={(e) => setLon(e.target.value)}
+                        aria-invalid={outOfMx || undefined}
+                      />
+                    </div>
+                    {outOfMx && (
+                      <p
+                        role="alert"
+                        className="col-span-2 -mt-1 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                      >
+                        {t("validation.outOfMexico")}
+                      </p>
+                    )}
+                  </>
+                );
+              })()}
             </div>
 
             <div className="space-y-2">
@@ -146,7 +193,7 @@ export function EstimatorForm() {
                 </Button>
               </div>
               {showMap && (
-                <div id="location-map" className="space-y-1">
+                <div id="location-map" className="space-y-2">
                   <MapWrapper
                     lat={parseFloat(lat) || 19.62}
                     lon={parseFloat(lon) || -99.32}
@@ -154,16 +201,85 @@ export function EstimatorForm() {
                       setLat(la.toFixed(6));
                       setLon(lo.toFixed(6));
                     }}
+                    drawingEnabled={drawingEnabled}
+                    onPolygonComplete={(area_m2) => {
+                      const r = recommendFromArea(area_m2);
+                      setAreaRecommendation({
+                        area_m2: r.area_m2_rounded,
+                        panels: r.panels_recommended,
+                        kwp: r.capacity_kwp_rounded,
+                      });
+                    }}
+                    onPolygonClear={() => setAreaRecommendation(null)}
                   />
-                  <p className="text-xs text-muted-foreground">
-                    {t("map.help")}
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs text-muted-foreground">
+                      {t("map.help")}
+                    </p>
+                    <Button
+                      type="button"
+                      variant={drawingEnabled ? "secondary" : "ghost"}
+                      size="sm"
+                      onClick={() => {
+                        setDrawingEnabled((v) => !v);
+                        if (drawingEnabled) setAreaRecommendation(null);
+                      }}
+                      aria-pressed={drawingEnabled}
+                    >
+                      {drawingEnabled ? t("draw.close") : t("draw.start")}
+                    </Button>
+                  </div>
+                  {areaRecommendation && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="rounded-md border border-emerald-200 bg-emerald-50/60 p-3 text-sm"
+                    >
+                      <p className="font-medium text-emerald-900">
+                        {t("draw.recommendation", {
+                          area: areaRecommendation.area_m2,
+                          panels: areaRecommendation.panels,
+                          kwp: areaRecommendation.kwp,
+                        })}
+                      </p>
+                      <p className="mt-1 text-xs text-emerald-800">
+                        {t("draw.caveat")}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        className="mt-2"
+                        onClick={() => {
+                          setCapacity(String(areaRecommendation.kwp));
+                        }}
+                      >
+                        {t("draw.apply")}
+                      </Button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
+            </section>
 
+            <section aria-labelledby="step-2-heading" className="space-y-4">
+              <h3
+                id="step-2-heading"
+                className="border-b pb-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
+              >
+                {t("steps.system")}
+              </h3>
             <div className="space-y-2">
-              <Label htmlFor="capacity">{t("fields.capacity")}</Label>
+              <Label htmlFor="capacity" className="flex items-center gap-1">
+                {t("fields.capacity")}
+                <span title={t("hints.capacity")}>
+                  <HelpCircle
+                    aria-label={t("hints.capacity")}
+                    className="size-3.5 text-muted-foreground"
+                  />
+                </span>
+              </Label>
               <Input
                 id="capacity"
                 type="number"
@@ -175,7 +291,33 @@ export function EstimatorForm() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="tilt">{t("fields.tilt")}</Label>
+                <div className="flex items-center justify-between gap-1">
+                  <Label htmlFor="tilt" className="flex items-center gap-1">
+                    {t("fields.tilt")}
+                    <span title={t("hints.tilt")}>
+                      <HelpCircle
+                        aria-label={t("hints.tilt")}
+                        className="size-3.5 text-muted-foreground"
+                      />
+                    </span>
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => {
+                      // Regla NREL hemisferio norte: tilt ≈ |lat| - 5°
+                      const la = parseFloat(lat);
+                      if (Number.isFinite(la)) {
+                        setTilt(String(Math.max(0, Math.round(Math.abs(la) - 5))));
+                      }
+                      setAzimuth("180");
+                    }}
+                  >
+                    <Wand2 aria-hidden={true} className="size-3" />
+                    {t("optimize.button")}
+                  </Button>
+                </div>
                 <Input
                   id="tilt"
                   type="number"
@@ -184,84 +326,137 @@ export function EstimatorForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="azimuth">{t("fields.azimuth")}</Label>
-                <Input
-                  id="azimuth"
-                  type="number"
-                  value={azimuth}
-                  onChange={(e) => setAzimuth(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-3 rounded-md border bg-muted/20 p-4">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm">{t("cfe.label")}</Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowUploader((s) => !s)}
-                >
-                  {showUploader ? t("cfe.back") : t("cfe.useReceipt")}
-                </Button>
-              </div>
-              {!showUploader && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <Label htmlFor="tariff" className="text-xs">{t("fields.tariff")}</Label>
-                    <Select
-                      id="tariff"
-                      value={tariff}
-                      onChange={(e) => setTariff(e.target.value)}
-                    >
-                      <option value="">{t("fields.tariffPlaceholder")}</option>
-                      {["1","1A","1B","1C","1D","1E","1F","DAC"].map((cat) => (
-                        <option key={cat} value={cat}>
-                          {t("fields.tariffOption", { category: cat })}
-                        </option>
-                      ))}
-                    </Select>
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="annual" className="text-xs">{t("fields.annual")}</Label>
-                    <Input
-                      id="annual"
-                      type="number"
-                      placeholder={t("fields.annualPlaceholder")}
-                      value={annualKwh}
-                      onChange={(e) => setAnnualKwh(e.target.value)}
+                <Label htmlFor="azimuth" className="flex items-center gap-1">
+                  {t("fields.azimuth")}
+                  <span title={t("hints.azimuth")}>
+                    <HelpCircle
+                      aria-label={t("hints.azimuth")}
+                      className="size-3.5 text-muted-foreground"
                     />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm">
-                  {t("financial.label")}
+                  </span>
                 </Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowFinancial((s) => !s)}
-                  aria-expanded={showFinancial}
-                  aria-controls="financial-form"
-                >
-                  {showFinancial ? t("financial.hide") : t("financial.show")}
-                </Button>
-              </div>
-              {showFinancial && (
-                <div id="financial-form">
-                  <FinancialForm
-                    values={financialState}
-                    onChange={setFinancialState}
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="azimuth"
+                    type="number"
+                    value={azimuth}
+                    onChange={(e) => setAzimuth(e.target.value)}
+                    className="flex-1"
+                  />
+                  <AzimuthCompass
+                    value={parseFloat(azimuth) || 0}
+                    onChange={(deg) => setAzimuth(String(deg))}
+                    size={64}
+                    className="shrink-0"
                   />
                 </div>
-              )}
+              </div>
             </div>
+
+            </section>
+
+            <section aria-labelledby="step-3-heading" className="space-y-4">
+              <h3
+                id="step-3-heading"
+                className="border-b pb-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
+              >
+                {t("steps.consumption")}
+              </h3>
+
+              {/* Sprint G5: CTA primary "Usar mi recibo" up-front antes del form manual. */}
+              {!showUploader && (
+                <div className="space-y-2 rounded-md border-2 border-emerald-200 bg-emerald-50/40 p-4">
+                  <p className="font-medium text-emerald-900">
+                    {t("cfe.fastTrackTitle")}
+                  </p>
+                  <p className="text-sm text-emerald-800/80">
+                    {t("cfe.fastTrackBody")}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="default"
+                    onClick={() => setShowUploader(true)}
+                  >
+                    {t("cfe.useReceipt")}
+                  </Button>
+                </div>
+              )}
+
+              {showUploader && (
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowUploader(false)}
+                  >
+                    {t("cfe.back")}
+                  </Button>
+                </div>
+              )}
+
+              {!showUploader && (
+                <div className="space-y-3 rounded-md border bg-muted/20 p-4">
+                  <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                    {t("cfe.orManual")}
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="tariff" className="text-xs">{t("fields.tariff")}</Label>
+                      <Select
+                        id="tariff"
+                        value={tariff}
+                        onChange={(e) => setTariff(e.target.value)}
+                      >
+                        <option value="">{t("fields.tariffPlaceholder")}</option>
+                        {["1","1A","1B","1C","1D","1E","1F","DAC"].map((cat) => (
+                          <option key={cat} value={cat}>
+                            {t("fields.tariffOption", { category: cat })}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="annual" className="text-xs">{t("fields.annual")}</Label>
+                      <Input
+                        id="annual"
+                        type="number"
+                        placeholder={t("fields.annualPlaceholder")}
+                        value={annualKwh}
+                        onChange={(e) => setAnnualKwh(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">
+                    {t("financial.label")}
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowFinancial((s) => !s)}
+                    aria-expanded={showFinancial}
+                    aria-controls="financial-form"
+                  >
+                    {showFinancial ? t("financial.hide") : t("financial.show")}
+                  </Button>
+                </div>
+                {showFinancial && (
+                  <div id="financial-form">
+                    <FinancialForm
+                      values={financialState}
+                      onChange={setFinancialState}
+                    />
+                  </div>
+                )}
+              </div>
+            </section>
 
             <Button type="submit" disabled={loading} size="lg" className="w-full">
               {loading ? t("submit.loading") : t("submit.default")}
@@ -285,8 +480,29 @@ export function EstimatorForm() {
 
         {!showUploader && !result && !error && (
           <Card className="border-dashed bg-muted/30">
-            <CardContent className="flex h-full min-h-[16rem] items-center justify-center pt-6 text-sm text-muted-foreground">
-              {t("empty")}
+            <CardContent className="flex h-full min-h-[16rem] flex-col items-center justify-center gap-3 pt-6 text-sm text-muted-foreground">
+              <span>{t("empty")}</span>
+              {mounted && (() => {
+                const cap = parseFloat(capacity);
+                // Yield promedio MX (kWh/kWp/año). 1700 es central de 1500-1900.
+                const yieldKwhPerKwp = 1700;
+                if (!Number.isFinite(cap) || cap <= 0) return null;
+                const estKwh = Math.round(cap * yieldKwhPerKwp);
+                return (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="rounded-md border border-emerald-200 bg-emerald-50/60 px-4 py-2 text-center text-sm text-emerald-900"
+                  >
+                    <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                      ~{estKwh.toLocaleString("es-MX")} kWh/año
+                    </div>
+                    <div className="text-xs text-emerald-800/80">
+                      {t("preview.caveat")}
+                    </div>
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
         )}

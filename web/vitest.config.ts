@@ -19,6 +19,15 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     exclude: ["node_modules", ".next", "e2e"],
   },
+  // Vite intenta cargar el postcss.config.mjs del proyecto (Tailwind v4)
+  // cuando ve `import "*.css"` (p.ej. `leaflet/dist/leaflet.css`). Ese
+  // postcss config solo es válido en build de Next, no en el grafo de
+  // tests. Forzamos PostCSS vacío para tests.
+  css: {
+    postcss: {
+      plugins: [],
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

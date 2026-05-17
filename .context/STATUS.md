@@ -1,9 +1,51 @@
 # STATUS — solarscan-mx
-**Última actualización:** 2026-05-16 (post Sprint F3) | **Fase:** producción-ready post-audit, hardening en curso
+**Última actualización:** 2026-05-17 (post Sprint G6) | **Fase:** UX overhaul completo, branch sprint-g listo para merge
 **Audit full:** `.context/AUDIT-FULL-2026-05-16.md` · score 79/100 · 2 bloqueantes P0 ya cerrados (F1)
+**Plan vivo:** `.context/PLAN-current.md` (Sprint G UX Overhaul)
 
-## Resumen
-Sprints F1-F5 cerrados de forma autónoma sobre `main` después del /audit-full:
+## Resumen Sprint G — UX Overhaul (2026-05-17)
+6 sprints en branch `sprint-g-ux-overhaul-2026-05-17`, motivados por
+diagnóstico Gemini + observaciones CEO (mapa sin contexto, jerga técnica,
+fricción de "Usar mi recibo" escondido):
+
+- **G1** — Mapa satelital Esri + zoom cap minZoom=5 maxZoom=19 + maxBounds
+  bbox MX + scrollWheelZoom on + ScaleControl km. 5 tests.
+- **G2** — Búsqueda de localidad: backend con CSV INEGI embebido
+  (`data/inegi_municipios_2024.csv`, 32 estados + 2078 municipios, 58 con
+  centroide municipal), 3 endpoints `/v1/geo/{states,municipalities,search}`,
+  frontend `LocationSearch` con autocomplete debounced + dropdown a11y.
+  Elimina presets hardcoded. 21 pytest + 4 Vitest.
+- **G3** — Dibujo de área de techo (lazy-loaded leaflet-draw ~35 kB) +
+  cálculo área via @turf/area + heurística 1 kWp ≈ 6 m² (panel 400Wp +
+  separaciones) + botón "Aplicar a Capacidad". 4 Vitest.
+- **G4** — `AzimuthCompass` SVG inline (cero deps) + tooltips HelpCircle
+  en tilt/azimut/capacidad + botón "Optimizar" (tilt=|lat|-5°, azimuth=180°).
+  6 Vitest.
+- **G5** — Reorganización en 3 secciones (Ubicación / Sistema / Consumo)
+  con headings mono uppercase. CTA primary "Usar mi recibo CFE" up-front
+  con descripción. Preview rápido cliente-side "~X kWh/año".
+- **G6** — Validación visual proactiva: si lat/lon fuera de bbox MX,
+  aria-invalid en inputs + toast amber. CI bundle gate: 184→186 kB.
+
+## Sprints F1-F5 previos (2026-05-16)
+- **F1** — bloqueantes #1 (hourly_data zeros → HTTP 501) y #2 (losses_frac)
+  cerrados, deploy LIVE.
+- **F2** — tenacity.retry + timeout=30s en PVGIS-TMY/hourly/OSM. CVEs HIGH
+  Next.js 15.5.15→15.5.18.
+- **F3** — `tools/zero_loss_comparison.py`: Gemini blind spot A REFUTADO.
+- **F4** — `tools/cfe_tariffs_validation.py`: Gemini blind spot B
+  parcialmente confirmado (CFE WAF bloquea scraping).
+- **F5** — SiteNav + shadcn Select/Textarea + touch 44px.
+
+## Métricas finales (cierre Sprint G)
+- **498 Python tests verdes** (era 477, +21 geo localities/endpoints).
+- **63 Vitest verdes** (era 44, +19 LocationMap/Search/AzimuthCompass/solarArea).
+- **Bundle home: 186 kB / 190 kB budget** (margen 4 kB).
+- Lighthouse mobile: a11y=100, bp=100, seo=100 (post fix Label htmlFor).
+- ruff 0 errors, eslint 0 errors.
+- CI 5/5 esperado verde (pending último push G6).
+
+## Resumen Sprint F histórico (en branch main, ya merged)
 - **F1** — bloqueantes #1 (hourly_data zeros → HTTP 501 hasta instrumentar) y
   #2 (losses_frac dead field) cerrados, deploy LIVE.
 - **F2** — resiliencia upstream con tenacity.retry + timeout=30s en PVGIS-TMY,
