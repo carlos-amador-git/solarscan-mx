@@ -134,14 +134,43 @@ export function EstimatorForm() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="lat">{t("fields.lat")}</Label>
-                <Input id="lat" value={lat} onChange={(e) => setLat(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lon">{t("fields.lon")}</Label>
-                <Input id="lon" value={lon} onChange={(e) => setLon(e.target.value)} />
-              </div>
+              {(() => {
+                // Sprint G6: validación visual coordenadas dentro de México.
+                const la = parseFloat(lat);
+                const lo = parseFloat(lon);
+                const mxBbox = la >= 14.5 && la <= 32.7 && lo >= -118.4 && lo <= -86.7;
+                const outOfMx = Number.isFinite(la) && Number.isFinite(lo) && !mxBbox;
+                return (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="lat">{t("fields.lat")}</Label>
+                      <Input
+                        id="lat"
+                        value={lat}
+                        onChange={(e) => setLat(e.target.value)}
+                        aria-invalid={outOfMx || undefined}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="lon">{t("fields.lon")}</Label>
+                      <Input
+                        id="lon"
+                        value={lon}
+                        onChange={(e) => setLon(e.target.value)}
+                        aria-invalid={outOfMx || undefined}
+                      />
+                    </div>
+                    {outOfMx && (
+                      <p
+                        role="alert"
+                        className="col-span-2 -mt-1 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                      >
+                        {t("validation.outOfMexico")}
+                      </p>
+                    )}
+                  </>
+                );
+              })()}
             </div>
 
             <div className="space-y-2">
@@ -280,7 +309,7 @@ export function EstimatorForm() {
                       setAzimuth("180");
                     }}
                   >
-                    <Wand2 className="size-3" />
+                    <Wand2 aria-hidden={true} className="size-3" />
                     {t("optimize.button")}
                   </Button>
                 </div>

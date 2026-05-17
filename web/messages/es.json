@@ -96,6 +96,9 @@
     "preview": {
       "caveat": "Estimación rápida (yield promedio MX). El cálculo real considera tu coordenada exacta y meteorología."
     },
+    "validation": {
+      "outOfMexico": "Coordenadas fuera del territorio mexicano. Ajusta lat/lon o usa la búsqueda de localidad."
+    },
     "financial": {
       "label": "Análisis financiero detallado (NPV / IRR)",
       "show": "Mostrar",

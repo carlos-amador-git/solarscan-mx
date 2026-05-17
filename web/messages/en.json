@@ -96,6 +96,9 @@
     "preview": {
       "caveat": "Quick estimate (MX average yield). The real calculation uses your exact coordinate and weather."
     },
+    "validation": {
+      "outOfMexico": "Coordinates outside Mexico. Adjust lat/lon or use the location search."
+    },
     "financial": {
       "label": "Detailed financial analysis (NPV / IRR)",
       "show": "Show",

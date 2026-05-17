@@ -34,6 +34,59 @@ embedded, accesibilidad de nav, y touch class. Total: 45 Vitest tests.
 
 ---
 
+## 2026-05-17 · Sprint G — UX Overhaul completo (G1-G6)
+
+**Origen:** diagnóstico Gemini (Fricción, Contexto, Jerarquía, Asistencia) +
+observación CEO sobre mapa sin satelital y oportunidad de portar features
+de `agrorentable-geosuite` (búsqueda localidades + dibujo parcelas).
+
+**Decisiones clave:**
+
+1. **Capa satelital sin API key:** Esri World Imagery vía ArcGIS REST
+   (terms permiten uso público con atribución). Alternativa Mapbox requiere
+   token. Default = satelital; usuario puede conmutar a OSM streets.
+
+2. **Cap de zoom + maxBoundsViscosity=1.0:** el mapa NO permite arrastrar
+   fuera de bbox México. minZoom=5 garantiza que México entero cabe en
+   pantalla; maxZoom=19 da detalle de calle/manzana para techos. Razón:
+   evita confusión geográfica y enforce el dominio MX.
+
+3. **CSV INEGI híbrido:** no descargamos shapefile completo (~50 MB).
+   Construimos `data/inegi_municipios_2024.csv` (144 KB) desde
+   `cfe_divisiones_a064_2018.csv` + 42 centroides hardcoded para
+   municipios populosos + fallback al centroide del estado para los
+   demás. Trade-off: municipios pequeños centran en capital del estado
+   y el usuario refina con click — etiqueta visible en UI.
+
+4. **leaflet-draw lazy-loaded:** ~35 kB no van al bundle inicial (que
+   tendría 220+ kB > 190 kB budget). Webpack emite chunks separados via
+   `import()` dentro de `useEffect`. Solo cargan cuando el usuario activa
+   "Dibujar área del techo".
+
+5. **`@base-ui/react` evitado para Select:** mantenemos el Select shadcn
+   nativo de Sprint F5 (envuelve `<select>` HTML). Razón: cero JS extra,
+   accesibilidad gratis del browser, evita ~30 kB de bundle.
+
+6. **Heurística 1 kWp = 6 m²:** documentada visiblemente como heurística.
+   Panel 400Wp moderno 1.95 m² × 2.5 paneles + 22% overhead = ~6 m².
+   Caveat explícito en UI: "un instalador profesional considera orientación,
+   sombras y mantenimiento" — anti-precisión-falsa.
+
+7. **Sticky preview cliente-side:** "~X kWh/año" calculado como
+   `capacity × 1700 kWh/kWp/año` (yield central MX 2024-2025). Etiquetado
+   "Estimación rápida" para evitar conflación con `/estimate` real.
+
+8. **Auto-optimizar:** `tilt = round(|lat| - 5)` (regla NREL hemisferio
+   norte), `azimuth = 180`. Botón ghost size=xs con icono Wand2.
+
+**Métricas finales:** Python 477→498, Vitest 44→63, bundle 184→186 kB
+(margen 4 kB), Lighthouse a11y/bp/seo 100/100/100.
+
+**CI workflow:** añadido trigger `sprint-g-*` (estaba solo en
+`sprint-c-*` / `sprint-implement-*` / `feature/*` / `pendientes-tecnicos-*`).
+
+---
+
 ## 2026-05-16 · Sprint F4 — Gemini blind spot B parcialmente confirmado (CFE WAF)
 
 **Hallazgo:** `app.cfe.mx` devuelve **HTTP 403** a TODO acceso programático
