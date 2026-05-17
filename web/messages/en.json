@@ -82,8 +82,19 @@
     },
     "cfe": {
       "label": "CFE data to compute savings (optional)",
-      "useReceipt": "📄 Use my bill",
+      "useReceipt": "📄 Use my CFE bill",
+      "fastTrackTitle": "📄 Calculate real savings with your CFE bill",
+      "fastTrackBody": "Upload the CFDI XML or capture the kWh of your last billing periods. We auto-detect your tariff and consumption.",
+      "orManual": "Or capture manually",
       "back": "← Back"
+    },
+    "steps": {
+      "location": "1. Location",
+      "system": "2. Solar system",
+      "consumption": "3. CFE consumption (optional)"
+    },
+    "preview": {
+      "caveat": "Quick estimate (MX average yield). The real calculation uses your exact coordinate and weather."
     },
     "financial": {
       "label": "Detailed financial analysis (NPV / IRR)",

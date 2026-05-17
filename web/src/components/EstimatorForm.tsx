@@ -110,7 +110,14 @@ export function EstimatorForm() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-8">
+            <section aria-labelledby="step-1-heading" className="space-y-4">
+              <h3
+                id="step-1-heading"
+                className="border-b pb-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
+              >
+                {t("steps.location")}
+              </h3>
             <div className="space-y-2">
               <Label htmlFor="location-search" className="text-sm">
                 {t("search.label")}
@@ -220,7 +227,15 @@ export function EstimatorForm() {
                 </div>
               )}
             </div>
+            </section>
 
+            <section aria-labelledby="step-2-heading" className="space-y-4">
+              <h3
+                id="step-2-heading"
+                className="border-b pb-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
+              >
+                {t("steps.system")}
+              </h3>
             <div className="space-y-2">
               <Label htmlFor="capacity" className="flex items-center gap-1">
                 {t("fields.capacity")}
@@ -304,74 +319,110 @@ export function EstimatorForm() {
               </div>
             </div>
 
-            <div className="space-y-3 rounded-md border bg-muted/20 p-4">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm">{t("cfe.label")}</Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowUploader((s) => !s)}
-                >
-                  {showUploader ? t("cfe.back") : t("cfe.useReceipt")}
-                </Button>
-              </div>
+            </section>
+
+            <section aria-labelledby="step-3-heading" className="space-y-4">
+              <h3
+                id="step-3-heading"
+                className="border-b pb-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
+              >
+                {t("steps.consumption")}
+              </h3>
+
+              {/* Sprint G5: CTA primary "Usar mi recibo" up-front antes del form manual. */}
               {!showUploader && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <Label htmlFor="tariff" className="text-xs">{t("fields.tariff")}</Label>
-                    <Select
-                      id="tariff"
-                      value={tariff}
-                      onChange={(e) => setTariff(e.target.value)}
-                    >
-                      <option value="">{t("fields.tariffPlaceholder")}</option>
-                      {["1","1A","1B","1C","1D","1E","1F","DAC"].map((cat) => (
-                        <option key={cat} value={cat}>
-                          {t("fields.tariffOption", { category: cat })}
-                        </option>
-                      ))}
-                    </Select>
+                <div className="space-y-2 rounded-md border-2 border-emerald-200 bg-emerald-50/40 p-4">
+                  <p className="font-medium text-emerald-900">
+                    {t("cfe.fastTrackTitle")}
+                  </p>
+                  <p className="text-sm text-emerald-800/80">
+                    {t("cfe.fastTrackBody")}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="default"
+                    onClick={() => setShowUploader(true)}
+                  >
+                    {t("cfe.useReceipt")}
+                  </Button>
+                </div>
+              )}
+
+              {showUploader && (
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowUploader(false)}
+                  >
+                    {t("cfe.back")}
+                  </Button>
+                </div>
+              )}
+
+              {!showUploader && (
+                <div className="space-y-3 rounded-md border bg-muted/20 p-4">
+                  <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                    {t("cfe.orManual")}
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="tariff" className="text-xs">{t("fields.tariff")}</Label>
+                      <Select
+                        id="tariff"
+                        value={tariff}
+                        onChange={(e) => setTariff(e.target.value)}
+                      >
+                        <option value="">{t("fields.tariffPlaceholder")}</option>
+                        {["1","1A","1B","1C","1D","1E","1F","DAC"].map((cat) => (
+                          <option key={cat} value={cat}>
+                            {t("fields.tariffOption", { category: cat })}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="annual" className="text-xs">{t("fields.annual")}</Label>
+                      <Input
+                        id="annual"
+                        type="number"
+                        placeholder={t("fields.annualPlaceholder")}
+                        value={annualKwh}
+                        onChange={(e) => setAnnualKwh(e.target.value)}
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="annual" className="text-xs">{t("fields.annual")}</Label>
-                    <Input
-                      id="annual"
-                      type="number"
-                      placeholder={t("fields.annualPlaceholder")}
-                      value={annualKwh}
-                      onChange={(e) => setAnnualKwh(e.target.value)}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">
+                    {t("financial.label")}
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowFinancial((s) => !s)}
+                    aria-expanded={showFinancial}
+                    aria-controls="financial-form"
+                  >
+                    {showFinancial ? t("financial.hide") : t("financial.show")}
+                  </Button>
+                </div>
+                {showFinancial && (
+                  <div id="financial-form">
+                    <FinancialForm
+                      values={financialState}
+                      onChange={setFinancialState}
                     />
                   </div>
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm">
-                  {t("financial.label")}
-                </Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowFinancial((s) => !s)}
-                  aria-expanded={showFinancial}
-                  aria-controls="financial-form"
-                >
-                  {showFinancial ? t("financial.hide") : t("financial.show")}
-                </Button>
+                )}
               </div>
-              {showFinancial && (
-                <div id="financial-form">
-                  <FinancialForm
-                    values={financialState}
-                    onChange={setFinancialState}
-                  />
-                </div>
-              )}
-            </div>
+            </section>
 
             <Button type="submit" disabled={loading} size="lg" className="w-full">
               {loading ? t("submit.loading") : t("submit.default")}
@@ -395,8 +446,29 @@ export function EstimatorForm() {
 
         {!showUploader && !result && !error && (
           <Card className="border-dashed bg-muted/30">
-            <CardContent className="flex h-full min-h-[16rem] items-center justify-center pt-6 text-sm text-muted-foreground">
-              {t("empty")}
+            <CardContent className="flex h-full min-h-[16rem] flex-col items-center justify-center gap-3 pt-6 text-sm text-muted-foreground">
+              <span>{t("empty")}</span>
+              {(() => {
+                const cap = parseFloat(capacity);
+                // Yield promedio MX (kWh/kWp/año). 1700 es central de 1500-1900.
+                const yieldKwhPerKwp = 1700;
+                if (!Number.isFinite(cap) || cap <= 0) return null;
+                const estKwh = Math.round(cap * yieldKwhPerKwp);
+                return (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="rounded-md border border-emerald-200 bg-emerald-50/60 px-4 py-2 text-center text-sm text-emerald-900"
+                  >
+                    <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                      ~{estKwh.toLocaleString("es-MX")} kWh/año
+                    </div>
+                    <div className="text-xs text-emerald-800/80">
+                      {t("preview.caveat")}
+                    </div>
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
         )}

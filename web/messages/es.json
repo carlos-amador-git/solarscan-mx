@@ -82,8 +82,19 @@
     },
     "cfe": {
       "label": "Datos CFE para calcular ahorro (opcional)",
-      "useReceipt": "📄 Usar mi recibo",
-      "back": "← Volver"
+      "useReceipt": "📄 Usar mi recibo CFE",
+      "back": "← Volver",
+      "fastTrackTitle": "📄 Calcula tu ahorro real con tu recibo CFE",
+      "fastTrackBody": "Sube el XML del CFDI o captura los kWh de tus últimos bimestres. Detectamos automáticamente tu tarifa y consumo.",
+      "orManual": "O captura manual"
+    },
+    "steps": {
+      "location": "1. Ubicación",
+      "system": "2. Sistema solar",
+      "consumption": "3. Consumo CFE (opcional)"
+    },
+    "preview": {
+      "caveat": "Estimación rápida (yield promedio MX). El cálculo real considera tu coordenada exacta y meteorología."
     },
     "financial": {
       "label": "Análisis financiero detallado (NPV / IRR)",
