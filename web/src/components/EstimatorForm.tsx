@@ -71,11 +71,31 @@ export function EstimatorForm() {
   const [result, setResult] = useState<EstimateResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Sprint H3: progressive disclosure. Steps 2 y 3 quedan visibles pero
+  // gated (opacity-40 pointer-events-none) hasta que el usuario interactúe
+  // con el paso previo. Razon Gemini: el wall of fields espanta al usuario
+  // residencial; muestra "lo que viene" sin abrumar.
+  const [locationTouched, setLocationTouched] = useState(false);
+  const [systemTouched, setSystemTouched] = useState(false);
   // Sprint G6: gate visual del preview client-side. Evita hydration mismatch
   // por `toLocaleString("es-MX")` (Node sin ICU completo da fallback distinto
   // al browser). El preview solo se muestra tras hidratación.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  // Sprint H3: si el usuario click en el BackgroundMap (no en el form),
+  // sincronizamos las coords al form y marcamos location como tocada
+  // para desbloquear el paso 2. Sin esto, hacer click directo en el
+  // mapa satelital no avanzaría el wizard.
+  useEffect(() => {
+    if (!mapShell) return;
+    if (mapShell.lat !== lat) setLat(mapShell.lat);
+    if (mapShell.lon !== lon) setLon(mapShell.lon);
+    if (mapShell.lat !== "19.62" || mapShell.lon !== "-99.32") {
+      setLocationTouched(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapShell?.lat, mapShell?.lon]);
 
   function handleReceiptConfirm(ext: CFEReceiptExtraction) {
     if (ext.tariff_category) setTariff(ext.tariff_category);
@@ -139,6 +159,7 @@ export function EstimatorForm() {
                   const lo = r.lon.toFixed(6);
                   setLat(la);
                   setLon(lo);
+                  setLocationTouched(true);
                   // Sprint H2: sincronizar con el shell + fly-to cinematográfico.
                   // El zoom 17 acerca al techo sin sobrepasar el max=19.
                   // state_fallback queda en 13 para que el usuario vea la zona.
@@ -171,6 +192,7 @@ export function EstimatorForm() {
                         onChange={(e) => {
                           setLat(e.target.value);
                           mapShell?.setLat(e.target.value);
+                          setLocationTouched(true);
                         }}
                         aria-invalid={outOfMx || undefined}
                       />
@@ -183,6 +205,7 @@ export function EstimatorForm() {
                         onChange={(e) => {
                           setLon(e.target.value);
                           mapShell?.setLon(e.target.value);
+                          setLocationTouched(true);
                         }}
                         aria-invalid={outOfMx || undefined}
                       />
@@ -222,6 +245,7 @@ export function EstimatorForm() {
                     onLocationChange={(la, lo) => {
                       setLat(la.toFixed(6));
                       setLon(lo.toFixed(6));
+                      setLocationTouched(true);
                     }}
                     drawingEnabled={drawingEnabled}
                     onPolygonComplete={(area_m2) => {
@@ -285,13 +309,32 @@ export function EstimatorForm() {
             </div>
             </section>
 
-            <section aria-labelledby="step-2-heading" className="space-y-4">
-              <h3
-                id="step-2-heading"
-                className="border-b pb-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
-              >
-                {t("steps.system")}
-              </h3>
+            <section
+              aria-labelledby="step-2-heading"
+              aria-disabled={!locationTouched || undefined}
+              className={
+                "space-y-4 transition-opacity duration-300 " +
+                (locationTouched
+                  ? "opacity-100"
+                  : "pointer-events-none select-none opacity-40")
+              }
+            >
+              <div className="flex items-center justify-between border-b pb-2">
+                <h3
+                  id="step-2-heading"
+                  className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
+                >
+                  {t("steps.system")}
+                </h3>
+                {!locationTouched && (
+                  <span
+                    className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground"
+                    aria-hidden="true"
+                  >
+                    ↑ ubica tu casa primero
+                  </span>
+                )}
+              </div>
             <div className="space-y-2">
               <Label htmlFor="capacity" className="flex items-center gap-1">
                 {t("fields.capacity")}
@@ -307,7 +350,10 @@ export function EstimatorForm() {
                 type="number"
                 step="0.5"
                 value={capacity}
-                onChange={(e) => setCapacity(e.target.value)}
+                onChange={(e) => {
+                  setCapacity(e.target.value);
+                  setSystemTouched(true);
+                }}
               />
             </div>
 
@@ -344,7 +390,10 @@ export function EstimatorForm() {
                   id="tilt"
                   type="number"
                   value={tilt}
-                  onChange={(e) => setTilt(e.target.value)}
+                  onChange={(e) => {
+                    setTilt(e.target.value);
+                    setSystemTouched(true);
+                  }}
                 />
               </div>
               <div className="space-y-2">
@@ -365,6 +414,7 @@ export function EstimatorForm() {
                     onChange={(e) => {
                       setAzimuth(e.target.value);
                       mapShell?.setAzimuth(e.target.value);
+                      setSystemTouched(true);
                     }}
                     className="flex-1"
                   />
@@ -374,6 +424,7 @@ export function EstimatorForm() {
                       const v = String(deg);
                       setAzimuth(v);
                       mapShell?.setAzimuth(v);
+                      setSystemTouched(true);
                     }}
                     size={64}
                     className="shrink-0"
@@ -384,13 +435,32 @@ export function EstimatorForm() {
 
             </section>
 
-            <section aria-labelledby="step-3-heading" className="space-y-4">
-              <h3
-                id="step-3-heading"
-                className="border-b pb-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
-              >
-                {t("steps.consumption")}
-              </h3>
+            <section
+              aria-labelledby="step-3-heading"
+              aria-disabled={!systemTouched || undefined}
+              className={
+                "space-y-4 transition-opacity duration-300 " +
+                (systemTouched
+                  ? "opacity-100"
+                  : "pointer-events-none select-none opacity-40")
+              }
+            >
+              <div className="flex items-center justify-between border-b pb-2">
+                <h3
+                  id="step-3-heading"
+                  className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
+                >
+                  {t("steps.consumption")}
+                </h3>
+                {!systemTouched && (
+                  <span
+                    className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground"
+                    aria-hidden="true"
+                  >
+                    ↑ define el sistema primero
+                  </span>
+                )}
+              </div>
 
               {/* Sprint G5: CTA primary "Usar mi recibo" up-front antes del form manual. */}
               {!showUploader && (
