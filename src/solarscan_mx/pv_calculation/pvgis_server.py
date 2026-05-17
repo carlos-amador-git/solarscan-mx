@@ -16,6 +16,7 @@ Diferencia conceptual:
 from __future__ import annotations
 
 from .pvwatts_chain import AnnualResult, SystemSpec
+from .upstream_resilience import upstream_retry
 
 
 def simulate_annual_pvgis_server(
@@ -43,18 +44,23 @@ def simulate_annual_pvgis_server(
     # pvlib (180=S) → PVGIS (0=S). Resta y normaliza a [-180, 180].
     pvgis_azimuth = ((system.azimuth_deg - 180) + 180) % 360 - 180
 
-    df, _meta = get_pvgis_hourly(
-        latitude=lat,
-        longitude=lon,
-        start=year,
-        end=year,
-        pvcalculation=True,
-        peakpower=system.capacity_kw,
-        loss=system.losses_frac * 100,
-        surface_tilt=system.tilt_deg,
-        surface_azimuth=pvgis_azimuth,
-        map_variables=True,
-    )
+    @upstream_retry("pvgis_hourly")
+    def _fetch():
+        return get_pvgis_hourly(
+            latitude=lat,
+            longitude=lon,
+            start=year,
+            end=year,
+            pvcalculation=True,
+            peakpower=system.capacity_kw,
+            loss=system.losses_frac * 100,
+            surface_tilt=system.tilt_deg,
+            surface_azimuth=pvgis_azimuth,
+            map_variables=True,
+            timeout=30,
+        )
+
+    df, _meta = _fetch()
 
     annual_kwh = float(df["P"].sum() / 1000.0)
     specific_yield = annual_kwh / system.capacity_kw

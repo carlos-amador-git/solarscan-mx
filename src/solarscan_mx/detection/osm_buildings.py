@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ..pv_calculation.upstream_resilience import upstream_retry
 from .bbox import BoundingBox
 from .geo_validation import validate_bbox_in_mexico
 
@@ -38,12 +39,16 @@ def fetch_buildings(bbox: BoundingBox, validate_mexico: bool = True) -> gpd.GeoD
 
     import osmnx as ox
 
-    # OSMnx 2.x: features_from_bbox usa firma posicional (north, south, east, west)
-    # pero acepta tuple bbox=(left, bottom, right, top) en versiones recientes.
-    gdf = ox.features_from_bbox(
-        bbox=(bbox.west, bbox.south, bbox.east, bbox.north),
-        tags=BUILDING_TAGS,
-    )
+    @upstream_retry("overpass_osm")
+    def _fetch():
+        # OSMnx 2.x: features_from_bbox usa firma posicional (north, south, east, west)
+        # pero acepta tuple bbox=(left, bottom, right, top) en versiones recientes.
+        return ox.features_from_bbox(
+            bbox=(bbox.west, bbox.south, bbox.east, bbox.north),
+            tags=BUILDING_TAGS,
+        )
+
+    gdf = _fetch()
 
     if gdf.empty:
         raise RuntimeError(

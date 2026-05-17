@@ -11,6 +11,8 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from .upstream_resilience import upstream_retry
+
 if TYPE_CHECKING:
     import pandas as pd
 
@@ -48,7 +50,14 @@ def get_tmy(
     if cache_file.exists() and not force_refresh:
         return pd.read_parquet(cache_file)
 
-    # PVGIS API: TMY horario, formato JSON, mapping pvlib (ghi/dni/dhi).
-    tmy, _meta = get_pvgis_tmy(latitude=lat, longitude=lon, map_variables=True)
+    @upstream_retry("pvgis_tmy")
+    def _fetch():
+        # PVGIS API: TMY horario, formato JSON, mapping pvlib (ghi/dni/dhi).
+        # `timeout=30` propaga al requests.get interno de pvlib.iotools.
+        return get_pvgis_tmy(
+            latitude=lat, longitude=lon, map_variables=True, timeout=30
+        )
+
+    tmy, _meta = _fetch()
     tmy.to_parquet(cache_file)
     return tmy
