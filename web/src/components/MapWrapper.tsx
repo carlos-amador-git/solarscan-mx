@@ -28,6 +28,8 @@ type Props = {
   drawingEnabled?: boolean;
   onPolygonComplete?: (areaM2: number, geometry: GeoJSON.Polygon) => void;
   onPolygonClear?: () => void;
+  registerFlyTo?: (fn: (lat: number, lon: number, zoom?: number) => void) => void;
+  height?: number | "fullbleed";
 };
 
 export function MapWrapper(props: Props) {

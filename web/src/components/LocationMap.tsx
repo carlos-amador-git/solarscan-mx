@@ -34,6 +34,7 @@ import {
   Marker,
   ScaleControl,
   TileLayer,
+  useMap,
   useMapEvents,
 } from "react-leaflet";
 import L from "leaflet";
@@ -73,6 +74,10 @@ type Props = {
   onPolygonComplete?: (areaM2: number, geometry: GeoJSON.Polygon) => void;
   /** Sprint G3: invocado cuando el usuario elimina el polígono. */
   onPolygonClear?: () => void;
+  /** Sprint H1: registrar fn flyTo en el shell para que LocationSearch lo invoque. */
+  registerFlyTo?: (fn: (lat: number, lon: number, zoom?: number) => void) => void;
+  /** Sprint H1: altura del contenedor. Default 320px, "fullbleed" usa 100%. */
+  height?: number | "fullbleed";
 };
 
 function ClickHandler({
@@ -94,6 +99,21 @@ function MarkerWithRefresh({ lat, lon }: Pick<Props, "lat" | "lon">) {
   return <Marker position={[lat, lon]} icon={DEFAULT_ICON} />;
 }
 
+function FlyToRegistrar({
+  register,
+}: {
+  register?: (fn: (lat: number, lon: number, zoom?: number) => void) => void;
+}) {
+  const map = useMap();
+  useEffect(() => {
+    if (!register) return;
+    register((lat: number, lon: number, zoom?: number) => {
+      map.flyTo([lat, lon], zoom ?? 18, { animate: true, duration: 1.4 });
+    });
+  }, [map, register]);
+  return null;
+}
+
 export default function LocationMap({
   lat,
   lon,
@@ -101,13 +121,25 @@ export default function LocationMap({
   drawingEnabled = false,
   onPolygonComplete,
   onPolygonClear,
+  registerFlyTo,
+  height = 320,
 }: Props) {
   // Default satelital: el usuario necesita ver su techo, no calles abstractas.
   // El toggle de capas está en la esquina superior derecha (LayersControl).
   const [defaultLayer] = useState<"satellite" | "streets">("satellite");
 
+  const containerStyle: React.CSSProperties =
+    height === "fullbleed"
+      ? { height: "100%", width: "100%" }
+      : { height };
+
+  const wrapperClass =
+    height === "fullbleed"
+      ? "h-full w-full"
+      : "overflow-hidden rounded-md border";
+
   return (
-    <div className="overflow-hidden rounded-md border" style={{ height: 320 }}>
+    <div className={wrapperClass} style={containerStyle}>
       <MapContainer
         center={[lat, lon]}
         zoom={13}
@@ -143,6 +175,7 @@ export default function LocationMap({
         <ScaleControl position="bottomleft" imperial={false} />
         <MarkerWithRefresh key={`${lat}-${lon}`} lat={lat} lon={lon} />
         <ClickHandler onLocationChange={onLocationChange} />
+        <FlyToRegistrar register={registerFlyTo} />
         {drawingEnabled && onPolygonComplete && (
           <DrawLayer
             onPolygonComplete={onPolygonComplete}

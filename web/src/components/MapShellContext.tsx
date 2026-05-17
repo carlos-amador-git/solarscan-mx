@@ -1,0 +1,72 @@
+"use client";
+
+/**
+ * MapShellContext — Sprint H1.
+ *
+ * Comparte el estado de la ubicación (lat, lon, action handlers) entre
+ * el LocationMap full-bleed que vive en el shell y la EstimatorForm que
+ * vive en el panel flotante. Sin esto, tendríamos dos mapas
+ * independientes (el del shell + el viejo dentro del form) o tendríamos
+ * que pasar drilling props a 5 niveles.
+ *
+ * Para Sprint H2 (fly-to cinematográfico) el shell expondrá también
+ * un `mapRef` que apunte al Leaflet Map para llamar `map.flyTo()`.
+ */
+import { createContext, useCallback, useContext, useState } from "react";
+
+type MapShellState = {
+  lat: string;
+  lon: string;
+  setLat: (v: string) => void;
+  setLon: (v: string) => void;
+  /** Centra el mapa con animación. Lo registra el LocationMap. */
+  flyTo: ((lat: number, lon: number, zoom?: number) => void) | null;
+  setFlyTo: (fn: (lat: number, lon: number, zoom?: number) => void) => void;
+  /** Azimuth para dibujar la flecha sobre el mapa (Sprint H2). */
+  azimuth: string;
+  setAzimuth: (v: string) => void;
+};
+
+const MapShellCtx = createContext<MapShellState | null>(null);
+
+export function useMapShell(): MapShellState {
+  const ctx = useContext(MapShellCtx);
+  if (!ctx) {
+    throw new Error("useMapShell debe usarse dentro de <MapShellProvider>");
+  }
+  return ctx;
+}
+
+export function MapShellProvider({
+  initialLat = "19.62",
+  initialLon = "-99.32",
+  initialAzimuth = "180",
+  children,
+}: {
+  initialLat?: string;
+  initialLon?: string;
+  initialAzimuth?: string;
+  children: React.ReactNode;
+}) {
+  const [lat, setLat] = useState(initialLat);
+  const [lon, setLon] = useState(initialLon);
+  const [azimuth, setAzimuth] = useState(initialAzimuth);
+  const [flyTo, setFlyToState] = useState<MapShellState["flyTo"]>(null);
+
+  const setFlyTo = useCallback(
+    (fn: (lat: number, lon: number, zoom?: number) => void) => {
+      // Usamos setState con función para forzar React a guardar la
+      // función (sin función, useState la INVOCA).
+      setFlyToState(() => fn);
+    },
+    [],
+  );
+
+  return (
+    <MapShellCtx.Provider
+      value={{ lat, lon, setLat, setLon, flyTo, setFlyTo, azimuth, setAzimuth }}
+    >
+      {children}
+    </MapShellCtx.Provider>
+  );
+}
