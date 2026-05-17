@@ -129,6 +129,127 @@ MUNI_CENTROIDS: dict[tuple[str, str], tuple[float, float]] = {
     ("02", "Tijuana"): (32.5149, -117.0382),
     ("02", "Mexicali"): (32.6245, -115.4523),
     ("02", "Ensenada"): (31.8667, -116.6000),
+    # Chihuahua (Sprint H6 expansion)
+    ("08", "Juárez"): (31.7333, -106.4869),  # Ciudad Juárez
+    ("08", "Chihuahua"): (28.6353, -106.0889),
+    ("08", "Delicias"): (28.1900, -105.4694),
+    ("08", "Cuauhtémoc"): (28.4053, -106.8689),
+    ("08", "Hidalgo del Parral"): (26.9319, -105.6664),
+    # Durango (Sprint H6)
+    ("10", "Durango"): (24.0277, -104.6532),
+    ("10", "Gómez Palacio"): (25.5683, -103.4969),
+    ("10", "Lerdo"): (25.5378, -103.5306),
+    ("10", "Santiago Papasquiaro"): (25.0419, -105.4203),
+    # Guanajuato (Sprint H6)
+    ("11", "León"): (21.1250, -101.6864),
+    ("11", "Irapuato"): (20.6747, -101.3556),
+    ("11", "Celaya"): (20.5292, -100.8158),
+    ("11", "Guanajuato"): (21.0190, -101.2574),
+    ("11", "Salamanca"): (20.5733, -101.1933),
+    ("11", "San Miguel de Allende"): (20.9144, -100.7458),
+    # Estado de México adicional (Sprint H6)
+    ("15", "Chimalhuacán"): (19.4150, -98.9528),
+    ("15", "Chalco"): (19.2647, -98.8989),
+    ("15", "Coacalco de Berriozábal"): (19.6353, -99.1003),
+    ("15", "Cuautitlán"): (19.6722, -99.1786),
+    ("15", "Ixtapaluca"): (19.3175, -98.8819),
+    ("15", "La Paz"): (19.3625, -98.9494),
+    ("15", "Tecámac"): (19.7142, -99.0431),
+    ("15", "Texcoco"): (19.5028, -98.8825),
+    ("15", "Tultitlán"): (19.6450, -99.1664),
+    ("15", "Valle de Chalco Solidaridad"): (19.2939, -98.9094),
+    # San Luis Potosí (Sprint H6)
+    ("24", "San Luis Potosí"): (22.1565, -100.9855),
+    ("24", "Soledad de Graciano Sánchez"): (22.1828, -100.9367),
+    ("24", "Ciudad Valles"): (21.9981, -99.0153),
+    ("24", "Matehuala"): (23.6541, -100.6378),
+    # Sinaloa (Sprint H6)
+    ("25", "Culiacán"): (24.8091, -107.3940),
+    ("25", "Mazatlán"): (23.2494, -106.4111),
+    ("25", "Ahome"): (25.9180, -109.0489),  # Los Mochis
+    ("25", "Guasave"): (25.5681, -108.4717),
+    # Sonora adicional (Sprint H6)
+    ("26", "Nogales"): (31.3097, -110.9436),
+    ("26", "Navojoa"): (27.0717, -109.4422),
+    ("26", "Guaymas"): (27.9181, -110.9011),
+    ("26", "Agua Prieta"): (31.3253, -109.5494),
+    # Veracruz (Sprint H6)
+    ("30", "Veracruz"): (19.1738, -96.1342),
+    ("30", "Xalapa"): (19.5438, -96.9103),
+    ("30", "Coatzacoalcos"): (18.1500, -94.4500),
+    ("30", "Poza Rica de Hidalgo"): (20.5333, -97.4500),
+    ("30", "Orizaba"): (18.8497, -97.0992),
+    ("30", "Córdoba"): (18.8839, -96.9347),
+    # Tamaulipas (Sprint H6)
+    ("28", "Reynosa"): (26.0922, -98.2778),
+    ("28", "Matamoros"): (25.8800, -97.5044),
+    ("28", "Nuevo Laredo"): (27.4861, -99.5072),
+    ("28", "Tampico"): (22.2553, -97.8686),
+    ("28", "Victoria"): (23.7369, -99.1411),  # Ciudad Victoria
+    # Coahuila adicional (Sprint H6)
+    ("05", "Monclova"): (26.9100, -101.4225),
+    ("05", "Piedras Negras"): (28.6919, -100.5236),
+    ("05", "Acuña"): (29.3225, -100.9508),
+    # Jalisco adicional (Sprint H6)
+    ("14", "Puerto Vallarta"): (20.6534, -105.2253),
+    ("14", "Tepatitlán de Morelos"): (20.8147, -102.7613),
+    ("14", "Lagos de Moreno"): (21.3567, -101.9270),
+    # Michoacán (Sprint H6)
+    ("16", "Morelia"): (19.7008, -101.1846),
+    ("16", "Uruapan"): (19.4108, -102.0517),
+    ("16", "Zamora"): (19.9847, -102.2864),
+    ("16", "Lázaro Cárdenas"): (17.9583, -102.2003),
+    # Hidalgo (Sprint H6)
+    ("13", "Pachuca de Soto"): (20.1011, -98.7592),
+    ("13", "Tulancingo de Bravo"): (20.0837, -98.3589),
+    ("13", "Tula de Allende"): (20.0539, -99.3411),
+    # Tabasco (Sprint H6)
+    ("27", "Centro"): (17.9892, -92.9281),  # Villahermosa
+    # Querétaro adicional (Sprint H6)
+    ("22", "San Juan del Río"): (20.3833, -100.0000),
+    ("22", "El Marqués"): (20.6736, -100.2719),
+    # Chiapas (Sprint H6)
+    ("07", "Tuxtla Gutiérrez"): (16.7569, -93.1292),
+    ("07", "Tapachula"): (14.9036, -92.2611),
+    ("07", "San Cristóbal de las Casas"): (16.7372, -92.6378),
+    # Zacatecas (Sprint H6)
+    ("32", "Zacatecas"): (22.7709, -102.5832),
+    ("32", "Fresnillo"): (23.1755, -102.8728),
+    ("32", "Guadalupe"): (22.7475, -102.5181),
+    # Guerrero (Sprint H6)
+    ("12", "Acapulco de Juárez"): (16.8638, -99.8826),
+    ("12", "Chilpancingo de los Bravo"): (17.5506, -99.5040),
+    ("12", "Iguala de la Independencia"): (18.3429, -99.5403),
+    # Nayarit (Sprint H6)
+    ("18", "Tepic"): (21.5039, -104.8956),
+    ("18", "Bahía de Banderas"): (20.7461, -105.3464),
+    # Morelos (Sprint H6)
+    ("17", "Cuernavaca"): (18.9244, -99.2210),
+    ("17", "Cuautla"): (18.8164, -98.9508),
+    ("17", "Jiutepec"): (18.8825, -99.1739),
+    # Quintana Roo adicional (Sprint H6, Benito Juárez ya es Cancún)
+    ("23", "Othón P. Blanco"): (18.5036, -88.3056),  # Chetumal
+    ("23", "Cozumel"): (20.5108, -86.9458),
+    # Puebla adicional (Sprint H6)
+    ("21", "Tehuacán"): (18.4619, -97.3925),
+    ("21", "San Pedro Cholula"): (19.0639, -98.3036),
+    ("21", "Atlixco"): (18.9061, -98.4344),
+    # Yucatán adicional (Sprint H6)
+    ("31", "Valladolid"): (20.6892, -88.2017),
+    ("31", "Progreso"): (21.2814, -89.6661),
+    # Tlaxcala (Sprint H6)
+    ("29", "Tlaxcala"): (19.3139, -98.2404),
+    ("29", "Apizaco"): (19.4150, -98.1383),
+    # Oaxaca adicional (Sprint H6)
+    ("20", "Salina Cruz"): (16.1731, -95.1981),
+    ("20", "Juchitán de Zaragoza"): (16.4361, -95.0203),
+    # Campeche (Sprint H6)
+    ("04", "Campeche"): (19.8302, -90.5349),
+    ("04", "Carmen"): (18.6428, -91.8225),  # Ciudad del Carmen
+    # BCS (Sprint H6)
+    ("03", "La Paz"): (24.1426, -110.3128),
+    ("03", "Los Cabos"): (22.8905, -109.9167),
+    ("03", "Loreto"): (26.0119, -111.3486),
     # Querétaro
     ("22", "Querétaro"): (20.5888, -100.3899),
     # Aguascalientes

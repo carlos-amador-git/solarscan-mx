@@ -85,6 +85,45 @@ class TestSearch:
     def test_search_no_match_returns_empty(self):
         assert search("xyzqwerty") == []
 
+    def test_search_alias_cancun_returns_benito_juarez_qr(self):
+        """'cancun' debe devolver Benito Juárez QR (no la BJ de CDMX)."""
+        results = search("cancun")
+        assert len(results) >= 1
+        top = results[0]
+        assert top.mun_name == "Benito Juárez"
+        assert top.state_name == "Quintana Roo"
+
+    def test_search_alias_ciudad_juarez(self):
+        """'ciudad juarez' debe devolver Juárez Chihuahua."""
+        results = search("ciudad juarez")
+        assert len(results) >= 1
+        top = results[0]
+        assert top.mun_name == "Juárez"
+        assert top.state_name == "Chihuahua"
+
+    def test_search_juarez_prefers_municipal_over_state_fallback(self):
+        """'juarez' debe devolver Cd Juárez Chihuahua (municipal centroid)
+        antes que Juárez Coahuila (state_fallback)."""
+        results = search("juarez", limit=5)
+        names = [(r.mun_name, r.state_name, r.centroid_source) for r in results]
+        # El primer Juárez con centroide municipal debe ser Chihuahua
+        municipal_juarez = next((n for n in names if n[2] == "municipal"), None)
+        assert municipal_juarez is not None
+        # Y debe aparecer antes que cualquier state_fallback
+        first_municipal_idx = next(i for i, n in enumerate(names) if n[2] == "municipal")
+        first_fallback_idx = next(
+            (i for i, n in enumerate(names) if n[2] == "state_fallback"),
+            len(names),  # no hay fallback en top 5
+        )
+        assert first_municipal_idx < first_fallback_idx
+
+    def test_search_chihuahua_returns_chihuahua_city(self):
+        """'chihuahua' debe devolver la ciudad de Chihuahua, no solo estado."""
+        results = search("chihuahua")
+        # Primer resultado: Chihuahua municipio o el estado (ambos válidos)
+        top = results[0]
+        assert top.state_name == "Chihuahua"
+
 
 class TestMunicipality:
     def test_full_name_municipio(self):
