@@ -3,7 +3,7 @@
 **Audit full:** `.context/AUDIT-FULL-2026-05-16.md` · score 79/100 · 2 bloqueantes P0 ya cerrados (F1)
 
 ## Resumen
-Sprints F1-F3 cerrados de forma autónoma sobre `main` después del /audit-full:
+Sprints F1-F4 cerrados de forma autónoma sobre `main` después del /audit-full:
 - **F1** — bloqueantes #1 (hourly_data zeros → HTTP 501 hasta instrumentar) y
   #2 (losses_frac dead field) cerrados, deploy LIVE.
 - **F2** — resiliencia upstream con tenacity.retry + timeout=30s en PVGIS-TMY,
@@ -12,8 +12,15 @@ Sprints F1-F3 cerrados de forma autónoma sobre `main` después del /audit-full:
   Bias persiste en zero-loss ~idéntico (Δ +1.1-1.4% por pérdidas, no doble
   contabilidad). El gap +13-33% es upstream en irradiancia/T_cell. Va al
   experto PV (P0.3 sigue activo).
+- **F4** — `tools/cfe_tariffs_validation.py`: Gemini blind spot B **parcialmente
+  confirmado**. app.cfe.mx devuelve 403 a TODO acceso programático (WAF/bot
+  challenge). NO podemos detectar drift automáticamente — dataset depende de
+  re-scrape manual. Validación interna del JSON actual: 0 errors, 0 warnings,
+  frescura OK (20 días desde scrape 2026-04-27). Procedimiento de actualización
+  manual documentado. 5 tests nuevos.
 
 CI bundle gate alineado de 180→190 kB tras Sprint C C-i18n (+13 kB).
+**Tests: 477 Python verdes** (era 466) tras F1-F4.
 
 ## Done — Sprint E "Expert Evaluation Landing" 2026-05-16
 

@@ -5,6 +5,38 @@ Solo entran aquí decisiones que impactan más de un módulo o que cierran un de
 
 ---
 
+## 2026-05-16 · Sprint F4 — Gemini blind spot B parcialmente confirmado (CFE WAF)
+
+**Hallazgo:** `app.cfe.mx` devuelve **HTTP 403** a TODO acceso programático
+(probado con Python `requests` con UA browser + `Accept-Language: es-MX`, y
+con `ctx_fetch_and_index`). El portal tiene WAF/bot challenge — el único
+canal de scrape posible es navegador real, posiblemente autenticado.
+
+**Implicación:** no existe forma automática de detectar drift de tarifas.
+El dataset `data/cfe_tariffs_*.json` depende de re-scrape manual mensual.
+Esto **NO refuta** la posibilidad de obsolescencia, sino que **confirma el
+riesgo estructural**.
+
+**Decisión:** mantener el flujo manual + instrumentar `tools/cfe_tariffs_validation.py`
+con 4 capas de validación interna que SÍ se pueden automatizar:
+1. **Estructura** — claves obligatorias, IVA, currency.
+2. **Cobertura** — 8 categorías (1, 1A-1F, DAC) × 6 regiones DAC.
+3. **Sanity** — precios en rango [0.4, 9.0] MXN/kWh, monotonía ascendente.
+4. **Round-trip** — `TariffLoader.build_schedule` no falla para ninguna
+   categoría × temporada.
+
+Y un **freshness gate**: ✅ ≤30 días, 🟡 30-60 días, 🔴 >60 días desde scrape.
+
+**Procedimiento de re-scrape manual** documentado en
+`.context/CFE-TARIFFS-VALIDATION.md`. Recomendaciones de hardening futuro
+(CRE/DOF PDF como mirror, alerta CI semanal en freshness, persistencia
+histórica) registradas pero no ejecutadas — fuera del scope F4.
+
+5 tests nuevos (`test_cfe_tariffs_validation.py`) cubren los 4 ejes +
+detección de regresión en cada uno. Total Python tests: 477 (era 472).
+
+---
+
 ## 2026-05-16 · Sprint F3 — Gemini blind spot A refutado (zero-loss)
 
 **Decisión:** descartar la hipótesis de doble contabilidad de pérdidas como

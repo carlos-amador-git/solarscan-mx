@@ -1,0 +1,22 @@
+{
+  "dataset_path": "data/cfe_tariffs_2026_abril.json",
+  "scraped_at": "2026-04-27",
+  "dataset_month": "abril",
+  "dataset_year": 2026,
+  "days_since_scraped": 20,
+  "freshness_status": "ok",
+  "summary": {
+    "total_issues": 0,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0,
+    "freshness_status": "ok",
+    "days_since_scraped": 20
+  },
+  "issues": {
+    "structural": [],
+    "coverage": [],
+    "sanity": [],
+    "roundtrip": []
+  }
+}
