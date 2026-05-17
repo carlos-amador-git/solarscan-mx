@@ -61,8 +61,15 @@
       "label": "Mapa interactivo",
       "show": "Elegir en mapa",
       "hide": "← Ocultar mapa",
-      "help": "Click en el mapa para fijar la ubicación. OSM & CC-BY-SA.",
+      "help": "Click en el mapa para fijar la ubicación. Satélite & calles disponibles.",
       "loading": "Cargando mapa…"
+    },
+    "draw": {
+      "start": "Dibujar área del techo",
+      "close": "Cerrar herramientas de dibujo",
+      "recommendation": "{area} m² dibujados ≈ {panels} paneles ≈ {kwp} kWp",
+      "caveat": "Heurística: 1 kWp ≈ 6 m² (panel 400Wp + separaciones). Un instalador profesional considera orientación, sombras y pasillo de mantenimiento.",
+      "apply": "Aplicar a la capacidad"
     },
     "cfe": {
       "label": "Datos CFE para calcular ahorro (opcional)",

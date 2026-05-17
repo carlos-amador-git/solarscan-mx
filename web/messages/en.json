@@ -61,8 +61,15 @@
       "label": "Interactive map",
       "show": "Pick on map",
       "hide": "← Hide map",
-      "help": "Click on the map to set the location. OSM & CC-BY-SA.",
+      "help": "Click on the map to set the location. Satellite & streets available.",
       "loading": "Loading map…"
+    },
+    "draw": {
+      "start": "Draw roof area",
+      "close": "Close drawing tools",
+      "recommendation": "{area} m² drawn ≈ {panels} panels ≈ {kwp} kWp",
+      "caveat": "Heuristic: 1 kWp ≈ 6 m² (400Wp panel + spacing). A professional installer considers orientation, shading, and maintenance corridors.",
+      "apply": "Apply to capacity"
     },
     "cfe": {
       "label": "CFE data to compute savings (optional)",

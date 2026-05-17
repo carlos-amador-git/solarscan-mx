@@ -27,6 +27,7 @@
  *     Política: https://www.esri.com/en-us/legal/terms/data-attributions
  */
 import "leaflet/dist/leaflet.css";
+import dynamic from "next/dynamic";
 import {
   LayersControl,
   MapContainer,
@@ -37,6 +38,9 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import { useEffect, useState } from "react";
+
+// DrawLayer importa leaflet-draw (~35 kB) — lazy, solo cuando draw=true.
+const DrawLayer = dynamic(() => import("./DrawLayer"), { ssr: false });
 
 // Workaround Leaflet+webpack: el default marker icon usa rutas relativas que
 // no resuelve Next.js. Servimos los 3 PNG desde public/leaflet/ (self-hosted
@@ -63,6 +67,12 @@ type Props = {
   lat: number;
   lon: number;
   onLocationChange: (lat: number, lon: number) => void;
+  /** Sprint G3: activa leaflet-draw para que el usuario marque el polígono del techo. */
+  drawingEnabled?: boolean;
+  /** Sprint G3: invocado cuando el usuario completa un polígono. */
+  onPolygonComplete?: (areaM2: number, geometry: GeoJSON.Polygon) => void;
+  /** Sprint G3: invocado cuando el usuario elimina el polígono. */
+  onPolygonClear?: () => void;
 };
 
 function ClickHandler({
@@ -84,7 +94,14 @@ function MarkerWithRefresh({ lat, lon }: Pick<Props, "lat" | "lon">) {
   return <Marker position={[lat, lon]} icon={DEFAULT_ICON} />;
 }
 
-export default function LocationMap({ lat, lon, onLocationChange }: Props) {
+export default function LocationMap({
+  lat,
+  lon,
+  onLocationChange,
+  drawingEnabled = false,
+  onPolygonComplete,
+  onPolygonClear,
+}: Props) {
   // Default satelital: el usuario necesita ver su techo, no calles abstractas.
   // El toggle de capas está en la esquina superior derecha (LayersControl).
   const [defaultLayer] = useState<"satellite" | "streets">("satellite");
@@ -126,6 +143,12 @@ export default function LocationMap({ lat, lon, onLocationChange }: Props) {
         <ScaleControl position="bottomleft" imperial={false} />
         <MarkerWithRefresh key={`${lat}-${lon}`} lat={lat} lon={lon} />
         <ClickHandler onLocationChange={onLocationChange} />
+        {drawingEnabled && onPolygonComplete && (
+          <DrawLayer
+            onPolygonComplete={onPolygonComplete}
+            onPolygonClear={onPolygonClear}
+          />
+        )}
       </MapContainer>
     </div>
   );

@@ -25,9 +25,11 @@ type Props = {
   onSelect: (result: GeoSearchResult) => void;
   placeholder?: string;
   ariaLabel?: string;
+  /** id del input — para asociar un <Label htmlFor> externo (a11y). */
+  id?: string;
 };
 
-export function LocationSearch({ onSelect, placeholder, ariaLabel }: Props) {
+export function LocationSearch({ onSelect, placeholder, ariaLabel, id }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeoSearchResult[]>([]);
   const [open, setOpen] = useState(false);
@@ -71,12 +73,13 @@ export function LocationSearch({ onSelect, placeholder, ariaLabel }: Props) {
   return (
     <div className="relative">
       <Input
+        id={id}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onFocus={() => results.length > 0 && setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder={placeholder ?? "Busca por municipio o estado…"}
-        aria-label={ariaLabel ?? "Buscar localidad"}
+        aria-label={id ? undefined : (ariaLabel ?? "Buscar localidad")}
         aria-autocomplete="list"
         aria-controls="location-search-listbox"
         aria-expanded={open}

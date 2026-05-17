@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { type CFEReceiptExtraction, postEstimate, type EstimateResponse } from "@/lib/api";
 import { EstimateDisclaimer } from "./EstimateDisclaimer";
 import { LocationSearch } from "./LocationSearch";
+import { recommendFromArea } from "@/lib/solarArea";
 import {
   DEFAULT_FINANCIAL_STATE,
   type FinancialFormState,
@@ -50,6 +51,12 @@ export function EstimatorForm() {
   const [annualKwh, setAnnualKwh] = useState("");
   const [showUploader, setShowUploader] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [drawingEnabled, setDrawingEnabled] = useState(false);
+  const [areaRecommendation, setAreaRecommendation] = useState<{
+    area_m2: number;
+    panels: number;
+    kwp: number;
+  } | null>(null);
   const [showFinancial, setShowFinancial] = useState(false);
   const [financialState, setFinancialState] = useState<FinancialFormState>(
     DEFAULT_FINANCIAL_STATE,
@@ -103,8 +110,11 @@ export function EstimatorForm() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label className="text-sm">{t("search.label")}</Label>
+              <Label htmlFor="location-search" className="text-sm">
+                {t("search.label")}
+              </Label>
               <LocationSearch
+                id="location-search"
                 onSelect={(r) => {
                   setLat(r.lat.toFixed(6));
                   setLon(r.lon.toFixed(6));
@@ -140,7 +150,7 @@ export function EstimatorForm() {
                 </Button>
               </div>
               {showMap && (
-                <div id="location-map" className="space-y-1">
+                <div id="location-map" className="space-y-2">
                   <MapWrapper
                     lat={parseFloat(lat) || 19.62}
                     lon={parseFloat(lon) || -99.32}
@@ -148,10 +158,63 @@ export function EstimatorForm() {
                       setLat(la.toFixed(6));
                       setLon(lo.toFixed(6));
                     }}
+                    drawingEnabled={drawingEnabled}
+                    onPolygonComplete={(area_m2) => {
+                      const r = recommendFromArea(area_m2);
+                      setAreaRecommendation({
+                        area_m2: r.area_m2_rounded,
+                        panels: r.panels_recommended,
+                        kwp: r.capacity_kwp_rounded,
+                      });
+                    }}
+                    onPolygonClear={() => setAreaRecommendation(null)}
                   />
-                  <p className="text-xs text-muted-foreground">
-                    {t("map.help")}
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs text-muted-foreground">
+                      {t("map.help")}
+                    </p>
+                    <Button
+                      type="button"
+                      variant={drawingEnabled ? "secondary" : "ghost"}
+                      size="sm"
+                      onClick={() => {
+                        setDrawingEnabled((v) => !v);
+                        if (drawingEnabled) setAreaRecommendation(null);
+                      }}
+                      aria-pressed={drawingEnabled}
+                    >
+                      {drawingEnabled ? t("draw.close") : t("draw.start")}
+                    </Button>
+                  </div>
+                  {areaRecommendation && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="rounded-md border border-emerald-200 bg-emerald-50/60 p-3 text-sm"
+                    >
+                      <p className="font-medium text-emerald-900">
+                        {t("draw.recommendation", {
+                          area: areaRecommendation.area_m2,
+                          panels: areaRecommendation.panels,
+                          kwp: areaRecommendation.kwp,
+                        })}
+                      </p>
+                      <p className="mt-1 text-xs text-emerald-800">
+                        {t("draw.caveat")}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        className="mt-2"
+                        onClick={() => {
+                          setCapacity(String(areaRecommendation.kwp));
+                        }}
+                      >
+                        {t("draw.apply")}
+                      </Button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
