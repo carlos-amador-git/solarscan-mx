@@ -43,3 +43,11 @@ pytest-of-*/
 # Logs
 *.log
 .claude/worktrees/
+
+# Playwright MCP artifacts (debug only)
+.playwright-mcp/
+web/.playwright-mcp/
+result-*.png
+solarscan-with-map.png
+web/result-*.png
+web/solarscan-with-map.png
