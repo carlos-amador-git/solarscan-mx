@@ -148,12 +148,12 @@ export function EstimatorForm() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-8">
             <section aria-labelledby="step-1-heading" className="space-y-4">
-              <h3
+              <h2
                 id="step-1-heading"
                 className="border-b pb-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
               >
                 {t("steps.location")}
-              </h3>
+              </h2>
             <div className="space-y-2">
               <Label htmlFor="location-search" className="text-sm">
                 {t("search.label")}
@@ -326,12 +326,12 @@ export function EstimatorForm() {
               }
             >
               <div className="flex items-center justify-between border-b pb-2">
-                <h3
+                <h2
                   id="step-2-heading"
                   className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
                 >
                   {t("steps.system")}
-                </h3>
+                </h2>
                 {!locationTouched && (
                   <span
                     className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground"
@@ -452,12 +452,12 @@ export function EstimatorForm() {
               }
             >
               <div className="flex items-center justify-between border-b pb-2">
-                <h3
+                <h2
                   id="step-3-heading"
                   className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
                 >
                   {t("steps.consumption")}
-                </h3>
+                </h2>
                 {!systemTouched && (
                   <span
                     className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground"
@@ -602,7 +602,7 @@ export function EstimatorForm() {
                     <div className="font-[family-name:var(--font-mono)] text-3xl font-bold tabular-nums leading-tight text-amber-700">
                       ~{estKwh.toLocaleString("es-MX")}
                     </div>
-                    <div className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-amber-900/70">
+                    <div className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-amber-900">
                       kWh / año
                     </div>
                     <div className="mt-1 text-xs text-muted-foreground">

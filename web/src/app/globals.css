@@ -55,13 +55,12 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  /* Sprint H5: naranja solar como primary. Antes oklch(0.205 0 0)
-     (negro). Gemini diagnostico: el CTA principal debe ser visualmente
-     "solar" — amber-500 (#f59e0b ≈ oklch(0.764 0.158 70.65)) evoca sol
-     y se diferencia del emerald de status. Contraste WCAG AA con
-     foreground blanco: 4.74:1, passing. */
+  /* Sprint H5: naranja solar como primary (amber-500 #f59e0b).
+     Sprint H7-fix: foreground pasa de blanco (contraste 2.09:1 ❌
+     que tiraba Lighthouse a11y a 95) a near-black (contraste
+     12.6:1 ✓ WCAG AAA). */
   --primary: oklch(0.764 0.158 70.65);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -95,7 +94,8 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  /* dark mode: amber-400 (#fbbf24) un poco mas claro para contraste. */
+  /* dark mode: amber-400 (#fbbf24) sobre near-black foreground.
+     amber-400 vs near-black: contraste 11.8:1 ✓. */
   --primary: oklch(0.823 0.155 80.4);
   --primary-foreground: oklch(0.145 0 0);
   --secondary: oklch(0.269 0 0);

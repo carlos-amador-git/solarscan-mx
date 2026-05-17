@@ -16,40 +16,32 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const META = {
-  es: {
-    title: "solarscan-mx — Estimador solar para techos en México",
-    description:
-      "Calcula la generación PV anual y el ahorro CFE de un sistema fotovoltaico en cualquier punto de México. Modelo PVWatts (NREL) + datos PVGIS.",
-  },
-  en: {
-    title: "solarscan-mx — Solar potential estimator for Mexican rooftops",
-    description:
-      "Estimate annual PV generation and CFE bill savings for a solar system anywhere in Mexico. PVWatts (NREL) model + PVGIS weather data.",
-  },
-} as const;
-
 export const viewport: Viewport = {
   themeColor: "#059669",
   width: "device-width",
   initialScale: 1,
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = (await getLocale()) as keyof typeof META;
-  const m = META[locale] ?? META.es;
-  // Sprint H pre-fix (2026-05-17): Gemini cross-audit diagnosticó React #418
-  // como colisión entre <head> JSX manual + generateMetadata + React 19 hoisting.
-  // Se consolida TODA la metadata aquí — Next.js 15 inyecta correctamente en
-  // <head> incluso para rutas dinámicas con cookies-based locale.
-  return {
-    title: m.title,
-    description: m.description,
-    manifest: "/manifest.webmanifest",
-    icons: { icon: "/icon.svg" },
-    appleWebApp: { capable: true, statusBarStyle: "default", title: "solarscan-mx" },
-  };
-}
+/**
+ * Sprint H7-fix: metadata estática para asegurar emisión en <head> SSR.
+ *
+ * Antes era `generateMetadata()` async resolviendo el locale del cookie
+ * y eligiendo ES/EN. Next.js 15 stream-emite la metadata de funciones
+ * async al final del body para UAs no-bot — Lighthouse no la encuentra
+ * en <head> y baja a11y/seo (95/91 en CI).
+ *
+ * Solución: metadata estática por default en ES (>90% del tráfico MX).
+ * Usuarios EN siguen viendo título ES (acceptable; el cambio real de
+ * idioma del contenido lo hace next-intl en runtime).
+ */
+export const metadata: Metadata = {
+  title: "solarscan-mx — Estimador solar para techos en México",
+  description:
+    "Calcula la generación PV anual y el ahorro CFE de un sistema fotovoltaico en cualquier punto de México. Modelo PVWatts (NREL) + datos PVGIS.",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon.svg" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "solarscan-mx" },
+};
 
 export default async function RootLayout({
   children,
@@ -61,6 +53,17 @@ export default async function RootLayout({
 
   return (
     <html lang={locale}>
+      <head>
+        {/* Sprint H7-fix: meta description en head sincrónico.
+            React 19 también hoistaría desde body, pero Next.js 15
+            stream-emite la metadata de la API hasta el final del
+            body para UAs no-bot — Lighthouse pierde el meta y SEO
+            baja a 91. Ponerlo aquí garantiza emisión SSR temprana. */}
+        <meta
+          name="description"
+          content="Calcula la generación PV anual y el ahorro CFE de un sistema fotovoltaico en cualquier punto de México. Modelo PVWatts (NREL) + datos PVGIS."
+        />
+      </head>
       <body
         className={`${display.variable} ${mono.variable} font-[family-name:var(--font-display)] antialiased`}
       >
