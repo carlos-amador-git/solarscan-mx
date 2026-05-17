@@ -9,44 +9,40 @@ describe("TrustCard", () => {
   it("renderiza heading semántico aria-labelled", () => {
     render(<TrustCard />, { wrapper: I18nWrapper });
     const region = screen.getByRole("region", {
-      name: /Por qué confiar en este estimador/i,
+      name: /Qué incluye tu estimación/i,
     });
     expect(region).toBeInTheDocument();
   });
 
-  it("muestra los 3 pilares como h3 distintos", () => {
+  it("muestra los 3 outputs como h3 distintos", () => {
     render(<TrustCard />, { wrapper: I18nWrapper });
     expect(
-      screen.getByRole("heading", { name: /Código abierto/i, level: 3 }),
+      screen.getByRole("heading", { name: /Generación anual/i, level: 3 }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: /Fuentes oficiales/i, level: 3 }),
+      screen.getByRole("heading", { name: /Ahorro en factura/i, level: 3 }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: /API pública/i, level: 3 }),
+      screen.getByRole("heading", { name: /Tiempo de recuperación/i, level: 3 }),
     ).toBeInTheDocument();
   });
 
-  it("el pilar Open source linka al repo de GitHub", () => {
+  it("no contiene enlaces hacia repo, dataset o API (decisión CEO 2026-05-17)", () => {
     render(<TrustCard />, { wrapper: I18nWrapper });
-    const link = screen.getByRole("link", { name: /Ver repositorio/i });
-    expect(link).toHaveAttribute("href", "https://github.com/MarxCha/solarscan-mx");
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(link).toHaveAttribute("rel", "noopener noreferrer");
-  });
-
-  it("Fuentes oficiales y API pública linkean a /api (internal)", () => {
-    render(<TrustCard />, { wrapper: I18nWrapper });
-    const dataset = screen.getByRole("link", { name: /Ver dataset/i });
-    const docs = screen.getByRole("link", { name: /Documentación/i });
-    expect(dataset).toHaveAttribute("href", "/api");
-    expect(docs).toHaveAttribute("href", "/api");
+    expect(
+      screen.queryByRole("link", { name: /repositorio/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /dataset/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /documentación/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("no contiene emojis (design-standards)", () => {
     const { container } = render(<TrustCard />, { wrapper: I18nWrapper });
     const text = container.textContent || "";
-    // Emoji range básico
     expect(text).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
   });
 });

@@ -18,23 +18,20 @@
     "api": "API"
   },
   "trustCard": {
-    "heading": "Why trust this estimator",
-    "subtitle": "Three verifiable commitments that set us apart from the rest of Mexican solar calculators.",
+    "heading": "What your estimate includes",
+    "subtitle": "Clear results in under a minute. No signup, no personal data.",
     "pillars": {
-      "openSource": {
-        "title": "Open source",
-        "body": "Every calculation is auditable. 100% open source stack (pvlib NREL, PVGIS, OSMnx).",
-        "cta": "View repository"
+      "generation": {
+        "title": "Annual generation",
+        "body": "Expected system output in kWh, computed with weather data for your exact location."
       },
-      "officialSources": {
-        "title": "Official sources",
-        "body": "CFE tariffs from CRE Agreement A/064/2018 (DOF). Every dataset row cites its source.",
-        "cta": "View dataset"
+      "savings": {
+        "title": "Bill savings",
+        "body": "MXN per year you'd stop paying CFE based on your current tariff and consumption."
       },
-      "publicApi": {
-        "title": "Public API",
-        "body": "Embed estimates in your site without paying Aurora Solar. FastAPI + OpenAPI auto-docs.",
-        "cta": "Documentation"
+      "payback": {
+        "title": "Payback time",
+        "body": "Years to break even, plus a realistic price range for the system."
       }
     }
   },

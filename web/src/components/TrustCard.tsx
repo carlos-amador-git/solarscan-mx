@@ -1,35 +1,32 @@
 "use client";
 
 /**
- * TrustCard — Sprint A2 (i18n actualizado en Sprint C-i18n).
+ * TrustCard — Sprint A2 → reescrito en Sprint F6 (2026-05-17).
  *
- * Comunicación visible de los 3 ejes del distintivo de solarscan-mx:
- *   1. Open source (código auditable)
- *   2. Fuentes oficiales (CRE A/064/2018, PVGIS, NREL pvlib)
- *   3. API pública (FastAPI con OpenAPI auto-docs)
+ * Antes: 3 pilares defensivos ("Por qué confiar...") que mostraban
+ * Open source + Fuentes oficiales + API pública. Decisión CEO:
+ * generaba más desconfianza que certeza y hablaba del producto, no
+ * del usuario. Se reemplaza por "Qué incluye tu estimación" — 3
+ * outputs concretos que recibe el usuario (generación, ahorro, payback).
  *
  * Diseño: 3 columnas en desktop, stack en mobile. Iconos lucide-react
- * (sin emojis, según design-standards). Tipografía consistente con la
- * card de resultados. Color neutro emerald-50/border-emerald-100 para no
- * competir con la card de acción primaria del estimador.
+ * sin emojis (design-standards). Sin CTAs hacia repo/dataset/API —
+ * el form de estimación está justo debajo.
  *
  * Textos traducidos vía next-intl key "trustCard.*".
  */
-import { Code, FileCheck, FolderGit2 } from "lucide-react";
+import { Clock, LineChart, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { REPO_URL } from "@/lib/constants";
-
 type Pillar = {
-  key: "openSource" | "officialSources" | "publicApi";
+  key: "generation" | "savings" | "payback";
   Icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-  href: string;
 };
 
 const PILLARS: Pillar[] = [
-  { key: "openSource", Icon: FolderGit2, href: REPO_URL },
-  { key: "officialSources", Icon: FileCheck, href: "/api" },
-  { key: "publicApi", Icon: Code, href: "/api" },
+  { key: "generation", Icon: LineChart },
+  { key: "savings", Icon: Wallet },
+  { key: "payback", Icon: Clock },
 ];
 
 export function TrustCard() {
@@ -50,7 +47,7 @@ export function TrustCard() {
         {t("subtitle")}
       </p>
       <div className="grid gap-6 sm:grid-cols-3">
-        {PILLARS.map(({ key, Icon, href }) => (
+        {PILLARS.map(({ key, Icon }) => (
           <div key={key} className="space-y-2">
             <Icon
               aria-hidden={true}
@@ -58,16 +55,6 @@ export function TrustCard() {
             />
             <h3 className="font-medium text-foreground">{t(`pillars.${key}.title`)}</h3>
             <p className="text-sm text-muted-foreground">{t(`pillars.${key}.body`)}</p>
-            <a
-              href={href}
-              className="inline-block text-xs font-medium uppercase tracking-widest text-emerald-800 underline-offset-4 hover:underline focus:underline focus:outline-none"
-              {...(href.startsWith("http") && {
-                target: "_blank",
-                rel: "noopener noreferrer",
-              })}
-            >
-              {t(`pillars.${key}.cta`)} →
-            </a>
           </div>
         ))}
       </div>

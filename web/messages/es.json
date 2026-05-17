@@ -18,23 +18,20 @@
     "api": "API"
   },
   "trustCard": {
-    "heading": "Por qué confiar en este estimador",
-    "subtitle": "Tres compromisos verificables que nos diferencian del resto de calculadoras solares en México.",
+    "heading": "Qué incluye tu estimación",
+    "subtitle": "Resultados claros en menos de un minuto. Sin registro ni datos personales.",
     "pillars": {
-      "openSource": {
-        "title": "Código abierto",
-        "body": "Cada cálculo es auditable. Stack 100% open source (pvlib NREL, PVGIS, OSMnx).",
-        "cta": "Ver repositorio"
+      "generation": {
+        "title": "Generación anual",
+        "body": "Producción esperada del sistema en kWh, calculada con datos meteorológicos de tu ubicación exacta."
       },
-      "officialSources": {
-        "title": "Fuentes oficiales",
-        "body": "Tarifas CFE del Acuerdo CRE A/064/2018 (DOF). Cada fila del dataset cita su fuente.",
-        "cta": "Ver dataset"
+      "savings": {
+        "title": "Ahorro en factura",
+        "body": "MXN al año que dejarías de pagarle a CFE según tu tarifa y consumo actual."
       },
-      "publicApi": {
-        "title": "API pública",
-        "body": "Integra estimaciones en tu sitio sin pagar Aurora Solar. FastAPI + OpenAPI auto-docs.",
-        "cta": "Documentación"
+      "payback": {
+        "title": "Tiempo de recuperación",
+        "body": "Años para amortizar la inversión más un rango realista del precio del sistema."
       }
     }
   },
