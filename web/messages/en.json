@@ -11,6 +11,12 @@
     "es": "Español",
     "en": "English"
   },
+  "siteNav": {
+    "ariaLabel": "Primary navigation",
+    "home": "Home",
+    "evaluacion": "Evaluation",
+    "api": "API"
+  },
   "trustCard": {
     "heading": "Why trust this estimator",
     "subtitle": "Three verifiable commitments that set us apart from the rest of Mexican solar calculators.",

@@ -10,6 +10,7 @@
  */
 import { Code, ExternalLink, FileCheck, FolderGit2 } from "lucide-react";
 import Link from "next/link";
+import { SiteNav } from "@/components/SiteNav";
 import { API_BASE, PRIVACY_NOTICE_URL, REPO_URL, SWAGGER_DOCS_URL } from "@/lib/constants";
 
 // URL pública para los ejemplos curl/JS/Python. Si no se configura
@@ -161,12 +162,7 @@ export default function ApiDocsPage() {
   return (
     <main className="min-h-dvh bg-background">
       <div className="mx-auto max-w-4xl px-6 py-16 lg:py-24">
-        <Link
-          href="/"
-          className="inline-block font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
-        >
-          ← solarscan-mx
-        </Link>
+        <SiteNav current="api" />
 
         <header className="mt-6 mb-12">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border bg-emerald-50 px-3 py-1 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900">

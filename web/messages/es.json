@@ -11,6 +11,12 @@
     "es": "Español",
     "en": "English"
   },
+  "siteNav": {
+    "ariaLabel": "Navegación principal",
+    "home": "Inicio",
+    "evaluacion": "Evaluación",
+    "api": "API"
+  },
   "trustCard": {
     "heading": "Por qué confiar en este estimador",
     "subtitle": "Tres compromisos verificables que nos diferencian del resto de calculadoras solares en México.",

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import {
   type CFEReceiptExtraction,
   type ManualPeriodEntry,
@@ -136,11 +137,11 @@ export function ManualIngestForm({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <Label htmlFor="tariff">Categoría tarifaria</Label>
-          <select
+          <Select
             id="tariff"
             value={tariff}
             onChange={(e) => setTariff(e.target.value as TariffCategoryStr)}
-            className="mt-1 flex h-9 w-full rounded-md border bg-background px-3 py-1 text-sm"
+            className="mt-1"
             required
           >
             {TARIFFS.map((t) => (
@@ -148,7 +149,7 @@ export function ManualIngestForm({
                 {t}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <Label htmlFor="state">Estado (opcional)</Label>

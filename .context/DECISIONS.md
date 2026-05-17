@@ -5,6 +5,35 @@ Solo entran aquí decisiones que impactan más de un módulo o que cierran un de
 
 ---
 
+## 2026-05-16 · Sprint F5 — UX cosméticos (SiteNav + shadcn primitives + touch 44px)
+
+**Decisiones:**
+
+- **SiteNav compartido** (`components/SiteNav.tsx`) en lugar de header con
+  LanguageToggle ad-hoc. Razón: antes solo `/api` tenía un enlace a home
+  (icono `← solarscan-mx`); `/evaluacion` no tenía vía de regreso. Ahora
+  las 3 páginas comparten la misma barra con aria-current="page" en el
+  enlace activo.
+
+- **Shadcn `Select` envuelve `<select>` nativo** en lugar de portar
+  `@base-ui/react/select`. Razón: cero JS adicional al bundle, teclado +
+  screen reader + scroll mobile gratis del HTML nativo, Lighthouse
+  a11y=100 sin trabajo extra. Trade-off conocido: no podemos estilizar
+  `<option>` (limitación del navegador), aceptable para MVP.
+
+- **Touch targets 44px en mobile vía `min-h-11 md:min-h-9`** en lugar de
+  bumpear `Button.h-8` global. Razón: cambiar la altura base rompería
+  layouts compactos en desktop. La regla aplica donde más importa
+  (SiteNav links + Select). Para Buttons interactivos críticos en mobile,
+  la guía es usar `size="lg"` (h-9) o añadir `min-h-11` explícito.
+
+- **Bundle:** 181→184 kB (+3 kB SiteNav). Dentro de budget 190 kB.
+
+5 tests Vitest nuevos cubren rendering, aria-current, LanguageToggle
+embedded, accesibilidad de nav, y touch class. Total: 45 Vitest tests.
+
+---
+
 ## 2026-05-16 · Sprint F4 — Gemini blind spot B parcialmente confirmado (CFE WAF)
 
 **Hallazgo:** `app.cfe.mx` devuelve **HTTP 403** a TODO acceso programático

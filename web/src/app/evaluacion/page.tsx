@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 
+import { SiteNav } from "@/components/SiteNav";
+
 // Lazy load para no afectar bundle home — solo se descarga al visitar /evaluacion.
 const EvaluationPage = dynamic(
   () =>
@@ -12,5 +14,12 @@ const EvaluationPage = dynamic(
 );
 
 export default function EvaluacionRoute() {
-  return <EvaluationPage />;
+  return (
+    <main className="min-h-dvh bg-background">
+      <div className="mx-auto max-w-6xl px-6 pt-6 lg:pt-8">
+        <SiteNav current="evaluacion" />
+      </div>
+      <EvaluationPage />
+    </main>
+  );
 }

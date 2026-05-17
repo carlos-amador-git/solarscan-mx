@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { type CFEReceiptExtraction, postEstimate, type EstimateResponse } from "@/lib/api";
 import { EstimateDisclaimer } from "./EstimateDisclaimer";
@@ -209,11 +210,10 @@ export function EstimatorForm() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <Label htmlFor="tariff" className="text-xs">{t("fields.tariff")}</Label>
-                    <select
+                    <Select
                       id="tariff"
                       value={tariff}
                       onChange={(e) => setTariff(e.target.value)}
-                      className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
                     >
                       <option value="">{t("fields.tariffPlaceholder")}</option>
                       {["1","1A","1B","1C","1D","1E","1F","DAC"].map((cat) => (
@@ -221,7 +221,7 @@ export function EstimatorForm() {
                           {t("fields.tariffOption", { category: cat })}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="annual" className="text-xs">{t("fields.annual")}</Label>

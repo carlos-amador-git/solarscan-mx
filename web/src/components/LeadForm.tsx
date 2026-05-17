@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { type LeadAck, type LeadSubmission, postLead } from "@/lib/api";
 import { PRIVACY_NOTICE_URL, PRIVACY_NOTICE_VERSION } from "@/lib/constants";
 
@@ -141,12 +142,11 @@ export function LeadForm({ initialCapacityKw, initialAnnualKwh }: Props) {
       </div>
       <div className="space-y-1">
         <Label htmlFor="lead-message" className="text-xs">{t("message")}</Label>
-        <textarea
+        <Textarea
           id="lead-message"
           value={message}
           maxLength={1000}
           onChange={(e) => setMessage(e.target.value)}
-          className="min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
           placeholder={t("messagePlaceholder")}
         />
       </div>
