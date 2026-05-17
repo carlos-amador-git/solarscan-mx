@@ -46,6 +46,18 @@ const LocationMap = dynamic(() => import("./LocationMap"), {
   ),
 });
 
+// MapAzimuthOverlay lee del contexto MapShell que solo se hidrata en
+// cliente (EstimatorForm es dynamic ssr:false). Si SSR-eamos el overlay
+// veríamos un valor distinto al primer paint client, lo que dispara
+// React #418. Lo cargamos también ssr:false.
+const MapAzimuthOverlay = dynamic(
+  () =>
+    import("./MapAzimuthOverlay").then((m) => ({
+      default: m.MapAzimuthOverlay,
+    })),
+  { ssr: false },
+);
+
 function BackgroundMap() {
   const { lat, lon, setLat, setLon, setFlyTo } = useMapShell();
   return (
@@ -113,15 +125,18 @@ export function MapFirstShell() {
                 </div>
               </div>
 
-              {/* Panel derecho: placeholder (el result real está dentro de
-                  EstimatorForm; H4 lo extraerá para ponerlo aquí). */}
-              <div className="hidden lg:block">
-                <div
-                  aria-hidden="true"
-                  className="sticky top-24 rounded-xl border border-dashed border-border/50 bg-background/40 p-8 text-center text-sm text-muted-foreground backdrop-blur"
-                >
-                  El resultado aparecerá aquí tras estimar. Mientras tanto,
-                  el mapa de fondo te ayuda a ubicar tu techo con precisión.
+              {/* Panel derecho: brújula azimut grande (H2) + placeholder
+                  resultado (H4 lo reemplazará por result panel real). */}
+              <div className="hidden flex-col gap-4 lg:flex">
+                <div className="sticky top-24 flex flex-col items-end gap-4">
+                  <MapAzimuthOverlay />
+                  <div
+                    aria-hidden="true"
+                    className="w-full rounded-xl border border-dashed border-border/50 bg-background/40 p-8 text-center text-sm text-muted-foreground backdrop-blur"
+                  >
+                    El resultado aparecerá aquí tras estimar. Mientras tanto,
+                    el mapa de fondo te ayuda a ubicar tu techo con precisión.
+                  </div>
                 </div>
               </div>
             </div>

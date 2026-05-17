@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { type CFEReceiptExtraction, postEstimate, type EstimateResponse } from "@/lib/api";
 import { EstimateDisclaimer } from "./EstimateDisclaimer";
 import { LocationSearch } from "./LocationSearch";
+import { useOptionalMapShell } from "./MapShellContext";
 import { AzimuthCompass } from "./AzimuthCompass";
 import { recommendFromArea } from "@/lib/solarArea";
 import { HelpCircle, Wand2 } from "lucide-react";
@@ -44,11 +45,15 @@ const QuoteComparison = dynamic(
 
 export function EstimatorForm() {
   const t = useTranslations("estimator");
-  const [lat, setLat] = useState("19.62");
-  const [lon, setLon] = useState("-99.32");
+  // Sprint H2: si el form está dentro del MapFirstShell, sincronizamos
+  // lat/lon/azimuth con el contexto compartido para que el mapa fullbleed
+  // refleje el estado del form (fly-to cinematográfico, flecha azimut).
+  const mapShell = useOptionalMapShell();
+  const [lat, setLat] = useState(mapShell?.lat ?? "19.62");
+  const [lon, setLon] = useState(mapShell?.lon ?? "-99.32");
   const [capacity, setCapacity] = useState("5");
   const [tilt, setTilt] = useState("20");
-  const [azimuth, setAzimuth] = useState("180");
+  const [azimuth, setAzimuth] = useState(mapShell?.azimuth ?? "180");
   const [tariff, setTariff] = useState("");
   const [annualKwh, setAnnualKwh] = useState("");
   const [showUploader, setShowUploader] = useState(false);
@@ -130,8 +135,19 @@ export function EstimatorForm() {
               <LocationSearch
                 id="location-search"
                 onSelect={(r) => {
-                  setLat(r.lat.toFixed(6));
-                  setLon(r.lon.toFixed(6));
+                  const la = r.lat.toFixed(6);
+                  const lo = r.lon.toFixed(6);
+                  setLat(la);
+                  setLon(lo);
+                  // Sprint H2: sincronizar con el shell + fly-to cinematográfico.
+                  // El zoom 17 acerca al techo sin sobrepasar el max=19.
+                  // state_fallback queda en 13 para que el usuario vea la zona.
+                  if (mapShell) {
+                    mapShell.setLat(la);
+                    mapShell.setLon(lo);
+                    const targetZoom = r.centroid_source === "municipal" ? 17 : 13;
+                    mapShell.flyTo?.(r.lat, r.lon, targetZoom);
+                  }
                 }}
                 placeholder={t("search.placeholder")}
                 ariaLabel={t("search.ariaLabel")}
@@ -152,7 +168,10 @@ export function EstimatorForm() {
                       <Input
                         id="lat"
                         value={lat}
-                        onChange={(e) => setLat(e.target.value)}
+                        onChange={(e) => {
+                          setLat(e.target.value);
+                          mapShell?.setLat(e.target.value);
+                        }}
                         aria-invalid={outOfMx || undefined}
                       />
                     </div>
@@ -161,7 +180,10 @@ export function EstimatorForm() {
                       <Input
                         id="lon"
                         value={lon}
-                        onChange={(e) => setLon(e.target.value)}
+                        onChange={(e) => {
+                          setLon(e.target.value);
+                          mapShell?.setLon(e.target.value);
+                        }}
                         aria-invalid={outOfMx || undefined}
                       />
                     </div>
@@ -340,12 +362,19 @@ export function EstimatorForm() {
                     id="azimuth"
                     type="number"
                     value={azimuth}
-                    onChange={(e) => setAzimuth(e.target.value)}
+                    onChange={(e) => {
+                      setAzimuth(e.target.value);
+                      mapShell?.setAzimuth(e.target.value);
+                    }}
                     className="flex-1"
                   />
                   <AzimuthCompass
                     value={parseFloat(azimuth) || 0}
-                    onChange={(deg) => setAzimuth(String(deg))}
+                    onChange={(deg) => {
+                      const v = String(deg);
+                      setAzimuth(v);
+                      mapShell?.setAzimuth(v);
+                    }}
                     size={64}
                     className="shrink-0"
                   />

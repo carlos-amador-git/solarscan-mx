@@ -37,6 +37,16 @@ export function useMapShell(): MapShellState {
   return ctx;
 }
 
+/**
+ * Variante no estricta: devuelve null si no hay provider. Permite que
+ * componentes (como EstimatorForm) funcionen tanto dentro como fuera
+ * del shell sin romper el render — útil para tests y reutilización
+ * fuera del flujo Map-First.
+ */
+export function useOptionalMapShell(): MapShellState | null {
+  return useContext(MapShellCtx);
+}
+
 export function MapShellProvider({
   initialLat = "19.62",
   initialLon = "-99.32",
