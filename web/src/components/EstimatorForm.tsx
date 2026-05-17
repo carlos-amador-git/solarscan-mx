@@ -14,6 +14,8 @@ import { EstimateDisclaimer } from "./EstimateDisclaimer";
 import { LocationSearch } from "./LocationSearch";
 import { useOptionalMapShell } from "./MapShellContext";
 import { AzimuthCompass } from "./AzimuthCompass";
+import { MonthlySparkline } from "./MonthlySparkline";
+import { RollingNumber } from "./RollingNumber";
 import { recommendFromArea } from "@/lib/solarArea";
 import { HelpCircle, Wand2 } from "lucide-react";
 import {
@@ -77,6 +79,10 @@ export function EstimatorForm() {
   // residencial; muestra "lo que viene" sin abrumar.
   const [locationTouched, setLocationTouched] = useState(false);
   const [systemTouched, setSystemTouched] = useState(false);
+  // Sprint H4: result tabs Física (kWh, yield, paneles) vs Financiera
+  // (investment range, payback, NPV/IRR). Default Física porque es lo
+  // primero que quieren ver: "¿cuánto produce?".
+  const [resultTab, setResultTab] = useState<"fisica" | "financiera">("fisica");
   // Sprint G6: gate visual del preview client-side. Evita hydration mismatch
   // por `toLocaleString("es-MX")` (Node sin ICU completo da fallback distinto
   // al browser). El preview solo se muestra tras hidratación.
@@ -617,62 +623,122 @@ export function EstimatorForm() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-8">
-              <div>
-                <div className="text-sm uppercase tracking-widest text-muted-foreground">
-                  {t("result.annualGeneration")}
-                </div>
-                <div className="font-[family-name:var(--font-mono)] text-5xl font-bold tabular-nums">
-                  {result.pv.annual_kwh.toLocaleString("es-MX")}
-                </div>
-                <div className="mt-1 text-sm text-muted-foreground">{t("result.unitKwh")}</div>
+              {/* Sprint H4: tabs Física | Financiera */}
+              <div
+                role="tablist"
+                aria-label="Vista de resultados"
+                className="inline-flex rounded-lg border bg-muted/30 p-0.5"
+              >
+                {(
+                  [
+                    { id: "fisica", label: "Física" },
+                    { id: "financiera", label: "Financiera" },
+                  ] as const
+                ).map((tab) => {
+                  const active = resultTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-controls={`result-panel-${tab.id}`}
+                      onClick={() => setResultTab(tab.id)}
+                      className={
+                        "rounded-md px-3 py-1.5 text-sm font-medium transition-colors " +
+                        (active
+                          ? "bg-background text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground")
+                      }
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="grid grid-cols-2 gap-6 border-t pt-6">
-                <div>
-                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {t("result.specificYield")}
+              {resultTab === "fisica" && (
+                <div
+                  id="result-panel-fisica"
+                  role="tabpanel"
+                  aria-labelledby="result-tab-fisica"
+                  className="space-y-8"
+                >
+                  <div>
+                    <div className="text-sm uppercase tracking-widest text-muted-foreground">
+                      {t("result.annualGeneration")}
+                    </div>
+                    <div className="font-[family-name:var(--font-mono)] text-5xl font-bold tabular-nums">
+                      <RollingNumber value={result.pv.annual_kwh} />
+                    </div>
+                    <div className="mt-1 text-sm text-muted-foreground">{t("result.unitKwh")}</div>
+                    <div className="mt-4 flex items-center justify-between">
+                      <div className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+                        Distribución mensual estimada
+                      </div>
+                    </div>
+                    <MonthlySparkline
+                      annualKwh={result.pv.annual_kwh}
+                      width={360}
+                      height={64}
+                      className="mt-1 w-full"
+                    />
                   </div>
-                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
-                    {result.pv.specific_yield_kwh_per_kw.toFixed(0)}
-                  </div>
-                  <div className="text-xs text-muted-foreground">{t("result.specificYieldUnit")}</div>
-                </div>
-                <div>
-                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {t("result.capacityFactor")}
-                  </div>
-                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
-                    {(result.pv.capacity_factor * 100).toFixed(1)}%
-                  </div>
-                  <div className="text-xs text-muted-foreground">{t("result.capacityFactorUnit")}</div>
-                </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-6 border-t pt-6">
-                <div>
-                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {t("result.panelsRecommended")}
+                  <div className="grid grid-cols-2 gap-6 border-t pt-6">
+                    <div>
+                      <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                        {t("result.specificYield")}
+                      </div>
+                      <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                        <RollingNumber value={result.pv.specific_yield_kwh_per_kw} />
+                      </div>
+                      <div className="text-xs text-muted-foreground">{t("result.specificYieldUnit")}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                        {t("result.capacityFactor")}
+                      </div>
+                      <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                        {(result.pv.capacity_factor * 100).toFixed(1)}%
+                      </div>
+                      <div className="text-xs text-muted-foreground">{t("result.capacityFactorUnit")}</div>
+                    </div>
                   </div>
-                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
-                    {result.system.panels_recommended}
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {t("result.panelsOf", { watts: result.system.panel_watts_assumed })}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {t("result.investmentLabel")}
-                  </div>
-                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
-                    ${(result.investment.low_mxn / 1000).toFixed(0)}k–
-                    ${(result.investment.high_mxn / 1000).toFixed(0)}k
-                  </div>
-                  <div className="text-xs text-muted-foreground">{t("result.investmentUnit")}</div>
-                </div>
-              </div>
 
-              {result.payback && (
+                  <div className="border-t pt-6">
+                    <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                      {t("result.panelsRecommended")}
+                    </div>
+                    <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                      {result.system.panels_recommended}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {t("result.panelsOf", { watts: result.system.panel_watts_assumed })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {resultTab === "financiera" && (
+                <div
+                  id="result-panel-financiera"
+                  role="tabpanel"
+                  aria-labelledby="result-tab-financiera"
+                  className="space-y-6"
+                >
+                  <div>
+                    <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                      {t("result.investmentLabel")}
+                    </div>
+                    <div className="font-[family-name:var(--font-mono)] text-3xl font-medium tabular-nums">
+                      ${(result.investment.low_mxn / 1000).toFixed(0)}k–
+                      ${(result.investment.high_mxn / 1000).toFixed(0)}k
+                    </div>
+                    <div className="text-xs text-muted-foreground">{t("result.investmentUnit")}</div>
+                  </div>
+
+                  {result.payback && (
                 <div className="rounded-md border border-emerald-200 bg-emerald-50/50 p-4">
                   <div className="text-xs uppercase tracking-widest text-emerald-900">
                     {t("result.payback")}
@@ -731,6 +797,8 @@ export function EstimatorForm() {
                     </ul>
                     <p className="mt-2">{result.financial.source}</p>
                   </details>
+                </div>
+              )}
                 </div>
               )}
 
