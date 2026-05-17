@@ -597,12 +597,15 @@ export function EstimatorForm() {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="rounded-md border border-emerald-200 bg-emerald-50/60 px-4 py-2 text-center text-sm text-emerald-900"
+                    className="rounded-md border border-amber-200 bg-amber-50/60 px-4 py-2 text-center text-sm"
                   >
-                    <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
-                      ~{estKwh.toLocaleString("es-MX")} kWh/año
+                    <div className="font-[family-name:var(--font-mono)] text-3xl font-bold tabular-nums leading-tight text-amber-700">
+                      ~{estKwh.toLocaleString("es-MX")}
                     </div>
-                    <div className="text-xs text-emerald-800/80">
+                    <div className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-amber-900/70">
+                      kWh / año
+                    </div>
+                    <div className="mt-1 text-xs text-muted-foreground">
                       {t("preview.caveat")}
                     </div>
                   </div>
@@ -665,13 +668,14 @@ export function EstimatorForm() {
                   className="space-y-8"
                 >
                   <div>
-                    <div className="text-sm uppercase tracking-widest text-muted-foreground">
+                    <div className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
                       {t("result.annualGeneration")}
                     </div>
-                    <div className="font-[family-name:var(--font-mono)] text-5xl font-bold tabular-nums">
+                    {/* H5: jerarquia maxima. El numero ES el resultado. */}
+                    <div className="font-[family-name:var(--font-mono)] text-6xl font-bold tabular-nums leading-none text-amber-600">
                       <RollingNumber value={result.pv.annual_kwh} />
                     </div>
-                    <div className="mt-1 text-sm text-muted-foreground">{t("result.unitKwh")}</div>
+                    <div className="mt-2 text-sm text-muted-foreground">{t("result.unitKwh")}</div>
                     <div className="mt-4 flex items-center justify-between">
                       <div className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
                         Distribución mensual estimada
