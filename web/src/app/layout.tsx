@@ -38,12 +38,15 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   const locale = (await getLocale()) as keyof typeof META;
   const m = META[locale] ?? META.es;
-  // NOTA: description, manifest, e icon van en el <head> explícito del JSX
-  // (ver RootLayout abajo) porque Next.js 15 con rutas dinámicas streamea
-  // estos meta al final del <body>, y Lighthouse SEO los necesita en <head>.
-  // Aquí dejamos solo title (React 19 hoist confiable) + apple-web-app.
+  // Sprint H pre-fix (2026-05-17): Gemini cross-audit diagnosticó React #418
+  // como colisión entre <head> JSX manual + generateMetadata + React 19 hoisting.
+  // Se consolida TODA la metadata aquí — Next.js 15 inyecta correctamente en
+  // <head> incluso para rutas dinámicas con cookies-based locale.
   return {
     title: m.title,
+    description: m.description,
+    manifest: "/manifest.webmanifest",
+    icons: { icon: "/icon.svg" },
     appleWebApp: { capable: true, statusBarStyle: "default", title: "solarscan-mx" },
   };
 }
@@ -55,25 +58,11 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const messages = await getMessages();
-  const m = META[locale as keyof typeof META] ?? META.es;
 
   return (
-    // suppressHydrationWarning en <html> y <body>: las fuentes Google Fonts
-    // (Space_Grotesk/JetBrains_Mono) generan hashes diferentes entre
-    // builds estaticos y runtime dynamic con cookies, lo cual produce
-    // un className subtly diferente y dispara React #418 sin que sea un
-    // bug real de aplicacion. Esto suprime SOLO el warning de hidratacion
-    // en el wrapper raiz; cualquier mismatch real en componentes hijos
-    // sigue alertando.
-    <html lang={locale} suppressHydrationWarning>
-      <head>
-        <meta name="description" content={m.description} />
-        <link rel="manifest" href="/manifest.webmanifest" />
-        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-      </head>
+    <html lang={locale}>
       <body
         className={`${display.variable} ${mono.variable} font-[family-name:var(--font-display)] antialiased`}
-        suppressHydrationWarning
       >
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}

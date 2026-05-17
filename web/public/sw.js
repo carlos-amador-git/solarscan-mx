@@ -1,22 +1,26 @@
 /**
- * Service Worker — solarscan-mx (Sprint C-PWA).
+ * Service Worker — solarscan-mx (Sprint C-PWA, v2 2026-05-17).
  *
  * Estrategia:
  *   - Static assets (CSS/JS/fonts/images/icon): cache-first con fallback a network.
  *   - /api/*: NUNCA cacheado (estimaciones cambian con weather data, leads son LFPDPPP).
- *   - Navegación (HTML): network-first con fallback a la última home cacheada offline.
+ *   - Navegación (HTML): **NUNCA cacheado** — el HTML es dinámico con cookie locale
+ *     (es/en) + metadata SSR streamed. Cachearlo provocaba React #418 hydration
+ *     mismatch porque el cliente recibía HTML con locale anterior mientras
+ *     los chunks JS eran del build actual. Diagnosis: Gemini cross-audit 2026-05-17.
  *
  * Sin Workbox para mantener bundle pequeño y dependencias mínimas.
  * El SW se registra desde ServiceWorkerRegister.tsx solo en producción.
  */
 
-const VERSION = "solarscan-mx-v1";
+// v2: invalida cache de navegación previa (era v1).
+const VERSION = "solarscan-mx-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const OFFLINE_URL = "/";
 
+// v2: removemos "/" del precache — el HTML es dinámico con cookie locale.
 const STATIC_PRECACHE = [
-  "/",
   "/manifest.webmanifest",
   "/icon.svg",
   "/icon-maskable.svg",
@@ -56,19 +60,11 @@ self.addEventListener("fetch", (event) => {
   // Otros orígenes (tiles OSM, fonts CDN): dejar pasar sin tocar
   if (url.origin !== self.location.origin) return;
 
-  // Navegación: network-first
+  // Navegación: SOLO network. NO cacheamos el HTML porque depende de la
+  // cookie locale + metadata streamed por SSR. Cachearlo dispara React #418
+  // hydration mismatch entre HTML viejo y chunks JS frescos (v2 fix).
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((resp) => {
-          const copy = resp.clone();
-          caches.open(RUNTIME_CACHE).then((c) => c.put(request, copy));
-          return resp;
-        })
-        .catch(() =>
-          caches.match(request).then((cached) => cached || caches.match(OFFLINE_URL)),
-        ),
-    );
+    event.respondWith(fetch(request));
     return;
   }
 
