@@ -1,0 +1,88 @@
+{
+  "cities": [
+    {
+      "name": "CDMX",
+      "lat": 19.43,
+      "lon": -99.13,
+      "scenarios": {
+        "with_losses_15pct": {
+          "losses_frac": 0.15,
+          "local_pvlib_kwh": 7862.3,
+          "pvgis_server_kwh": 6918.3,
+          "bias_kwh": 944.0,
+          "bias_percent": 13.65
+        },
+        "zero_loss": {
+          "losses_frac": 0.0,
+          "local_pvlib_kwh": 9157.1,
+          "pvgis_server_kwh": 8139.1,
+          "bias_kwh": 1018.0,
+          "bias_percent": 12.51
+        },
+        "with_losses_14pct": {
+          "losses_frac": 0.14,
+          "local_pvlib_kwh": 7943.6,
+          "pvgis_server_kwh": 6999.7,
+          "bias_kwh": 943.9,
+          "bias_percent": 13.49
+        }
+      }
+    },
+    {
+      "name": "Mérida",
+      "lat": 20.97,
+      "lon": -89.62,
+      "scenarios": {
+        "with_losses_15pct": {
+          "losses_frac": 0.15,
+          "local_pvlib_kwh": 6895.3,
+          "pvgis_server_kwh": 6013.4,
+          "bias_kwh": 881.9,
+          "bias_percent": 14.67
+        },
+        "zero_loss": {
+          "losses_frac": 0.0,
+          "local_pvlib_kwh": 8035.0,
+          "pvgis_server_kwh": 7074.5,
+          "bias_kwh": 960.4,
+          "bias_percent": 13.58
+        },
+        "with_losses_14pct": {
+          "losses_frac": 0.14,
+          "local_pvlib_kwh": 6966.8,
+          "pvgis_server_kwh": 6084.1,
+          "bias_kwh": 882.7,
+          "bias_percent": 14.51
+        }
+      }
+    },
+    {
+      "name": "Tijuana",
+      "lat": 32.51,
+      "lon": -117.04,
+      "scenarios": {
+        "with_losses_15pct": {
+          "losses_frac": 0.15,
+          "local_pvlib_kwh": 8346.5,
+          "pvgis_server_kwh": 6218.6,
+          "bias_kwh": 2127.9,
+          "bias_percent": 34.22
+        },
+        "zero_loss": {
+          "losses_frac": 0.0,
+          "local_pvlib_kwh": 9719.9,
+          "pvgis_server_kwh": 7316.0,
+          "bias_kwh": 2403.9,
+          "bias_percent": 32.86
+        },
+        "with_losses_14pct": {
+          "losses_frac": 0.14,
+          "local_pvlib_kwh": 8432.8,
+          "pvgis_server_kwh": 6291.8,
+          "bias_kwh": 2141.0,
+          "bias_percent": 34.03
+        }
+      }
+    }
+  ]
+}

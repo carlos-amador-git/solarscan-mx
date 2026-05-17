@@ -5,6 +5,58 @@ Solo entran aquí decisiones que impactan más de un módulo o que cierran un de
 
 ---
 
+## 2026-05-16 · Sprint F3 — Gemini blind spot A refutado (zero-loss)
+
+**Decisión:** descartar la hipótesis de doble contabilidad de pérdidas como
+causa del bias +13-33% vs PVGIS server-side, basándose en evidencia empírica
+de `tools/zero_loss_comparison.py`.
+
+**Datos (5 kWp · tilt 20° · azimut 180°):**
+
+| Ciudad  | Bias zero-loss | Bias 15% loss | Δ atribuible a pérdidas |
+|---------|---------------:|--------------:|------------------------:|
+| CDMX    |        +12.51% |       +13.65% |                  +1.14% |
+| Mérida  |        +13.58% |       +14.67% |                  +1.09% |
+| Tijuana |        +32.86% |       +34.22% |                  +1.36% |
+
+Si hubiera doble contabilidad, esperaríamos que el delta entre zero-loss y
+15%-loss fuera de orden 10-15% (las pérdidas se aplicarían dos veces). La
+diferencia de +1.1-1.4% es coherente con un loss-chain correcto.
+
+**Implicación:** el bug es upstream — en la descomposición DNI/DHI, el AOI/IAM
+physical, o el modelo de temperatura de celda del TMY local pvlib vs el motor
+PVGIS server-side. Las investigaciones siguientes deberían mirar `pvlib.irradiance`
+decomposition models (Erbs vs DISC vs DIRINT) y spectral correction (ahora
+hard-coded `no_loss`).
+
+**Bloqueante humano P0.3 sigue activo** — entrega al experto PV.
+
+---
+
+## 2026-05-16 · Sprint F2 — Resiliencia upstream + CVEs HIGH Next.js
+
+**Decisión:** instrumentar todos los upstreams externos con tenacity.retry +
+timeout=30s vía decorator `@upstream_retry("nombre")` centralizado en
+`solarscan_mx.pv_calculation.upstream_resilience`. Razón: el audit-full 79/100
+clasificó la ausencia de retry como issue P1 (502 inmediato si PVGIS hiccup).
+
+**Parámetros (uniformes en los 3 upstreams):**
+- `stop_after_attempt(3)` — 3 intentos máximo.
+- `wait_exponential(multiplier=1, min=2, max=10)` — 2s, 4s, 8s.
+- `retry_if_exception_type((ConnectionError, TimeoutError, OSError))`.
+- `reraise=True` — el caller ve la excepción original tras agotar retries.
+
+**Cobertura:**
+- `pvgis_tmy.py::get_tmy` envuelto en `@upstream_retry("pvgis_tmy")`.
+- `pvgis_server.py::simulate_annual_pvgis_server` envuelto en `@upstream_retry("pvgis_hourly")`.
+- `osm_buildings.py::fetch_buildings` envuelto en `@upstream_retry("overpass_osm")`.
+
+**CVEs HIGH Next.js:** bumped 15.5.15 → 15.5.18 (Middleware bypass + cache
+poisoning + DoS). npm audit pasa de 6 vulnerabilities (2 HIGH) a 3 moderate
+transitive vía next-intl, no resolubles sin --force.
+
+---
+
 ## 2026-05-16 · Sprint C diferido (Vitest + i18n + PWA + Marketplace)
 
 **Decisión:** ejecutar los 4 sprints C diferidos del Plan Estratégico en

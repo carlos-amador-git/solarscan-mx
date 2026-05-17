@@ -1,14 +1,19 @@
 # STATUS — solarscan-mx
-**Última actualización:** 2026-05-16 (post /audit-full) | **Fase:** producción-ready · score audit 79/100
-**Audit full:** `.context/AUDIT-FULL-2026-05-16.md` · Gemini ajusta a ~65 por calidad de dominio PV
+**Última actualización:** 2026-05-16 (post Sprint F3) | **Fase:** producción-ready post-audit, hardening en curso
+**Audit full:** `.context/AUDIT-FULL-2026-05-16.md` · score 79/100 · 2 bloqueantes P0 ya cerrados (F1)
 
 ## Resumen
-Branch `feature/landing-eval-experto-2026-05-16` completa 5 sprints
-(E0 investigación + E1 backend + E2 endpoint + E3/E4 frontend + E5 caso
-demo) construyendo la página `/evaluacion` para que un experto en
-física fotovoltaica audite el modelo. Sprint C diferido ya mergeado a
-main (ae27bfa). Sin regresiones. Bundle: home 180 kB · /evaluacion
-104 kB (lazy).
+Sprints F1-F3 cerrados de forma autónoma sobre `main` después del /audit-full:
+- **F1** — bloqueantes #1 (hourly_data zeros → HTTP 501 hasta instrumentar) y
+  #2 (losses_frac dead field) cerrados, deploy LIVE.
+- **F2** — resiliencia upstream con tenacity.retry + timeout=30s en PVGIS-TMY,
+  PVGIS-hourly y OSM/Overpass. CVEs HIGH Next.js 15.5.15→15.5.18.
+- **F3** — `tools/zero_loss_comparison.py`: Gemini blind spot A **REFUTADO**.
+  Bias persiste en zero-loss ~idéntico (Δ +1.1-1.4% por pérdidas, no doble
+  contabilidad). El gap +13-33% es upstream en irradiancia/T_cell. Va al
+  experto PV (P0.3 sigue activo).
+
+CI bundle gate alineado de 180→190 kB tras Sprint C C-i18n (+13 kB).
 
 ## Done — Sprint E "Expert Evaluation Landing" 2026-05-16
 

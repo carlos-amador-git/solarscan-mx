@@ -16,22 +16,31 @@
 frontend y empieza a evaluar. Primera llamada puede tardar ~8-10s por
 descarga PVGIS-TMY (después queda en cache hasta el siguiente redeploy).
 
-## Limitaciones conocidas (Sprint F1 corrigió 2; F2-F5 pendientes)
+## Limitaciones conocidas (Sprint F1-F3 cerraron parte; F4-F5 pendientes)
 
 - **`include_hourly=true` rechazado con HTTP 501** hasta que se instrumente
   `pvlib.ModelChain.results` para exponer POA/AC reales. Mientras tanto
   el experto puede usar:
   · `tools/tijuana_perez_investigation.py` (ya commiteado).
+  · `tools/zero_loss_comparison.py` (Sprint F3, ver abajo).
   · El endpoint regular `/estimate` para mediciones agregadas.
   Si el experto pide hourly explícitamente, abrir un sprint para
   conectar `instrumented_simulate` con `chain.results.poa_global` y
   `chain.results.ac`.
-- **Sin timeout/retry en upstream PVGIS y Overpass** — si PVGIS cae,
-  cualquier request al backend devuelve 502 inmediato. Mitigación
-  pendiente en Sprint F2 (`tenacity.retry` + circuit breaker).
+- **Resiliencia upstream PVGIS + Overpass** — ya cerrado en Sprint F2.
+  `tenacity.retry` 3 attempts + wait_exponential + timeout=30s aplicado
+  a `get_pvgis_tmy`, `get_pvgis_hourly` y `ox.features_from_bbox`.
 - **Bias +13-33% vs PVGIS server-side** — es exactamente lo que pedimos
-  diagnosticar. Documentado en `.context/TIJUANA-GAP-INVESTIGATION.md`
-  con investigación previa (transposition y cell-temp ya refutados).
+  diagnosticar. 3 investigaciones cerradas SIN encontrar la causa:
+  · `.context/TIJUANA-GAP-INVESTIGATION.md` (Sprint E0, refuta
+    transposition y cell-temp).
+  · `.context/ZERO-LOSS-COMPARISON.md` (Sprint F3, refuta doble
+    contabilidad de pérdidas — el bias persiste casi idéntico en
+    zero-loss: +12.5%/+13.6%/+32.9% vs +13.7%/+14.7%/+34.2%, diff
+    solo +1.1–1.4% atribuible a pérdidas).
+  · El bug está aguas arriba en la descomposición DNI/DHI, el IAM
+    physical, o el modelo de claridad atmosférica del TMY local
+    vs PVGIS server. Requiere experto.
 
 ## TL;DR
 
