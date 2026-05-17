@@ -12,7 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { type CFEReceiptExtraction, postEstimate, type EstimateResponse } from "@/lib/api";
 import { EstimateDisclaimer } from "./EstimateDisclaimer";
 import { LocationSearch } from "./LocationSearch";
+import { AzimuthCompass } from "./AzimuthCompass";
 import { recommendFromArea } from "@/lib/solarArea";
+import { HelpCircle, Wand2 } from "lucide-react";
 import {
   DEFAULT_FINANCIAL_STATE,
   type FinancialFormState,
@@ -220,7 +222,15 @@ export function EstimatorForm() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="capacity">{t("fields.capacity")}</Label>
+              <Label htmlFor="capacity" className="flex items-center gap-1">
+                {t("fields.capacity")}
+                <span title={t("hints.capacity")}>
+                  <HelpCircle
+                    aria-label={t("hints.capacity")}
+                    className="size-3.5 text-muted-foreground"
+                  />
+                </span>
+              </Label>
               <Input
                 id="capacity"
                 type="number"
@@ -232,7 +242,33 @@ export function EstimatorForm() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="tilt">{t("fields.tilt")}</Label>
+                <div className="flex items-center justify-between gap-1">
+                  <Label htmlFor="tilt" className="flex items-center gap-1">
+                    {t("fields.tilt")}
+                    <span title={t("hints.tilt")}>
+                      <HelpCircle
+                        aria-label={t("hints.tilt")}
+                        className="size-3.5 text-muted-foreground"
+                      />
+                    </span>
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => {
+                      // Regla NREL hemisferio norte: tilt ≈ |lat| - 5°
+                      const la = parseFloat(lat);
+                      if (Number.isFinite(la)) {
+                        setTilt(String(Math.max(0, Math.round(Math.abs(la) - 5))));
+                      }
+                      setAzimuth("180");
+                    }}
+                  >
+                    <Wand2 className="size-3" />
+                    {t("optimize.button")}
+                  </Button>
+                </div>
                 <Input
                   id="tilt"
                   type="number"
@@ -241,13 +277,30 @@ export function EstimatorForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="azimuth">{t("fields.azimuth")}</Label>
-                <Input
-                  id="azimuth"
-                  type="number"
-                  value={azimuth}
-                  onChange={(e) => setAzimuth(e.target.value)}
-                />
+                <Label htmlFor="azimuth" className="flex items-center gap-1">
+                  {t("fields.azimuth")}
+                  <span title={t("hints.azimuth")}>
+                    <HelpCircle
+                      aria-label={t("hints.azimuth")}
+                      className="size-3.5 text-muted-foreground"
+                    />
+                  </span>
+                </Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="azimuth"
+                    type="number"
+                    value={azimuth}
+                    onChange={(e) => setAzimuth(e.target.value)}
+                    className="flex-1"
+                  />
+                  <AzimuthCompass
+                    value={parseFloat(azimuth) || 0}
+                    onChange={(deg) => setAzimuth(String(deg))}
+                    size={64}
+                    className="shrink-0"
+                  />
+                </div>
               </div>
             </div>
 

@@ -71,6 +71,15 @@
       "caveat": "Heurística: 1 kWp ≈ 6 m² (panel 400Wp + separaciones). Un instalador profesional considera orientación, sombras y pasillo de mantenimiento.",
       "apply": "Aplicar a la capacidad"
     },
+    "hints": {
+      "tilt": "Inclinación del panel respecto al techo plano. En México, ≈ latitud − 5° maximiza la producción anual.",
+      "azimuth": "Orientación. 180° = sur (óptimo en hemisferio norte). 90° = este, 270° = oeste. Usa la brújula a la derecha.",
+      "capacity": "Potencia pico instalada del arreglo. 5 kWp ≈ 12-13 paneles de 400Wp ≈ 30 m² de techo."
+    },
+    "optimize": {
+      "button": "Optimizar",
+      "title": "Aplica tilt y azimut óptimos para tu latitud"
+    },
     "cfe": {
       "label": "Datos CFE para calcular ahorro (opcional)",
       "useReceipt": "📄 Usar mi recibo",

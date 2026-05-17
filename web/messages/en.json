@@ -71,6 +71,15 @@
       "caveat": "Heuristic: 1 kWp ≈ 6 m² (400Wp panel + spacing). A professional installer considers orientation, shading, and maintenance corridors.",
       "apply": "Apply to capacity"
     },
+    "hints": {
+      "tilt": "Panel angle vs flat roof. In Mexico, ≈ latitude − 5° maximizes annual output.",
+      "azimuth": "Orientation. 180° = south (optimal in northern hemisphere). 90° = east, 270° = west. Use the compass to the right.",
+      "capacity": "Installed peak power. 5 kWp ≈ 12-13 panels of 400Wp ≈ 30 m² of roof."
+    },
+    "optimize": {
+      "button": "Optimize",
+      "title": "Apply optimal tilt and azimuth for your latitude"
+    },
     "cfe": {
       "label": "CFE data to compute savings (optional)",
       "useReceipt": "📄 Use my bill",
