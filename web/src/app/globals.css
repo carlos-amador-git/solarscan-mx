@@ -134,3 +134,11 @@
     @apply font-sans;
   }
 }
+
+/* Sprint H8: el SiteNav sticky (z-20, ~102px tall) cubría los controles
+   Leaflet en topleft (zoom + leaflet-draw toolbar), bloqueando clicks.
+   Empujamos los controles topleft 110px abajo para que vivan visibles
+   y clicables bajo el nav. */
+.leaflet-top.leaflet-left {
+  top: 110px;
+}

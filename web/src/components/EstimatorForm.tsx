@@ -229,90 +229,127 @@ export function EstimatorForm() {
               })()}
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm">{t("map.label")}</Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowMap((s) => !s)}
-                  aria-expanded={showMap}
-                  aria-controls="location-map"
-                >
-                  {showMap ? t("map.hide") : t("map.show")}
-                </Button>
-              </div>
-              {showMap && (
-                <div id="location-map" className="space-y-2">
-                  <MapWrapper
-                    lat={parseFloat(lat) || 19.62}
-                    lon={parseFloat(lon) || -99.32}
-                    onLocationChange={(la, lo) => {
-                      setLat(la.toFixed(6));
-                      setLon(lo.toFixed(6));
-                      setLocationTouched(true);
-                    }}
-                    drawingEnabled={drawingEnabled}
-                    onPolygonComplete={(area_m2) => {
-                      const r = recommendFromArea(area_m2);
-                      setAreaRecommendation({
-                        area_m2: r.area_m2_rounded,
-                        panels: r.panels_recommended,
-                        kwp: r.capacity_kwp_rounded,
-                      });
-                    }}
-                    onPolygonClear={() => setAreaRecommendation(null)}
-                  />
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs text-muted-foreground">
-                      {t("map.help")}
-                    </p>
-                    <Button
-                      type="button"
-                      variant={drawingEnabled ? "secondary" : "ghost"}
-                      size="sm"
-                      onClick={() => {
-                        setDrawingEnabled((v) => !v);
-                        if (drawingEnabled) setAreaRecommendation(null);
+            {/* Sprint H8: dentro del shell el mini-map se OCULTA — el
+                BackgroundMap fullbleed es la única superficie para click +
+                dibujo. Fuera del shell (tests, /evaluacion futuro)
+                mantenemos el mini-map original. */}
+            {!mapShell && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm">{t("map.label")}</Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowMap((s) => !s)}
+                    aria-expanded={showMap}
+                    aria-controls="location-map"
+                  >
+                    {showMap ? t("map.hide") : t("map.show")}
+                  </Button>
+                </div>
+                {showMap && (
+                  <div id="location-map" className="space-y-2">
+                    <MapWrapper
+                      lat={parseFloat(lat) || 19.62}
+                      lon={parseFloat(lon) || -99.32}
+                      onLocationChange={(la, lo) => {
+                        setLat(la.toFixed(6));
+                        setLon(lo.toFixed(6));
+                        setLocationTouched(true);
                       }}
-                      aria-pressed={drawingEnabled}
-                    >
-                      {drawingEnabled ? t("draw.close") : t("draw.start")}
-                    </Button>
-                  </div>
-                  {areaRecommendation && (
-                    <div
-                      role="status"
-                      aria-live="polite"
-                      className="rounded-md border border-emerald-200 bg-emerald-50/60 p-3 text-sm"
-                    >
-                      <p className="font-medium text-emerald-900">
-                        {t("draw.recommendation", {
-                          area: areaRecommendation.area_m2,
-                          panels: areaRecommendation.panels,
-                          kwp: areaRecommendation.kwp,
-                        })}
-                      </p>
-                      <p className="mt-1 text-xs text-emerald-800">
-                        {t("draw.caveat")}
+                      drawingEnabled={drawingEnabled}
+                      onPolygonComplete={(area_m2) => {
+                        const r = recommendFromArea(area_m2);
+                        setAreaRecommendation({
+                          area_m2: r.area_m2_rounded,
+                          panels: r.panels_recommended,
+                          kwp: r.capacity_kwp_rounded,
+                        });
+                      }}
+                      onPolygonClear={() => setAreaRecommendation(null)}
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs text-muted-foreground">
+                        {t("map.help")}
                       </p>
                       <Button
                         type="button"
-                        variant="default"
+                        variant={drawingEnabled ? "secondary" : "ghost"}
                         size="sm"
-                        className="mt-2"
                         onClick={() => {
-                          setCapacity(String(areaRecommendation.kwp));
+                          setDrawingEnabled((v) => !v);
+                          if (drawingEnabled) setAreaRecommendation(null);
                         }}
+                        aria-pressed={drawingEnabled}
                       >
-                        {t("draw.apply")}
+                        {drawingEnabled ? t("draw.close") : t("draw.start")}
                       </Button>
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
+                    {areaRecommendation && (
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        className="rounded-md border border-emerald-200 bg-emerald-50/60 p-3 text-sm"
+                      >
+                        <p className="font-medium text-emerald-900">
+                          {t("draw.recommendation", {
+                            area: areaRecommendation.area_m2,
+                            panels: areaRecommendation.panels,
+                            kwp: areaRecommendation.kwp,
+                          })}
+                        </p>
+                        <p className="mt-1 text-xs text-emerald-800">
+                          {t("draw.caveat")}
+                        </p>
+                        <Button
+                          type="button"
+                          variant="default"
+                          size="sm"
+                          className="mt-2"
+                          onClick={() => {
+                            setCapacity(String(areaRecommendation.kwp));
+                          }}
+                        >
+                          {t("draw.apply")}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Sprint H8: dentro del shell el dibujo vive sobre el mapa
+                fullbleed. Si hay recommendation en el contexto, mostramos
+                botón "Aplicar a capacidad" aquí en el form. */}
+            {mapShell && mapShell.areaRecommendation && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="space-y-2 rounded-md border border-amber-300 bg-amber-50/80 p-3 text-sm"
+              >
+                <p className="font-medium text-amber-900">
+                  {t("draw.recommendation", {
+                    area: mapShell.areaRecommendation.area_m2,
+                    panels: mapShell.areaRecommendation.panels,
+                    kwp: mapShell.areaRecommendation.kwp,
+                  })}
+                </p>
+                <p className="text-xs text-amber-800">{t("draw.caveat")}</p>
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  onClick={() => {
+                    setCapacity(String(mapShell.areaRecommendation!.kwp));
+                    setSystemTouched(true);
+                  }}
+                >
+                  {t("draw.apply")}
+                </Button>
+              </div>
+            )}
             </section>
 
             <section

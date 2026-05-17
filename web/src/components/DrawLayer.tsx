@@ -109,6 +109,22 @@ export default function DrawLayer({ onPolygonComplete, onPolygonClear }: Props) 
       (map as unknown as { on: (ev: string, h: (e: { layer: unknown }) => void) => void }).on(CREATED, onCreated);
       (map as unknown as { on: (ev: string, h: () => void) => void }).on(DELETED, onDeleted);
 
+      // Sprint H8: auto-start polygon mode al montar. Antes el usuario
+      // tenía que hacer 2 clicks (botón → icono toolbar). Con auto-start,
+      // un solo click activa el dibujo directo.
+      try {
+        const polyHandler = new (L as unknown as {
+          Draw: { Polygon: new (map: unknown, opts: unknown) => { enable: () => void } };
+        }).Draw.Polygon(map, {
+          showArea: false,
+          allowIntersection: false,
+        });
+        polyHandler.enable();
+      } catch (e) {
+        // Si no se pudo auto-start, queda el toolbar manual como fallback.
+        console.warn("[DrawLayer] auto-start polygon failed:", e);
+      }
+
       cleanup = () => {
         (map as unknown as { off: (ev: string, h: unknown) => void }).off(CREATED, onCreated as unknown);
         (map as unknown as { off: (ev: string, h: unknown) => void }).off(DELETED, onDeleted as unknown);

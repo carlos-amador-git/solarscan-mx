@@ -14,6 +14,16 @@
  */
 import { createContext, useCallback, useContext, useState } from "react";
 
+/**
+ * Recomendación derivada al dibujar el polígono del techo en el mapa.
+ * Calculada via @turf/area + heurística 1 kWp ≈ 6 m².
+ */
+export type AreaRecommendation = {
+  area_m2: number;
+  panels: number;
+  kwp: number;
+};
+
 type MapShellState = {
   lat: string;
   lon: string;
@@ -25,6 +35,12 @@ type MapShellState = {
   /** Azimuth para dibujar la flecha sobre el mapa (Sprint H2). */
   azimuth: string;
   setAzimuth: (v: string) => void;
+  /** Modo dibujo polígono del techo activo (Sprint H8). */
+  drawingEnabled: boolean;
+  setDrawingEnabled: (v: boolean) => void;
+  /** Última recomendación al cerrar el polígono (Sprint H8). null = sin polígono. */
+  areaRecommendation: AreaRecommendation | null;
+  setAreaRecommendation: (v: AreaRecommendation | null) => void;
 };
 
 const MapShellCtx = createContext<MapShellState | null>(null);
@@ -62,6 +78,9 @@ export function MapShellProvider({
   const [lon, setLon] = useState(initialLon);
   const [azimuth, setAzimuth] = useState(initialAzimuth);
   const [flyTo, setFlyToState] = useState<MapShellState["flyTo"]>(null);
+  const [drawingEnabled, setDrawingEnabled] = useState(false);
+  const [areaRecommendation, setAreaRecommendation] =
+    useState<AreaRecommendation | null>(null);
 
   const setFlyTo = useCallback(
     (fn: (lat: number, lon: number, zoom?: number) => void) => {
@@ -74,7 +93,20 @@ export function MapShellProvider({
 
   return (
     <MapShellCtx.Provider
-      value={{ lat, lon, setLat, setLon, flyTo, setFlyTo, azimuth, setAzimuth }}
+      value={{
+        lat,
+        lon,
+        setLat,
+        setLon,
+        flyTo,
+        setFlyTo,
+        azimuth,
+        setAzimuth,
+        drawingEnabled,
+        setDrawingEnabled,
+        areaRecommendation,
+        setAreaRecommendation,
+      }}
     >
       {children}
     </MapShellCtx.Provider>
