@@ -214,3 +214,29 @@ export async function postLead(submission: LeadSubmission): Promise<LeadAck> {
   }
   return res.json();
 }
+
+// --- Sprint G2 — geo endpoints ---
+
+export type GeoSearchResult = {
+  state_key: string;
+  state_name: string;
+  mun_key: string;
+  mun_name: string;
+  full_name: string;
+  lat: number;
+  lon: number;
+  centroid_source: "municipal" | "state_fallback" | "state";
+};
+
+export async function geoSearch(
+  q: string,
+  limit = 10,
+  signal?: AbortSignal,
+): Promise<GeoSearchResult[]> {
+  if (q.trim().length < 2) return [];
+  const url = `${API_BASE}/v1/geo/search?q=${encodeURIComponent(q)}&limit=${limit}`;
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const body = await res.json();
+  return body.results as GeoSearchResult[];
+}

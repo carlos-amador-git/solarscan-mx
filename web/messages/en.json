@@ -40,6 +40,11 @@
       "title": "System parameters",
       "description": "WGS84 coordinates within continental Mexico."
     },
+    "search": {
+      "label": "Find your home",
+      "placeholder": "Search by municipality or state…",
+      "ariaLabel": "Search location by name"
+    },
     "fields": {
       "lat": "Latitude",
       "lon": "Longitude",

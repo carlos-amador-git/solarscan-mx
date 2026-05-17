@@ -4,9 +4,14 @@
  * Sin mocks ni stubs: backend real + frontend real. PVGIS y Overpass
  * deben responder durante el test (decisión CEO 2026-05-15).
  *
+ * Sprint G2 (2026-05-17): el preset "Nicolás Romero" botón se reemplazó
+ * por el LocationSearch (autocomplete). Los defaults del form siguen
+ * siendo lat=19.62, lon=-99.32 (centro de Nicolás Romero), así que
+ * los tests que solo necesitan un punto válido pueden submit directo.
+ *
  * Cobertura:
  *  1. Home renderiza con el header y el form.
- *  2. Preset "Nicolás Romero" llena las coordenadas.
+ *  2. Defaults de form llenan las coordenadas (19.62, -99.32).
  *  3. Submit dispara POST /estimate con PVGIS real.
  *  4. La card "Resultado" aparece con kWh anual numérico.
  *  5. El disclaimer del sesgo motor PV (Sprint 3A) está visible.
@@ -15,7 +20,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Estimador — flujo principal", () => {
-  test("home → preset Nicolás Romero → estimar → resultado + disclaimer", async ({
+  test("home → defaults Nicolás Romero → estimar → resultado + disclaimer", async ({
     page,
   }) => {
     await page.goto("/");
@@ -23,8 +28,7 @@ test.describe("Estimador — flujo principal", () => {
     // 1. Header presente
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Potencial solar");
 
-    // 2. Preset llena coords
-    await page.getByRole("button", { name: "Nicolás Romero" }).click();
+    // 2. Defaults del form: lat=19.62, lon=-99.32 (Nicolás Romero)
     await expect(page.getByLabel("Latitud")).toHaveValue("19.62");
     await expect(page.getByLabel("Longitud")).toHaveValue("-99.32");
 
@@ -53,7 +57,7 @@ test.describe("LocationMap — click-to-bbox (Sprint B1)", () => {
   test("abrir mapa → click pre-llena lat/lon en el form", async ({ page }) => {
     await page.goto("/");
 
-    // Abrir el mapa colapsable
+    // Abrir el mapa colapsable (defaults ya tienen 19.62/-99.32 — Nicolás Romero)
     await page.getByRole("button", { name: "Elegir en mapa" }).click();
 
     // El mapa carga vía next/dynamic — esperamos el contenedor Leaflet
@@ -98,7 +102,7 @@ test.describe("LeadForm — captura opcional LFPDPPP (Sprint B3)", () => {
     await page.goto("/");
 
     // Disparar un /estimate para que aparezca el LeadForm en el result card
-    await page.getByRole("button", { name: "Nicolás Romero" }).click();
+    // (defaults del form ya son Nicolás Romero 19.62/-99.32)
     await page.getByRole("button", { name: "Estimar generación" }).click();
 
     // Esperar resultado
@@ -137,7 +141,7 @@ test.describe("LeadForm — captura opcional LFPDPPP (Sprint B3)", () => {
   test("submit sin consent → error visible, no envía", async ({ page }) => {
     await page.goto("/");
 
-    await page.getByRole("button", { name: "Nicolás Romero" }).click();
+    // defaults del form ya son Nicolás Romero
     await page.getByRole("button", { name: "Estimar generación" }).click();
     await expect(page.getByText("Resultado", { exact: true })).toBeVisible({
       timeout: 30_000,

@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { type CFEReceiptExtraction, postEstimate, type EstimateResponse } from "@/lib/api";
 import { EstimateDisclaimer } from "./EstimateDisclaimer";
+import { LocationSearch } from "./LocationSearch";
 import {
   DEFAULT_FINANCIAL_STATE,
   type FinancialFormState,
@@ -34,11 +35,9 @@ const QuoteComparison = dynamic(
   { ssr: false },
 );
 
-const PRESETS = [
-  { name: "Nicolás Romero", lat: 19.62, lon: -99.32 },
-  { name: "Mérida", lat: 20.97, lon: -89.62 },
-  { name: "Tijuana", lat: 32.51, lon: -117.04 },
-];
+// Presets Sprint B1 reemplazados por LocationSearch (G2). Las 3 ciudades
+// históricamente usadas como pruebas (Nicolás Romero, Mérida, Tijuana)
+// ahora son buscables vía /v1/geo/search.
 
 export function EstimatorForm() {
   const t = useTranslations("estimator");
@@ -103,21 +102,16 @@ export function EstimatorForm() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="flex flex-wrap gap-2">
-              {PRESETS.map((p) => (
-                <Button
-                  key={p.name}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setLat(p.lat.toString());
-                    setLon(p.lon.toString());
-                  }}
-                >
-                  {p.name}
-                </Button>
-              ))}
+            <div className="space-y-2">
+              <Label className="text-sm">{t("search.label")}</Label>
+              <LocationSearch
+                onSelect={(r) => {
+                  setLat(r.lat.toFixed(6));
+                  setLon(r.lon.toFixed(6));
+                }}
+                placeholder={t("search.placeholder")}
+                ariaLabel={t("search.ariaLabel")}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-4">

@@ -1,0 +1,114 @@
+"""Tests para solarscan_mx.geo.localities — Sprint G2."""
+
+from __future__ import annotations
+
+from solarscan_mx.geo.localities import (
+    list_municipalities,
+    list_states,
+    search,
+)
+
+
+class TestListStates:
+    def test_returns_32_states(self):
+        states = list_states()
+        assert len(states) == 32
+
+    def test_states_have_unique_keys(self):
+        keys = [s.inegi_key for s in list_states()]
+        assert len(set(keys)) == 32
+        assert all(len(k) == 2 and k.isdigit() for k in keys)
+
+    def test_cdmx_present_with_centroid(self):
+        cdmx = next((s for s in list_states() if s.name == "Ciudad de México"), None)
+        assert cdmx is not None
+        assert cdmx.inegi_key == "09"
+        assert 19.2 < cdmx.lat < 19.6
+        assert -99.4 < cdmx.lon < -99.0
+
+
+class TestListMunicipalities:
+    def test_cdmx_alcaldias(self):
+        """CDMX (clave 09) tiene 16 alcaldías."""
+        munis = list_municipalities("09")
+        names = {m.mun_name for m in munis}
+        # Subset de alcaldías conocidas
+        assert "Iztapalapa" in names
+        assert "Coyoacán" in names
+        assert "Benito Juárez" in names
+        assert "Cuauhtémoc" in names
+
+    def test_iztapalapa_has_municipal_centroid(self):
+        munis = list_municipalities("09")
+        izt = next((m for m in munis if m.mun_name == "Iztapalapa"), None)
+        assert izt is not None
+        assert izt.centroid_source == "municipal"
+        assert 19.30 < izt.lat < 19.40
+
+    def test_unknown_state_returns_empty(self):
+        assert list_municipalities("99") == []
+
+
+class TestSearch:
+    def test_search_by_municipio_prefix(self):
+        results = search("iztapa")
+        assert len(results) >= 1
+        names = [r.mun_name for r in results]
+        assert "Iztapalapa" in names
+
+    def test_search_accent_insensitive(self):
+        """'merida' (sin acento) debe encontrar 'Mérida'."""
+        results = search("merida")
+        names = [r.mun_name for r in results]
+        assert "Mérida" in names
+
+    def test_search_case_insensitive(self):
+        results = search("TIJUANA")
+        names = [r.mun_name for r in results]
+        assert "Tijuana" in names
+
+    def test_search_by_state_returns_state_level(self):
+        """Buscar 'sonora' devuelve el state-level entry (clave 000)."""
+        results = search("sonora")
+        # Debe haber al menos un resultado state-level
+        state_levels = [r for r in results if r.inegi_mun_key == "000"]
+        assert any(r.state_name == "Sonora" for r in state_levels)
+
+    def test_search_returns_at_most_limit(self):
+        results = search("a", limit=5)
+        assert len(results) <= 5
+
+    def test_search_empty_query_returns_empty(self):
+        assert search("") == []
+        assert search("x") == []  # Menos de 2 chars
+
+    def test_search_no_match_returns_empty(self):
+        assert search("xyzqwerty") == []
+
+
+class TestMunicipality:
+    def test_full_name_municipio(self):
+        from solarscan_mx.geo.localities import Municipality
+        m = Municipality(
+            inegi_state_key="09",
+            state_name="Ciudad de México",
+            inegi_mun_key="007",
+            mun_name="Iztapalapa",
+            lat=19.36,
+            lon=-99.07,
+            centroid_source="municipal",
+        )
+        assert m.full_name == "Iztapalapa, Ciudad de México"
+
+    def test_full_name_state_level(self):
+        from solarscan_mx.geo.localities import Municipality
+        m = Municipality(
+            inegi_state_key="09",
+            state_name="Ciudad de México",
+            inegi_mun_key="000",
+            mun_name="Ciudad de México (estado completo)",
+            lat=19.43,
+            lon=-99.13,
+            centroid_source="state",
+        )
+        assert m.full_name == "Ciudad de México"

@@ -40,6 +40,11 @@
       "title": "Parámetros del sistema",
       "description": "Coordenadas WGS84 dentro de México continental."
     },
+    "search": {
+      "label": "Localiza tu casa",
+      "placeholder": "Busca por municipio o estado…",
+      "ariaLabel": "Buscar localidad por nombre"
+    },
     "fields": {
       "lat": "Latitud",
       "lon": "Longitud",
