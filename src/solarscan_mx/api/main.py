@@ -393,14 +393,24 @@ def expert_estimate(
         ),
     )
 
-    # Hourly data opcional (payload ~500 kB si se incluye)
-    hourly_payload: HourlyDataPayload | None = None
+    # Hourly data — pendiente de instrumentar poa_w_m2 y ac_kw desde
+    # `instrumented_simulate`. Hasta que esté listo, rechazamos el flag
+    # con HTTP 501 en vez de devolver arrays sintéticos de ceros
+    # (envenenamiento de datos al experto PV — ver AUDIT-FULL-2026-05-16.md
+    # bloqueante #1). El experto puede usar el endpoint /estimate con
+    # tools/zero_loss_comparison.py para análisis hourly por ahora.
     if req.include_hourly:
-        hourly_payload = HourlyDataPayload(
-            ghi_w_m2=tmy["ghi"].fillna(0).tolist(),
-            poa_w_m2=[0.0] * len(tmy),  # placeholder; mejorar en Sprint E4
-            ac_kw=[0.0] * len(tmy),     # placeholder
+        raise HTTPException(
+            status_code=501,
+            detail=(
+                "include_hourly=true aún no implementado: "
+                "poa_w_m2 y ac_kw requieren instrumentación adicional de "
+                "pvlib ModelChain.results no disponible en esta versión. "
+                "Pendiente en sprint futuro. "
+                "Para análisis hourly, ver tools/ en el repo."
+            ),
         )
+    hourly_payload: HourlyDataPayload | None = None
 
     # Echo de assumptions usadas
     assumptions_echo = {

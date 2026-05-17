@@ -12,7 +12,12 @@ class TestSystemSpecValidation:
         sp = SystemSpec(capacity_kw=5.0)
         assert sp.tilt_deg == 20.0
         assert sp.azimuth_deg == 180.0
-        assert sp.losses_frac == 0.14
+        # losses_frac default = 0.15 (suma de DEFAULT_PVWATTS_LOSSES).
+        # Alineado con lo que pvwatts_chain.simulate_annual aplica
+        # internamente y lo que pvgis_server pasa via loss=. Ver AUDIT-FULL
+        # 2026-05-16 issue #2: el default 0.14 anterior generaba 1% de
+        # discrepancia silenciosa entre los dos motores.
+        assert sp.losses_frac == 0.15
 
     def test_zero_capacity_raises(self):
         with pytest.raises(ValueError, match="capacity_kw debe ser > 0"):

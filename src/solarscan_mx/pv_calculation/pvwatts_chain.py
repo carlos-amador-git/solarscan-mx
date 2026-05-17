@@ -14,18 +14,45 @@ if TYPE_CHECKING:
     import pandas as pd
 
 
+# Pérdidas detalladas para PVWatts losses block (suma = 15%).
+# IMPORTANTE: esta suma debe coincidir con SystemSpec.losses_frac * 100
+# para evitar 1% de discrepancia silenciosa entre simulate_annual (pvlib
+# local) y simulate_annual_pvgis_server (pvgis server-side, que recibe
+# losses_frac directo). Si modificas este dict, ajusta SystemSpec.losses_frac.
+DEFAULT_PVWATTS_LOSSES = {
+    "soiling": 2.0,
+    "shading": 3.0,
+    "snow": 0.0,
+    "mismatch": 2.0,
+    "wiring": 2.0,
+    "connections": 0.5,
+    "lid": 1.5,
+    "nameplate_rating": 1.0,
+    "age": 0.0,
+    "availability": 3.0,
+}
+DEFAULT_LOSSES_FRAC = sum(DEFAULT_PVWATTS_LOSSES.values()) / 100  # = 0.15
+
+
 @dataclass(frozen=True)
 class SystemSpec:
     """Especificación técnica del sistema PV.
 
     Defaults representativos de una instalación residencial mexicana
     (módulos monocristalinos típicos 2024–2025).
+
+    NOTA sobre `losses_frac`: se usa SOLO por `simulate_annual_pvgis_server`
+    (pvgis pasa este valor a su API como `loss=`). El motor local
+    `simulate_annual` aplica `DEFAULT_PVWATTS_LOSSES` (dict por componente)
+    via pvlib losses_model='pvwatts'. Ambos deben dar la misma suma (15%)
+    o introduces un sesgo silencioso entre los dos motores comparativos.
     """
 
     capacity_kw: float
     tilt_deg: float = 20.0          # promedio MX (similar a latitud baja)
     azimuth_deg: float = 180.0      # sur (hemisferio norte)
-    losses_frac: float = 0.14       # PVWatts default (14% pérdidas DC→AC sistema)
+    # 0.15 = suma de DEFAULT_PVWATTS_LOSSES; alinea pvlib local vs pvgis-server.
+    losses_frac: float = DEFAULT_LOSSES_FRAC
     inverter_eff: float = 0.96      # eficiencia inversor moderno
     pdc0_per_kw: float = 1.0        # 1 kW DC → 1 kW STC nameplate
 
@@ -81,9 +108,9 @@ def simulate_annual(
         # close_mount: panel pegado al techo, peor disipación térmica.
         # Más realista para residencial que open_rack (instalación racks ground-mount).
         temperature_model_parameters=TEMPERATURE_MODEL_PARAMETERS["sapm"]["close_mount_glass_glass"],
-        losses_parameters={"soiling": 2, "shading": 3, "snow": 0, "mismatch": 2,
-                           "wiring": 2, "connections": 0.5, "lid": 1.5,
-                           "nameplate_rating": 1, "age": 0, "availability": 3},
+        # Las mismas pérdidas que recibe pvgis-server via system.losses_frac
+        # (suma = 15%). Centralizado en DEFAULT_PVWATTS_LOSSES arriba.
+        losses_parameters=DEFAULT_PVWATTS_LOSSES,
     )
 
     # losses_model="pvwatts" obligatorio para que se apliquen las pérdidas

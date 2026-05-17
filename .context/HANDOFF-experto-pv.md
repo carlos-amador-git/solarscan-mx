@@ -16,6 +16,23 @@
 frontend y empieza a evaluar. Primera llamada puede tardar ~8-10s por
 descarga PVGIS-TMY (después queda en cache hasta el siguiente redeploy).
 
+## Limitaciones conocidas (Sprint F1 corrigió 2; F2-F5 pendientes)
+
+- **`include_hourly=true` rechazado con HTTP 501** hasta que se instrumente
+  `pvlib.ModelChain.results` para exponer POA/AC reales. Mientras tanto
+  el experto puede usar:
+  · `tools/tijuana_perez_investigation.py` (ya commiteado).
+  · El endpoint regular `/estimate` para mediciones agregadas.
+  Si el experto pide hourly explícitamente, abrir un sprint para
+  conectar `instrumented_simulate` con `chain.results.poa_global` y
+  `chain.results.ac`.
+- **Sin timeout/retry en upstream PVGIS y Overpass** — si PVGIS cae,
+  cualquier request al backend devuelve 502 inmediato. Mitigación
+  pendiente en Sprint F2 (`tenacity.retry` + circuit breaker).
+- **Bias +13-33% vs PVGIS server-side** — es exactamente lo que pedimos
+  diagnosticar. Documentado en `.context/TIJUANA-GAP-INVESTIGATION.md`
+  con investigación previa (transposition y cell-temp ya refutados).
+
 ## TL;DR
 
 Construimos una página técnica `/evaluacion` para que un experto en

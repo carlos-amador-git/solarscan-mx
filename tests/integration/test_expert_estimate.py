@@ -96,9 +96,14 @@ class TestExpertEstimateHappyPath:
         assert any("IEC 61724" in c for c in body["sources_citations"])
         assert any("IEA PVPS" in c for c in body["sources_citations"])
 
-    def test_include_hourly_devuelve_8760_filas(
+    def test_include_hourly_devuelve_501_no_implementado(
         self, client, fake_tmy, fake_pvgis_server
     ):
+        """AUDIT-FULL-2026-05-16 bloqueante #1: el campo hourly_data NO debe
+        devolver arrays sintéticos de ceros (envenenamiento al experto PV).
+        Hasta que la implementación real instrumente pvlib.ModelChain.results,
+        el endpoint rechaza el flag con HTTP 501 con mensaje claro.
+        """
         with patch("solarscan_mx.api.main.get_tmy", return_value=fake_tmy), \
              patch(
                 "solarscan_mx.api.main.simulate_annual_pvgis_server",
@@ -111,10 +116,9 @@ class TestExpertEstimateHappyPath:
                     "include_hourly": True,
                 },
             )
-        assert r.status_code == 200
-        body = r.json()
-        assert body["hourly_data"] is not None
-        assert len(body["hourly_data"]["ghi_w_m2"]) == 8760
+        assert r.status_code == 501
+        assert "include_hourly=true" in r.json()["detail"]
+        assert "aún no implementado" in r.json()["detail"]
 
     def test_omit_hourly_devuelve_null(
         self, client, fake_tmy, fake_pvgis_server
