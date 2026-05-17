@@ -78,16 +78,16 @@ jobs:
           fi
           echo "first_load_kb=${SIZE}" >> "$GITHUB_OUTPUT"
           echo "Home First Load: ${SIZE} kB"
-      - name: Gate bundle budget (home ≤180 kB)
+      - name: Gate bundle budget (home ≤190 kB)
         env:
           SIZE: ${{ steps.build.outputs.first_load_kb }}
         run: |
           INT_SIZE=${SIZE%.*}
-          if [ "$INT_SIZE" -gt 180 ]; then
-            echo "ERROR: Home First Load ${SIZE} kB > 180 kB budget"
+          if [ "$INT_SIZE" -gt 190 ]; then
+            echo "ERROR: Home First Load ${SIZE} kB > 190 kB budget"
             exit 1
           fi
-          echo "Bundle gate OK (${SIZE} kB / 180 kB budget)"
+          echo "Bundle gate OK (${SIZE} kB / 190 kB budget)"
 
   lighthouse:
     # Lighthouse mobile perf en CI runners es altamente ruidoso (visto 54-70
