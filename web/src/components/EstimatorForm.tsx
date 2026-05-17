@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -66,6 +66,11 @@ export function EstimatorForm() {
   const [result, setResult] = useState<EstimateResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Sprint G6: gate visual del preview client-side. Evita hydration mismatch
+  // por `toLocaleString("es-MX")` (Node sin ICU completo da fallback distinto
+  // al browser). El preview solo se muestra tras hidratación.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   function handleReceiptConfirm(ext: CFEReceiptExtraction) {
     if (ext.tariff_category) setTariff(ext.tariff_category);
@@ -477,7 +482,7 @@ export function EstimatorForm() {
           <Card className="border-dashed bg-muted/30">
             <CardContent className="flex h-full min-h-[16rem] flex-col items-center justify-center gap-3 pt-6 text-sm text-muted-foreground">
               <span>{t("empty")}</span>
-              {(() => {
+              {mounted && (() => {
                 const cap = parseFloat(capacity);
                 // Yield promedio MX (kWh/kWp/año). 1700 es central de 1500-1900.
                 const yieldKwhPerKwp = 1700;

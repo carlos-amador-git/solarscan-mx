@@ -74,6 +74,7 @@ export function LocationSearch({ onSelect, placeholder, ariaLabel, id }: Props) 
     <div className="relative">
       <Input
         id={id}
+        role="combobox"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onFocus={() => results.length > 0 && setOpen(true)}
