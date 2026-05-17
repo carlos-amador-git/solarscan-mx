@@ -58,7 +58,14 @@ export default async function RootLayout({
   const m = META[locale as keyof typeof META] ?? META.es;
 
   return (
-    <html lang={locale}>
+    // suppressHydrationWarning en <html> y <body>: las fuentes Google Fonts
+    // (Space_Grotesk/JetBrains_Mono) generan hashes diferentes entre
+    // builds estaticos y runtime dynamic con cookies, lo cual produce
+    // un className subtly diferente y dispara React #418 sin que sea un
+    // bug real de aplicacion. Esto suprime SOLO el warning de hidratacion
+    // en el wrapper raiz; cualquier mismatch real en componentes hijos
+    // sigue alertando.
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <meta name="description" content={m.description} />
         <link rel="manifest" href="/manifest.webmanifest" />
@@ -66,6 +73,7 @@ export default async function RootLayout({
       </head>
       <body
         className={`${display.variable} ${mono.variable} font-[family-name:var(--font-display)] antialiased`}
+        suppressHydrationWarning
       >
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}

@@ -18,12 +18,38 @@ hereda el centroide del estado. Documentado en
 from __future__ import annotations
 
 import csv
+import os
 import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-_CSV_PATH = Path(__file__).resolve().parents[3] / "data" / "inegi_municipios_2024.csv"
+
+def _find_csv() -> Path:
+    """Localiza el CSV en distintos layouts de instalación.
+
+    - Desarrollo: `parents[3] / data/` resuelve a la raíz del repo.
+    - Docker producción: `pip install .` pone el paquete en site-packages
+      y `__file__` queda lejos del data/. Fallback a /app/data y a
+      `SOLARSCAN_DATA_DIR` env var.
+    """
+    name = "inegi_municipios_2024.csv"
+    candidates: list[Path] = [
+        Path(__file__).resolve().parents[3] / "data" / name,
+        Path("/app/data") / name,
+        Path.cwd() / "data" / name,
+    ]
+    env_dir = os.environ.get("SOLARSCAN_DATA_DIR")
+    if env_dir:
+        candidates.insert(0, Path(env_dir) / name)
+    for c in candidates:
+        if c.is_file():
+            return c
+    # Si nada existe, devolvemos el primero — fallará en open() con mensaje claro.
+    return candidates[0]
+
+
+_CSV_PATH = _find_csv()
 
 
 @dataclass(frozen=True)

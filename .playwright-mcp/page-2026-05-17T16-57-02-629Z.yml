@@ -1,0 +1,134 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - navigation "Navegación principal" [ref=e4]:
+        - list [ref=e5]:
+          - listitem [ref=e6]:
+            - link "Inicio" [ref=e7] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=e8]:
+            - link "Evaluación" [ref=e9] [cursor=pointer]:
+              - /url: /evaluacion
+          - listitem [ref=e10]:
+            - link "API" [ref=e11] [cursor=pointer]:
+              - /url: /api
+        - generic [ref=e12]:
+          - generic [ref=e13]: Idioma
+          - button "ES" [pressed] [ref=e14]
+          - button "EN" [ref=e15]
+      - generic [ref=e16]:
+        - generic [ref=e18]: solarscan-mx · pre-alpha
+        - heading "Potencial solar para techos en México" [level=1] [ref=e20]:
+          - text: Potencial solar para techos
+          - generic [ref=e21]: en México
+        - paragraph [ref=e22]: Estima la generación fotovoltaica anual de un sistema en cualquier punto del país con datos meteorológicos PVGIS y el modelo PVWatts del NREL.
+      - region "Qué incluye tu estimación" [ref=e23]:
+        - heading "Qué incluye tu estimación" [level=2] [ref=e24]
+        - paragraph [ref=e25]: Resultados claros en menos de un minuto. Sin registro ni datos personales.
+        - generic [ref=e26]:
+          - generic [ref=e27]:
+            - img [ref=e28]
+            - heading "Generación anual" [level=3] [ref=e31]
+            - paragraph [ref=e32]: Producción esperada del sistema en kWh, calculada con datos meteorológicos de tu ubicación exacta.
+          - generic [ref=e33]:
+            - img [ref=e34]
+            - heading "Ahorro en factura" [level=3] [ref=e37]
+            - paragraph [ref=e38]: MXN al año que dejarías de pagarle a CFE según tu tarifa y consumo actual.
+          - generic [ref=e39]:
+            - img [ref=e40]
+            - heading "Tiempo de recuperación" [level=3] [ref=e43]
+            - paragraph [ref=e44]: Años para amortizar la inversión más un rango realista del precio del sistema.
+      - generic [ref=e45]:
+        - generic [ref=e46]:
+          - generic [ref=e47]:
+            - generic [ref=e48]: Parámetros del sistema
+            - generic [ref=e49]: Coordenadas WGS84 dentro de México continental.
+          - generic [ref=e51]:
+            - region "1. Ubicación" [ref=e52]:
+              - heading "1. Ubicación" [level=3] [ref=e53]
+              - generic [ref=e54]:
+                - generic [ref=e55]: Localiza tu casa
+                - generic [ref=e56]:
+                  - combobox "Localiza tu casa" [expanded] [ref=e57]: Chihuahua
+                  - listbox [ref=e151]:
+                    - option "Chihuahua" [ref=e152] [cursor=pointer]:
+                      - generic [ref=e153]: Chihuahua
+              - generic [ref=e58]:
+                - generic [ref=e59]:
+                  - generic [ref=e60]: Latitud
+                  - textbox "Latitud" [ref=e61]: "28.635300"
+                - generic [ref=e62]:
+                  - generic [ref=e63]: Longitud
+                  - textbox "Longitud" [ref=e64]: "-106.088900"
+              - generic [ref=e66]:
+                - generic [ref=e67]: Mapa interactivo
+                - button "Elegir en mapa" [ref=e68]
+            - region "2. Sistema solar" [ref=e69]:
+              - heading "2. Sistema solar" [level=3] [ref=e70]
+              - generic [ref=e71]:
+                - generic [ref=e72]:
+                  - text: Capacidad instalada (kWp)
+                  - generic "Potencia pico instalada del arreglo. 5 kWp ≈ 12-13 paneles de 400Wp ≈ 30 m² de techo." [ref=e73]:
+                    - img "Potencia pico instalada del arreglo. 5 kWp ≈ 12-13 paneles de 400Wp ≈ 30 m² de techo." [ref=e74]
+                - spinbutton "Capacidad instalada (kWp) Potencia pico instalada del arreglo. 5 kWp ≈ 12-13 paneles de 400Wp ≈ 30 m² de techo." [ref=e77]: "5"
+              - generic [ref=e78]:
+                - generic [ref=e79]:
+                  - generic [ref=e80]:
+                    - generic [ref=e81]:
+                      - text: Inclinación (°)
+                      - generic "Inclinación del panel respecto al techo plano. En México, ≈ latitud − 5° maximiza la producción anual." [ref=e82]:
+                        - img "Inclinación del panel respecto al techo plano. En México, ≈ latitud − 5° maximiza la producción anual." [ref=e83]
+                    - button "Optimizar" [ref=e86]:
+                      - img
+                      - text: Optimizar
+                  - spinbutton "Inclinación (°) Inclinación del panel respecto al techo plano. En México, ≈ latitud − 5° maximiza la producción anual." [ref=e87]: "20"
+                - generic [ref=e88]:
+                  - generic [ref=e89]:
+                    - text: Acimut (° desde N)
+                    - generic "Orientación. 180° = sur (óptimo en hemisferio norte). 90° = este, 270° = oeste. Usa la brújula a la derecha." [ref=e90]:
+                      - img "Orientación. 180° = sur (óptimo en hemisferio norte). 90° = este, 270° = oeste. Usa la brújula a la derecha." [ref=e91]
+                  - generic [ref=e94]:
+                    - spinbutton "Acimut (° desde N) Orientación. 180° = sur (óptimo en hemisferio norte). 90° = este, 270° = oeste. Usa la brújula a la derecha." [ref=e95]: "180"
+                    - generic "Brújula de orientación del panel" [ref=e96]:
+                      - 'img "Orientación actual: 180°" [ref=e97]'
+                      - button "Orientar al norte" [ref=e102] [cursor=pointer]: "N"
+                      - button "Orientar al este" [ref=e103] [cursor=pointer]: E
+                      - button "Orientar al sur" [ref=e104] [cursor=pointer]: S
+                      - button "Orientar al oeste" [ref=e105] [cursor=pointer]: O
+            - region "3. Consumo CFE (opcional)" [ref=e106]:
+              - heading "3. Consumo CFE (opcional)" [level=3] [ref=e107]
+              - generic [ref=e108]:
+                - paragraph [ref=e109]: 📄 Calcula tu ahorro real con tu recibo CFE
+                - paragraph [ref=e110]: Sube el XML del CFDI o captura los kWh de tus últimos bimestres. Detectamos automáticamente tu tarifa y consumo.
+                - button "📄 Usar mi recibo CFE" [ref=e111]
+              - generic [ref=e112]:
+                - paragraph [ref=e113]: O captura manual
+                - generic [ref=e114]:
+                  - generic [ref=e115]:
+                    - generic [ref=e116]: Categoría tarifaria
+                    - generic [ref=e117]:
+                      - combobox "Categoría tarifaria" [ref=e118]:
+                        - option "— sin calcular ahorro —" [selected]
+                        - option "Tarifa 1"
+                        - option "Tarifa 1A"
+                        - option "Tarifa 1B"
+                        - option "Tarifa 1C"
+                        - option "Tarifa 1D"
+                        - option "Tarifa 1E"
+                        - option "Tarifa 1F"
+                        - option "Tarifa DAC"
+                      - img
+                  - generic [ref=e119]:
+                    - generic [ref=e120]: Consumo anual (kWh)
+                    - spinbutton "Consumo anual (kWh)" [ref=e121]
+              - generic [ref=e123]:
+                - generic [ref=e124]: Análisis financiero detallado (NPV / IRR)
+                - button "Mostrar" [ref=e125]
+            - button "Calculando…" [disabled]
+        - generic [ref=e129]:
+          - generic [ref=e130]: Ingresa parámetros y obtén una estimación con datos PVGIS y modelo PVWatts (NREL).
+          - status [ref=e131]:
+            - generic [ref=e132]: ~8,500 kWh/año
+            - generic [ref=e133]: Estimación rápida (yield promedio MX). El cálculo real considera tu coordenada exacta y meteorología.
+      - generic [ref=e134]: MD Consultoría TI · Apache 2.0
+  - alert [ref=e135]
