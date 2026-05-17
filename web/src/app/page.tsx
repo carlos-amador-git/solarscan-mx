@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 
-import { EstimatorForm } from "@/components/EstimatorForm";
+import { EstimatorFormClient } from "@/components/EstimatorFormClient";
 import { SiteNav } from "@/components/SiteNav";
 import { TrustCard } from "@/components/TrustCard";
 
@@ -29,7 +29,7 @@ export default function Home() {
 
         <TrustCard />
 
-        <EstimatorForm />
+        <EstimatorFormClient />
 
         <footer className="mt-24 border-t pt-8 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-muted-foreground">
           {t("footer")}
