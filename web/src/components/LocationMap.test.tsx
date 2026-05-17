@@ -40,6 +40,7 @@ vi.mock("react-leaflet", () => ({
     },
   ),
   useMapEvents: () => null,
+  useMap: () => ({ flyTo: () => undefined }),
 }));
 
 vi.mock("leaflet", () => ({

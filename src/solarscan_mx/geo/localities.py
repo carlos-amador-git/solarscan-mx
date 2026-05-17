@@ -134,29 +134,61 @@ def list_municipalities(state_key: str) -> list[Municipality]:
     ]
 
 
+# Aliases populares — Sprint H6. INEGI nombra "Benito Juárez" al municipio
+# de Cancún. El usuario busca "Cancún", no "Benito Juárez". Mapeamos:
+#   alias (texto que escribe el usuario) -> (state_key, mun_name oficial INEGI)
+POPULAR_ALIASES: dict[str, tuple[str, str]] = {
+    "cancun": ("23", "Benito Juárez"),
+    "playa del carmen": ("23", "Solidaridad"),
+    "ciudad obregon": ("26", "Cajeme"),
+    "obregon": ("26", "Cajeme"),
+    "ciudad juarez": ("08", "Juárez"),
+    "ciudad del carmen": ("04", "Carmen"),
+    "los mochis": ("25", "Ahome"),
+    "villahermosa": ("27", "Centro"),
+    "san cristobal": ("07", "San Cristóbal de las Casas"),
+}
+
+
+def _centroid_priority(m: Municipality) -> int:
+    """Rank: municipal (preciso) > state (centro estatal) > state_fallback (peor)."""
+    return {"municipal": 0, "state": 1, "state_fallback": 2}.get(m.centroid_source, 3)
+
+
 def search(query: str, limit: int = 10) -> list[Municipality]:
     """Búsqueda fuzzy por nombre de municipio o estado.
 
     Ranking (mayor a menor relevancia):
-      1. Prefix match en nombre municipio.
-      2. Substring match en nombre municipio.
-      3. Substring match en nombre estado.
-
-    Excluye "estado completo" si la query tiene >2 caracteres y existe
-    un municipio con prefix match (para no diluir).
+      1. Alias popular exacto (Cancún → Benito Juárez QR, etc).
+      2. Prefix match en municipio, ordenado por calidad de centroide
+         (municipal > state > state_fallback).
+      3. Substring match en municipio (mismo orden).
+      4. Substring match en estado (sólo state-level rows).
     """
     q = _normalize(query)
     if not q or len(q) < 2:
         return []
 
     rows = _load()
+    alias_hits: list[Municipality] = []
     prefix_hits: list[Municipality] = []
     substring_hits: list[Municipality] = []
     state_hits: list[Municipality] = []
 
+    # 1. Alias exacto: si la query matches un alias, devolver ese municipio primero.
+    if q in POPULAR_ALIASES:
+        sk, target_name = POPULAR_ALIASES[q]
+        for m in rows:
+            if m.inegi_state_key == sk and m.mun_name == target_name:
+                alias_hits.append(m)
+                break
+
     for m in rows:
         mun_n = _normalize(m.mun_name)
         state_n = _normalize(m.state_name)
+        # Skip si ya está en alias_hits
+        if alias_hits and m == alias_hits[0]:
+            continue
         if mun_n.startswith(q):
             prefix_hits.append(m)
         elif q in mun_n:
@@ -164,10 +196,11 @@ def search(query: str, limit: int = 10) -> list[Municipality]:
         elif q in state_n and m.inegi_mun_key == "000":
             state_hits.append(m)
 
-    # Orden alfabético dentro de cada bucket.
-    prefix_hits.sort(key=lambda m: m.mun_name)
-    substring_hits.sort(key=lambda m: m.mun_name)
+    # Ranking: dentro de prefix/substring, ordenar por calidad de centroide
+    # y luego alfabético.
+    prefix_hits.sort(key=lambda m: (_centroid_priority(m), m.mun_name))
+    substring_hits.sort(key=lambda m: (_centroid_priority(m), m.mun_name))
     state_hits.sort(key=lambda m: m.state_name)
 
-    result = prefix_hits + substring_hits + state_hits
+    result = alias_hits + prefix_hits + substring_hits + state_hits
     return result[:limit]

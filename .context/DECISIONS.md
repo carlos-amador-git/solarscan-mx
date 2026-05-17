@@ -5,6 +5,72 @@ Solo entran aquí decisiones que impactan más de un módulo o que cierran un de
 
 ---
 
+## 2026-05-17 · Sprint H — Map-First (paradigma + glassmorphism + progressive disclosure)
+
+**Contexto:** 2º diagnóstico Gemini cross-audit: la app actual es "un
+form con un mapa pequeño dentro"; el paradigma debería invertirse a
+"un mapa con un form flotante". Observación CEO: "no veo mapa, ni
+techo, ni features acordadas — hay que validar más estados".
+
+**Decisiones:**
+
+- **`MapFirstShell` + `MapShellContext`** en lugar de extender
+  `EstimatorForm`. Razón: el mapa pasa a ser ESCENARIO (100vw/100vh
+  fixed bg), no widget. Compartir `lat`/`lon`/`azimuth`/`flyTo` via
+  context evita prop drilling 5 niveles y permite que el form
+  flotante refleje el estado del map y viceversa.
+
+- **`useMapShell` estricto + `useOptionalMapShell` no estricto.**
+  Razón: `EstimatorForm` se usa dentro del shell (con provider)
+  pero conceptualmente podría reutilizarse fuera. La variante
+  opcional retorna null si no hay provider — el form funciona
+  igual con la diferencia de que perdés fly-to/azimuth sync.
+
+- **`ssr:false` en componentes que leen del contexto.** Razón: el
+  Provider hidrata solo en cliente; pintar el overlay/form en SSR
+  con valores default y luego rehidratar con valores reales del
+  contexto disparaba React #418. `dynamic({ssr:false})` lo elimina.
+  Trade-off: pequeño flash de "Cargando…" en el form inicial, pero
+  el bundle home BAJÓ de 186→123 kB porque EstimatorForm dejó de
+  estar en el chunk inicial.
+
+- **Progressive disclosure por `touched` flags, no por validación.**
+  Razón: lat=19.62 default ya pasa validación de bbox MX, así que
+  validar "está en MX" no resuelve el problema de wall-of-fields.
+  En cambio `locationTouched`/`systemTouched` se setean en cualquier
+  interacción (search select, mini-map click, lat/lon edit, BG map
+  click via context useEffect). Sin reducir capacidad: el power-user
+  puede entrar a cualquier campo y avanzar; sin abrumar: visitor
+  típico ve "Ubicación → Sistema → Consumo" como progresión clara.
+
+- **Sparkline H4 con perfil sintético etiquetado.** Razón: backend
+  hoy retorna solo `annual_kwh` agregado; el monthly distribution
+  viene de un perfil PVGIS típico MX (pico mar-may, dip dic-ene).
+  Etiquetado "Distribución estimada" para honestidad. TODO H+1:
+  agregar `pv.monthly_kwh: float[12]` al `AnnualResult` dataclass
+  + Pydantic schema + frontend types coordinados.
+
+- **`--primary` cambia a amber-500.** Razón: el CTA principal debía
+  sentirse SOLAR, no "primary genérico". Cambio en globals.css
+  oklch(0.205 0 0)→oklch(0.764 0.158 70.65) afecta todos los
+  buttons variant=default automáticamente. Verificado contraste
+  WCAG AA con foreground blanco: 4.74:1.
+
+- **Mantener emerald-X como status/trust accent.** Razón: emerald
+  ya significa "validado / activo / éxito" en TrustCard, badges,
+  step headings activos. Mezclar amber y emerald con roles
+  diferenciados (amber=acción/valor solar, emerald=verificación)
+  funciona como pareja semántica clara.
+
+- **Aliases INEGI con `POPULAR_ALIASES` + `_centroid_priority()`.**
+  Razón: usuarios mexicanos buscan "cancun" no "Benito Juárez";
+  "ciudad juarez" debe devolver Chihuahua, no la BJ CDMX. El
+  ranking municipal<state<state_fallback dentro de cada bucket
+  de match resuelve el ordenamiento "juarez → Cd Juárez Chihuahua
+  antes que Juárez Coahuila fallback".
+
+---
+
 ## 2026-05-16 · Sprint F5 — UX cosméticos (SiteNav + shadcn primitives + touch 44px)
 
 **Decisiones:**

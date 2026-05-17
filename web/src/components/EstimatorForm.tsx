@@ -12,7 +12,10 @@ import { Badge } from "@/components/ui/badge";
 import { type CFEReceiptExtraction, postEstimate, type EstimateResponse } from "@/lib/api";
 import { EstimateDisclaimer } from "./EstimateDisclaimer";
 import { LocationSearch } from "./LocationSearch";
+import { useOptionalMapShell } from "./MapShellContext";
 import { AzimuthCompass } from "./AzimuthCompass";
+import { MonthlySparkline } from "./MonthlySparkline";
+import { RollingNumber } from "./RollingNumber";
 import { recommendFromArea } from "@/lib/solarArea";
 import { HelpCircle, Wand2 } from "lucide-react";
 import {
@@ -44,11 +47,15 @@ const QuoteComparison = dynamic(
 
 export function EstimatorForm() {
   const t = useTranslations("estimator");
-  const [lat, setLat] = useState("19.62");
-  const [lon, setLon] = useState("-99.32");
+  // Sprint H2: si el form está dentro del MapFirstShell, sincronizamos
+  // lat/lon/azimuth con el contexto compartido para que el mapa fullbleed
+  // refleje el estado del form (fly-to cinematográfico, flecha azimut).
+  const mapShell = useOptionalMapShell();
+  const [lat, setLat] = useState(mapShell?.lat ?? "19.62");
+  const [lon, setLon] = useState(mapShell?.lon ?? "-99.32");
   const [capacity, setCapacity] = useState("5");
   const [tilt, setTilt] = useState("20");
-  const [azimuth, setAzimuth] = useState("180");
+  const [azimuth, setAzimuth] = useState(mapShell?.azimuth ?? "180");
   const [tariff, setTariff] = useState("");
   const [annualKwh, setAnnualKwh] = useState("");
   const [showUploader, setShowUploader] = useState(false);
@@ -66,11 +73,35 @@ export function EstimatorForm() {
   const [result, setResult] = useState<EstimateResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Sprint H3: progressive disclosure. Steps 2 y 3 quedan visibles pero
+  // gated (opacity-40 pointer-events-none) hasta que el usuario interactúe
+  // con el paso previo. Razon Gemini: el wall of fields espanta al usuario
+  // residencial; muestra "lo que viene" sin abrumar.
+  const [locationTouched, setLocationTouched] = useState(false);
+  const [systemTouched, setSystemTouched] = useState(false);
+  // Sprint H4: result tabs Física (kWh, yield, paneles) vs Financiera
+  // (investment range, payback, NPV/IRR). Default Física porque es lo
+  // primero que quieren ver: "¿cuánto produce?".
+  const [resultTab, setResultTab] = useState<"fisica" | "financiera">("fisica");
   // Sprint G6: gate visual del preview client-side. Evita hydration mismatch
   // por `toLocaleString("es-MX")` (Node sin ICU completo da fallback distinto
   // al browser). El preview solo se muestra tras hidratación.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  // Sprint H3: si el usuario click en el BackgroundMap (no en el form),
+  // sincronizamos las coords al form y marcamos location como tocada
+  // para desbloquear el paso 2. Sin esto, hacer click directo en el
+  // mapa satelital no avanzaría el wizard.
+  useEffect(() => {
+    if (!mapShell) return;
+    if (mapShell.lat !== lat) setLat(mapShell.lat);
+    if (mapShell.lon !== lon) setLon(mapShell.lon);
+    if (mapShell.lat !== "19.62" || mapShell.lon !== "-99.32") {
+      setLocationTouched(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapShell?.lat, mapShell?.lon]);
 
   function handleReceiptConfirm(ext: CFEReceiptExtraction) {
     if (ext.tariff_category) setTariff(ext.tariff_category);
@@ -130,8 +161,20 @@ export function EstimatorForm() {
               <LocationSearch
                 id="location-search"
                 onSelect={(r) => {
-                  setLat(r.lat.toFixed(6));
-                  setLon(r.lon.toFixed(6));
+                  const la = r.lat.toFixed(6);
+                  const lo = r.lon.toFixed(6);
+                  setLat(la);
+                  setLon(lo);
+                  setLocationTouched(true);
+                  // Sprint H2: sincronizar con el shell + fly-to cinematográfico.
+                  // El zoom 17 acerca al techo sin sobrepasar el max=19.
+                  // state_fallback queda en 13 para que el usuario vea la zona.
+                  if (mapShell) {
+                    mapShell.setLat(la);
+                    mapShell.setLon(lo);
+                    const targetZoom = r.centroid_source === "municipal" ? 17 : 13;
+                    mapShell.flyTo?.(r.lat, r.lon, targetZoom);
+                  }
                 }}
                 placeholder={t("search.placeholder")}
                 ariaLabel={t("search.ariaLabel")}
@@ -152,7 +195,11 @@ export function EstimatorForm() {
                       <Input
                         id="lat"
                         value={lat}
-                        onChange={(e) => setLat(e.target.value)}
+                        onChange={(e) => {
+                          setLat(e.target.value);
+                          mapShell?.setLat(e.target.value);
+                          setLocationTouched(true);
+                        }}
                         aria-invalid={outOfMx || undefined}
                       />
                     </div>
@@ -161,7 +208,11 @@ export function EstimatorForm() {
                       <Input
                         id="lon"
                         value={lon}
-                        onChange={(e) => setLon(e.target.value)}
+                        onChange={(e) => {
+                          setLon(e.target.value);
+                          mapShell?.setLon(e.target.value);
+                          setLocationTouched(true);
+                        }}
                         aria-invalid={outOfMx || undefined}
                       />
                     </div>
@@ -200,6 +251,7 @@ export function EstimatorForm() {
                     onLocationChange={(la, lo) => {
                       setLat(la.toFixed(6));
                       setLon(lo.toFixed(6));
+                      setLocationTouched(true);
                     }}
                     drawingEnabled={drawingEnabled}
                     onPolygonComplete={(area_m2) => {
@@ -263,13 +315,32 @@ export function EstimatorForm() {
             </div>
             </section>
 
-            <section aria-labelledby="step-2-heading" className="space-y-4">
-              <h3
-                id="step-2-heading"
-                className="border-b pb-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
-              >
-                {t("steps.system")}
-              </h3>
+            <section
+              aria-labelledby="step-2-heading"
+              aria-disabled={!locationTouched || undefined}
+              className={
+                "space-y-4 transition-opacity duration-300 " +
+                (locationTouched
+                  ? "opacity-100"
+                  : "pointer-events-none select-none opacity-40")
+              }
+            >
+              <div className="flex items-center justify-between border-b pb-2">
+                <h3
+                  id="step-2-heading"
+                  className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
+                >
+                  {t("steps.system")}
+                </h3>
+                {!locationTouched && (
+                  <span
+                    className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground"
+                    aria-hidden="true"
+                  >
+                    ↑ ubica tu casa primero
+                  </span>
+                )}
+              </div>
             <div className="space-y-2">
               <Label htmlFor="capacity" className="flex items-center gap-1">
                 {t("fields.capacity")}
@@ -285,7 +356,10 @@ export function EstimatorForm() {
                 type="number"
                 step="0.5"
                 value={capacity}
-                onChange={(e) => setCapacity(e.target.value)}
+                onChange={(e) => {
+                  setCapacity(e.target.value);
+                  setSystemTouched(true);
+                }}
               />
             </div>
 
@@ -322,7 +396,10 @@ export function EstimatorForm() {
                   id="tilt"
                   type="number"
                   value={tilt}
-                  onChange={(e) => setTilt(e.target.value)}
+                  onChange={(e) => {
+                    setTilt(e.target.value);
+                    setSystemTouched(true);
+                  }}
                 />
               </div>
               <div className="space-y-2">
@@ -340,12 +417,21 @@ export function EstimatorForm() {
                     id="azimuth"
                     type="number"
                     value={azimuth}
-                    onChange={(e) => setAzimuth(e.target.value)}
+                    onChange={(e) => {
+                      setAzimuth(e.target.value);
+                      mapShell?.setAzimuth(e.target.value);
+                      setSystemTouched(true);
+                    }}
                     className="flex-1"
                   />
                   <AzimuthCompass
                     value={parseFloat(azimuth) || 0}
-                    onChange={(deg) => setAzimuth(String(deg))}
+                    onChange={(deg) => {
+                      const v = String(deg);
+                      setAzimuth(v);
+                      mapShell?.setAzimuth(v);
+                      setSystemTouched(true);
+                    }}
                     size={64}
                     className="shrink-0"
                   />
@@ -355,13 +441,32 @@ export function EstimatorForm() {
 
             </section>
 
-            <section aria-labelledby="step-3-heading" className="space-y-4">
-              <h3
-                id="step-3-heading"
-                className="border-b pb-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
-              >
-                {t("steps.consumption")}
-              </h3>
+            <section
+              aria-labelledby="step-3-heading"
+              aria-disabled={!systemTouched || undefined}
+              className={
+                "space-y-4 transition-opacity duration-300 " +
+                (systemTouched
+                  ? "opacity-100"
+                  : "pointer-events-none select-none opacity-40")
+              }
+            >
+              <div className="flex items-center justify-between border-b pb-2">
+                <h3
+                  id="step-3-heading"
+                  className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-emerald-900"
+                >
+                  {t("steps.consumption")}
+                </h3>
+                {!systemTouched && (
+                  <span
+                    className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground"
+                    aria-hidden="true"
+                  >
+                    ↑ define el sistema primero
+                  </span>
+                )}
+              </div>
 
               {/* Sprint G5: CTA primary "Usar mi recibo" up-front antes del form manual. */}
               {!showUploader && (
@@ -492,12 +597,15 @@ export function EstimatorForm() {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="rounded-md border border-emerald-200 bg-emerald-50/60 px-4 py-2 text-center text-sm text-emerald-900"
+                    className="rounded-md border border-amber-200 bg-amber-50/60 px-4 py-2 text-center text-sm"
                   >
-                    <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
-                      ~{estKwh.toLocaleString("es-MX")} kWh/año
+                    <div className="font-[family-name:var(--font-mono)] text-3xl font-bold tabular-nums leading-tight text-amber-700">
+                      ~{estKwh.toLocaleString("es-MX")}
                     </div>
-                    <div className="text-xs text-emerald-800/80">
+                    <div className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-amber-900/70">
+                      kWh / año
+                    </div>
+                    <div className="mt-1 text-xs text-muted-foreground">
                       {t("preview.caveat")}
                     </div>
                   </div>
@@ -518,62 +626,123 @@ export function EstimatorForm() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-8">
-              <div>
-                <div className="text-sm uppercase tracking-widest text-muted-foreground">
-                  {t("result.annualGeneration")}
-                </div>
-                <div className="font-[family-name:var(--font-mono)] text-5xl font-bold tabular-nums">
-                  {result.pv.annual_kwh.toLocaleString("es-MX")}
-                </div>
-                <div className="mt-1 text-sm text-muted-foreground">{t("result.unitKwh")}</div>
+              {/* Sprint H4: tabs Física | Financiera */}
+              <div
+                role="tablist"
+                aria-label="Vista de resultados"
+                className="inline-flex rounded-lg border bg-muted/30 p-0.5"
+              >
+                {(
+                  [
+                    { id: "fisica", label: "Física" },
+                    { id: "financiera", label: "Financiera" },
+                  ] as const
+                ).map((tab) => {
+                  const active = resultTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-controls={`result-panel-${tab.id}`}
+                      onClick={() => setResultTab(tab.id)}
+                      className={
+                        "rounded-md px-3 py-1.5 text-sm font-medium transition-colors " +
+                        (active
+                          ? "bg-background text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground")
+                      }
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="grid grid-cols-2 gap-6 border-t pt-6">
-                <div>
-                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {t("result.specificYield")}
+              {resultTab === "fisica" && (
+                <div
+                  id="result-panel-fisica"
+                  role="tabpanel"
+                  aria-labelledby="result-tab-fisica"
+                  className="space-y-8"
+                >
+                  <div>
+                    <div className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
+                      {t("result.annualGeneration")}
+                    </div>
+                    {/* H5: jerarquia maxima. El numero ES el resultado. */}
+                    <div className="font-[family-name:var(--font-mono)] text-6xl font-bold tabular-nums leading-none text-amber-600">
+                      <RollingNumber value={result.pv.annual_kwh} />
+                    </div>
+                    <div className="mt-2 text-sm text-muted-foreground">{t("result.unitKwh")}</div>
+                    <div className="mt-4 flex items-center justify-between">
+                      <div className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+                        Distribución mensual estimada
+                      </div>
+                    </div>
+                    <MonthlySparkline
+                      annualKwh={result.pv.annual_kwh}
+                      width={360}
+                      height={64}
+                      className="mt-1 w-full"
+                    />
                   </div>
-                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
-                    {result.pv.specific_yield_kwh_per_kw.toFixed(0)}
-                  </div>
-                  <div className="text-xs text-muted-foreground">{t("result.specificYieldUnit")}</div>
-                </div>
-                <div>
-                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {t("result.capacityFactor")}
-                  </div>
-                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
-                    {(result.pv.capacity_factor * 100).toFixed(1)}%
-                  </div>
-                  <div className="text-xs text-muted-foreground">{t("result.capacityFactorUnit")}</div>
-                </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-6 border-t pt-6">
-                <div>
-                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {t("result.panelsRecommended")}
+                  <div className="grid grid-cols-2 gap-6 border-t pt-6">
+                    <div>
+                      <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                        {t("result.specificYield")}
+                      </div>
+                      <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                        <RollingNumber value={result.pv.specific_yield_kwh_per_kw} />
+                      </div>
+                      <div className="text-xs text-muted-foreground">{t("result.specificYieldUnit")}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                        {t("result.capacityFactor")}
+                      </div>
+                      <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                        {(result.pv.capacity_factor * 100).toFixed(1)}%
+                      </div>
+                      <div className="text-xs text-muted-foreground">{t("result.capacityFactorUnit")}</div>
+                    </div>
                   </div>
-                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
-                    {result.system.panels_recommended}
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {t("result.panelsOf", { watts: result.system.panel_watts_assumed })}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {t("result.investmentLabel")}
-                  </div>
-                  <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
-                    ${(result.investment.low_mxn / 1000).toFixed(0)}k–
-                    ${(result.investment.high_mxn / 1000).toFixed(0)}k
-                  </div>
-                  <div className="text-xs text-muted-foreground">{t("result.investmentUnit")}</div>
-                </div>
-              </div>
 
-              {result.payback && (
+                  <div className="border-t pt-6">
+                    <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                      {t("result.panelsRecommended")}
+                    </div>
+                    <div className="font-[family-name:var(--font-mono)] text-2xl font-medium tabular-nums">
+                      {result.system.panels_recommended}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {t("result.panelsOf", { watts: result.system.panel_watts_assumed })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {resultTab === "financiera" && (
+                <div
+                  id="result-panel-financiera"
+                  role="tabpanel"
+                  aria-labelledby="result-tab-financiera"
+                  className="space-y-6"
+                >
+                  <div>
+                    <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                      {t("result.investmentLabel")}
+                    </div>
+                    <div className="font-[family-name:var(--font-mono)] text-3xl font-medium tabular-nums">
+                      ${(result.investment.low_mxn / 1000).toFixed(0)}k–
+                      ${(result.investment.high_mxn / 1000).toFixed(0)}k
+                    </div>
+                    <div className="text-xs text-muted-foreground">{t("result.investmentUnit")}</div>
+                  </div>
+
+                  {result.payback && (
                 <div className="rounded-md border border-emerald-200 bg-emerald-50/50 p-4">
                   <div className="text-xs uppercase tracking-widest text-emerald-900">
                     {t("result.payback")}
@@ -632,6 +801,8 @@ export function EstimatorForm() {
                     </ul>
                     <p className="mt-2">{result.financial.source}</p>
                   </details>
+                </div>
+              )}
                 </div>
               )}
 
