@@ -89,9 +89,9 @@
       "orManual": "O captura manual"
     },
     "steps": {
-      "location": "1. Ubicación",
-      "system": "2. Sistema solar",
-      "consumption": "3. Consumo CFE (opcional)"
+      "location": "¿Dónde está tu casa?",
+      "system": "¿Qué sistema quieres instalar?",
+      "consumption": "¿Cuánto pagas a CFE? (opcional)"
     },
     "preview": {
       "caveat": "Estimación rápida (yield promedio MX). El cálculo real considera tu coordenada exacta y meteorología."

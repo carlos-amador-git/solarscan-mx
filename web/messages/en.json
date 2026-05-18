@@ -89,9 +89,9 @@
       "back": "← Back"
     },
     "steps": {
-      "location": "1. Location",
-      "system": "2. Solar system",
-      "consumption": "3. CFE consumption (optional)"
+      "location": "Where is your home?",
+      "system": "What system do you want to install?",
+      "consumption": "How much do you pay CFE? (optional)"
     },
     "preview": {
       "caveat": "Quick estimate (MX average yield). The real calculation uses your exact coordinate and weather."
