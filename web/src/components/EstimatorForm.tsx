@@ -15,6 +15,7 @@ import { LocationSearch } from "./LocationSearch";
 import { useOptionalMapShell } from "./MapShellContext";
 import { AzimuthCompass } from "./AzimuthCompass";
 import { MonthlySparkline } from "./MonthlySparkline";
+import { RisksAndTips } from "./RisksAndTips";
 import { RollingNumber } from "./RollingNumber";
 import {
   hasBlockingErrors,
@@ -853,6 +854,19 @@ export function EstimatorForm() {
                     <div className="text-xs text-muted-foreground">
                       {t("result.panelsOf", { watts: result.system.panel_watts_assumed })}
                     </div>
+                  </div>
+
+                  {/* Sprint I5: Risks & Tips accionables. */}
+                  <div className="border-t pt-6">
+                    <RisksAndTips
+                      result={result}
+                      capacity_kw={parseFloat(capacity) || undefined}
+                      areaRecommendedKwp={
+                        mapShell?.areaRecommendation?.warning
+                          ? undefined
+                          : mapShell?.areaRecommendation?.kwp
+                      }
+                    />
                   </div>
                 </div>
               )}
