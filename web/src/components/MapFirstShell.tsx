@@ -21,6 +21,7 @@ import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 
 import { MapShellProvider, useMapShell } from "@/components/MapShellContext";
+import { ProgressPill } from "@/components/ProgressPill";
 import { SiteNav } from "@/components/SiteNav";
 import { TrustCard } from "@/components/TrustCard";
 import { recommendFromArea } from "@/lib/solarArea";
@@ -180,9 +181,13 @@ export function MapFirstShell() {
               panel + widgets interactivos re-habilitan pointer-events-auto. */}
           <div className="pointer-events-none flex-1 px-4 py-6 lg:px-8 lg:py-10">
             <div className="pointer-events-none mx-auto grid max-w-7xl gap-6 lg:grid-cols-[minmax(0,440px)_1fr]">
-              {/* Panel izquierdo: hero + form */}
+              {/* Panel izquierdo: hero + progress pill + form */}
               <div className="pointer-events-auto flex flex-col gap-4">
                 <HeroBanner />
+                {/* Sprint I2: progreso visual antes del form. */}
+                <div className="-mt-2 flex">
+                  <ProgressPill />
+                </div>
                 <div className="rounded-xl border border-border/60 bg-background/85 shadow-xl backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
                   <div className="p-4 lg:p-6">
                     <EstimatorForm />

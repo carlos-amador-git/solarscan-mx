@@ -103,6 +103,15 @@ export function EstimatorForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapShell?.lat, mapShell?.lon]);
 
+  // Sprint I2: push currentStep al shell para que ProgressPill lo lea.
+  // 1 = no ha tocado ubicación; 2 = ubicación lista, definiendo sistema;
+  // 3 = sistema listo, viendo o llenando CFE.
+  useEffect(() => {
+    if (!mapShell) return;
+    const step: 1 | 2 | 3 = !locationTouched ? 1 : !systemTouched ? 2 : 3;
+    mapShell.setCurrentStep(step);
+  }, [mapShell, locationTouched, systemTouched]);
+
   function handleReceiptConfirm(ext: CFEReceiptExtraction) {
     if (ext.tariff_category) setTariff(ext.tariff_category);
     if (ext.estimated_annual_kwh != null)

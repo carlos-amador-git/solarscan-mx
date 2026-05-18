@@ -41,6 +41,11 @@ type MapShellState = {
   /** Última recomendación al cerrar el polígono (Sprint H8). null = sin polígono. */
   areaRecommendation: AreaRecommendation | null;
   setAreaRecommendation: (v: AreaRecommendation | null) => void;
+  /** Paso actual del wizard (Sprint I2). 1=ubicación, 2=sistema, 3=consumo CFE.
+   *  EstimatorForm escribe vía useEffect cuando cambian touched flags;
+   *  ProgressPill lee para renderizar el chip flotante. */
+  currentStep: 1 | 2 | 3;
+  setCurrentStep: (v: 1 | 2 | 3) => void;
 };
 
 const MapShellCtx = createContext<MapShellState | null>(null);
@@ -81,6 +86,7 @@ export function MapShellProvider({
   const [drawingEnabled, setDrawingEnabled] = useState(false);
   const [areaRecommendation, setAreaRecommendation] =
     useState<AreaRecommendation | null>(null);
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
 
   const setFlyTo = useCallback(
     (fn: (lat: number, lon: number, zoom?: number) => void) => {
@@ -106,6 +112,8 @@ export function MapShellProvider({
         setDrawingEnabled,
         areaRecommendation,
         setAreaRecommendation,
+        currentStep,
+        setCurrentStep,
       }}
     >
       {children}
