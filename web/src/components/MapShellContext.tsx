@@ -49,6 +49,11 @@ type MapShellState = {
    *  ProgressPill lee para renderizar el chip flotante. */
   currentStep: 1 | 2 | 3;
   setCurrentStep: (v: 1 | 2 | 3) => void;
+  /** Sprint I6: extracción del recibo CFE pushed desde el CFEReceiptFAB
+   *  para que EstimatorForm aplique tariff_category + estimated_annual_kwh.
+   *  Se limpia (null) tras aplicarse para evitar re-aplicación. */
+  pendingReceiptExtraction: unknown | null;
+  setPendingReceiptExtraction: (v: unknown | null) => void;
 };
 
 const MapShellCtx = createContext<MapShellState | null>(null);
@@ -90,6 +95,8 @@ export function MapShellProvider({
   const [areaRecommendation, setAreaRecommendation] =
     useState<AreaRecommendation | null>(null);
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
+  const [pendingReceiptExtraction, setPendingReceiptExtraction] =
+    useState<unknown | null>(null);
 
   const setFlyTo = useCallback(
     (fn: (lat: number, lon: number, zoom?: number) => void) => {
@@ -117,6 +124,8 @@ export function MapShellProvider({
         setAreaRecommendation,
         currentStep,
         setCurrentStep,
+        pendingReceiptExtraction,
+        setPendingReceiptExtraction,
       }}
     >
       {children}

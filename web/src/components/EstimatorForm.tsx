@@ -119,6 +119,21 @@ export function EstimatorForm() {
     mapShell.setCurrentStep(step);
   }, [mapShell, locationTouched, systemTouched]);
 
+  // Sprint I6: cuando el CFEReceiptFAB pushea una extracción del recibo
+  // CFE al contexto, aplicamos tariff_category + estimated_annual_kwh y
+  // limpiamos el pending para evitar re-aplicación. Marca systemTouched
+  // para mover el wizard a step 3.
+  useEffect(() => {
+    if (!mapShell?.pendingReceiptExtraction) return;
+    const ext = mapShell.pendingReceiptExtraction as CFEReceiptExtraction;
+    if (ext.tariff_category) setTariff(ext.tariff_category);
+    if (ext.estimated_annual_kwh != null) {
+      setAnnualKwh(ext.estimated_annual_kwh.toFixed(0));
+    }
+    setSystemTouched(true);
+    mapShell.setPendingReceiptExtraction(null);
+  }, [mapShell, mapShell?.pendingReceiptExtraction]);
+
   function handleReceiptConfirm(ext: CFEReceiptExtraction) {
     if (ext.tariff_category) setTariff(ext.tariff_category);
     if (ext.estimated_annual_kwh != null)

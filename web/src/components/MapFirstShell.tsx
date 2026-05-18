@@ -61,6 +61,14 @@ const MapAzimuthOverlay = dynamic(
   { ssr: false },
 );
 
+// Sprint I6: FAB CFE incluye ReceiptUploader + Dialog (Radix base-ui),
+// lazy + ssr:false para no inflar bundle inicial.
+const CFEReceiptFAB = dynamic(
+  () =>
+    import("./CFEReceiptFAB").then((m) => ({ default: m.CFEReceiptFAB })),
+  { ssr: false },
+);
+
 function BackgroundMap() {
   const {
     lat,
@@ -187,6 +195,13 @@ export function MapFirstShell() {
         {/* Capa 0: mapa fullbleed fijo */}
         <div className="fixed inset-0 z-0">
           <BackgroundMap />
+        </div>
+
+        {/* Sprint I6: FAB CFE bottom-right (capa 15, sobre el mapa pero
+            debajo del SiteNav z-20). pointer-events-none en el wrapper
+            para no bloquear el mapa; el botón mismo es pointer-events-auto. */}
+        <div className="pointer-events-none fixed bottom-4 right-4 z-[15] lg:bottom-6 lg:right-6">
+          <CFEReceiptFAB />
         </div>
 
         {/* Capa 1: contenido scroll sobre el mapa.
