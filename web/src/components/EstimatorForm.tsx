@@ -17,6 +17,9 @@ import { AzimuthCompass } from "./AzimuthCompass";
 import { MonthlySparkline } from "./MonthlySparkline";
 import { RisksAndTips } from "./RisksAndTips";
 import { RollingNumber } from "./RollingNumber";
+
+// Sprint J: lazy-load del simulator (depende de Slider primitive +
+// re-fetch logic; no carga hasta que el user ve el tab Financiera).
 import {
   hasBlockingErrors,
   validateAnnualKwh,
@@ -46,6 +49,15 @@ const LeadForm = dynamic(
 const QuoteComparison = dynamic(
   () =>
     import("./QuoteComparison").then((m) => ({ default: m.QuoteComparison })),
+  { ssr: false },
+);
+
+// Sprint J: lazy load del ScenarioSimulator (Slider primitive + re-fetch).
+const ScenarioSimulator = dynamic(
+  () =>
+    import("./ScenarioSimulator").then((m) => ({
+      default: m.ScenarioSimulator,
+    })),
   { ssr: false },
 );
 
@@ -1076,6 +1088,22 @@ export function EstimatorForm() {
                   </details>
                 </div>
               )}
+
+                  {/* Sprint J: simulador "¿Y si...?" — sliders + delta vs original */}
+                  <ScenarioSimulator
+                    original={result}
+                    originalInput={{
+                      lat: parseFloat(lat),
+                      lon: parseFloat(lon),
+                      capacity_kw: parseFloat(capacity),
+                      tilt_deg: parseFloat(tilt),
+                      azimuth_deg: parseFloat(azimuth),
+                      tariff_category: tariff || undefined,
+                      annual_consumption_kwh: annualKwh
+                        ? parseFloat(annualKwh)
+                        : undefined,
+                    }}
+                  />
                 </div>
               )}
 
