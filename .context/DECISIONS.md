@@ -556,3 +556,32 @@ respuestas REALES capturadas y versionadas (no inventadas).
 
 **Referencias:** PLAN-current.md P0.2; SPRINTS-pending.md Sprint 4.
 
+
+---
+
+## DEC-2026-05-17-K3 — Voice MVP: regex over Web Speech API, no LLM
+
+**Decisión:** Sprint K3 voice input usa **regex en el cliente** sobre la
+transcripción del Web Speech API nativo del browser. **No** mandamos audio
+ni transcripción a un backend LLM en el MVP.
+
+**Razón:**
+1. Latencia: regex es síncrono, LLM API ~500-1500ms con red mexicana lenta.
+2. Privacidad: transcripción nunca sale del browser (Chrome la manda a
+   Google STT, pero nosotros no la guardamos ni reenviamos).
+3. Costo: $0/request vs ~$0.002-0.01/request con LLM. Para MVP con tráfico
+   incierto, no podemos justificar un servicio backend nuevo.
+4. Cobertura del problema: las 5 señales que necesitamos (kWh, MXN, m²,
+   tarifa CFE, contexto temporal mensual/anual/bimestral) caben en regex
+   con buena recall en frases naturales del usuario MX.
+
+**Trade-off:** Pierde robustez en frases complejas o muy informales
+("o sea, pago como diez mil al mes pero a veces baja"). Aceptable porque
+el flujo voice tiene un paso de revisión visual antes de aplicar al form
+(el usuario ve qué detectamos y puede descartar).
+
+**Estado:** implementado, 10 tests pasando, integrado al EstimatorForm
+junto al "Usar mi recibo CFE" como segunda opción de fast-track.
+
+**Referencias:** `web/src/lib/voiceExtract.ts`, `web/src/components/VoiceCapture.tsx`,
+PLAN-current.md Sprint K3, HANDOFF-frontend.md futura iteración LLM.

@@ -1,255 +1,207 @@
-# PLAN — Sprint G "UX Overhaul" (2026-05-17)
+# PLAN-current — Sprints I, J, K (post Sprint H8 Map-First)
+**Origen:** cross-polinización agrorentable → solarscan + cross-audit Gemini 2026-05-17.
+**Branch:** trabajo directo en `main` (base post Sprint H8 verde, deployada en `solarscan-mx.vercel.app`).
+**Calidad > tiempo:** sin shortcuts, sin TODOs sin documentar.
 
-**Origen:** diagnóstico Gemini + observaciones CEO (Marx) sobre el mapa
-y la posibilidad de portar features de `agrorentable-geosuite`.
+## Cambios post-cross-audit Gemini 2026-05-17
 
-**Objetivo:** pasar de "Panel de Configuración técnica" a "Herramienta
-de Consultoría guiada", siguiendo los 4 ejes del diagnóstico Gemini
-(Fricción, Contexto, Jerarquía, Asistencia) + 2 features de agrorentable
-(consulta de localidades MX y dibujo de área con cálculo automático).
-
-**Predecesor:** `archive/PLAN-2026-05-16-eval-experto.md`.
-
----
-
-## Diagnóstico consolidado
-
-### Problemas detectados (Gemini + Marx)
-
-1. **Mapa** — sin cap de zoom (escapable al mundo), sin capa satelital,
-   sin búsqueda por dirección, sin contexto del techo del usuario.
-2. **Jerga técnica** — "Azimut 180° desde N" indescifrable para
-   residencial; sin brújula visual, sin botón "auto-optimizar", sin
-   tooltips.
-3. **"Usar mi recibo"** — atajo de oro escondido como botón pequeño al
-   final; debería ser fast-track up-front.
-4. **Inputs sueltos** — todos los campos compiten por igual; falta
-   agrupación en 3 zonas (Ubicación / Sistema / CFE).
-5. **Sin feedback en tiempo real** — el usuario llena a ciegas, no ve
-   cómo cada parámetro afecta su ahorro.
-6. **UI fría** — gris/blanco neutro; no comunica energía solar.
-7. **Sin validación visual proactiva** — coordenadas fuera de MX solo
-   se detectan al estimar.
-
-### Reutilizable desde agrorentable-geosuite
-
-- `LocationMap.tsx` + `SafeEditControl.tsx` + `leafletDrawSpanish.ts` —
-  patrón leaflet-draw para dibujar polígonos.
-- `WizardStepLocation.tsx` — cascada Estado→Municipio (no portamos el
-  cliente Django; reescribimos endpoints en FastAPI).
-- Librerías: `leaflet-draw`, `@turf/area`, `@turf/boolean-point-in-polygon`.
-
-### Constraint clave
-
-- **Bundle home ≤ 190 kB** (actualmente 184 kB → solo 6 kB de margen).
-  Cualquier feature pesada (leaflet-draw ~35 kB) debe ser **lazy-load**
-  detrás de un toggle, no en el bundle inicial.
-- **$0/mes infra** — no agregamos BD persistente, no APIs de pago.
-- **Sin backend nuevo** — FastAPI sigue stateless; localidades vía
-  CSV embebido en `data/`.
+1. **Orden Sprint I:** I4 (autosave) AL FINAL del sprint. Razón: validación dura I3 + risks I5 + FAB I6 deben asentarse ANTES de persistir, para no guardar estado corrupto.
+   Nuevo orden: I1 → I2 → I3 → I5 → I6 → I4.
+2. **Schema unificado I4↔K1:** I4 implementa el motor de `SavedCalculation` con un `id: 'draft_session'` reservado. K1 solo agrega UI de guardar formal con UUID. Cero migración.
+3. **Voice K4:** regex-only va a fracasar para variantes naturales ("df", "baros"). Implemento backend `/v1/voice/extract` con Anthropic Claude Haiku (JSON estricto). Frontend Web Speech API (lang=es-MX) → POST transcript → backend devuelve `{city, capacity_kwp, monthly_pago_mxn}`. Si no hay API key → fallback regex con disclaimer "modo simple".
+4. **Bundle <165 kB:** lazy-load ScenarioSimulator + VoiceInput + Dialog (FAB modal) con `next/dynamic({ssr:false})`. RisksAndTips inline (es chico).
+5. **Testing gotchas:**
+   - Playwright J2: `page.waitForResponse('**/estimate')` post-slider, no esperar al render.
+   - `localStorage.clear()` en beforeEach de tests.
+   - K2 fechas: `Intl.DateTimeFormat('es-MX', {timeZone:'America/Mexico_City'})` consistente entre CI y local.
+   - K4 SpeechRecognition: mock global en `vitest.setup.ts` para evitar crash en jsdom.
 
 ---
 
-## Sprints G — 6 sprints, ~14h total
+## Sprint I — UX Conversacional + Persistencia + Validación dura
 
-Loop de verificación entre cada uno: `pytest` + `npm test` + `npm run lint`
-+ `npm run build` + bundle ≤190 kB + commit + push + CI 5/5 verde
-antes de avanzar al siguiente.
+### I1 — Naming conversacional + i18n (1h)
+**Objetivo:** convertir labels robóticos en preguntas humanas en ES y EN.
+**Archivos:**
+- `web/messages/es.json`, `web/messages/en.json` — `estimator.steps.*`
+**Cambios:**
+- ES: "1. Ubicación" → "¿Dónde está tu casa?"; "2. Sistema solar" → "¿Qué sistema quieres instalar?"; "3. Consumo CFE (opcional)" → "¿Cuánto pagas a CFE? (opcional)"
+- EN equivalente conversacional.
+**Aceptación:** Playwright snapshot muestra los nuevos H2 + progressive disclosure intacto.
 
-### G1 — Mapa: satelital + zoom cap + escala (1h)
+### I2 — Progress Pill flotante (2h)
+**Objetivo:** indicador de progreso minimalista que no rompa Map-First.
+**Archivos:** `web/src/components/ProgressPill.tsx` (nuevo), `MapFirstShell.tsx`, `MapShellContext.tsx` (exponer touched flags).
+**Implementación:**
+- Pill flotante encima del form panel: `[1/3 · ¿Dónde está tu casa?]`.
+- Cambia label + color al avanzar (1=neutral, 2=neutral, 3=amber cuando todos completos).
+- Mobile: bajo el SiteNav.
+**Aceptación:** Playwright valida transitions 1→2→3 al buscar y editar capacity.
 
-**Cambios en `LocationMap.tsx`:**
-- Tile layer dual: **Esri World Imagery** (satelital, sin API key,
-  atribución obligatoria) + OSM como fallback.
-- Toggle "Satelital / Calles" via shadcn `Select` pequeño en esquina.
-- `minZoom: 5` (bbox MX completo visible), `maxZoom: 19`.
-- `maxBounds: [[14.5, -118.4], [32.7, -86.7]]` (bbox MX continental,
-  ya documentado en `bbox.py`).
-- `maxBoundsViscosity: 1.0` — no se puede arrastrar fuera de MX.
-- Añadir `<ScaleControl position="bottomleft" />`.
-- Activar `scrollWheelZoom={true}` (estaba off).
+### I3 — Hard validation gating (2h)
+**Objetivo:** frenar valores absurdos antes de submit con feedback in-context.
+**Archivos:** `web/src/lib/validation.ts` (nuevo), `EstimatorForm.tsx`, `MapFirstShell.tsx` (validación al aplicar polígono).
+**Reglas:**
+- Polígono: `area_m2 < 5 || > 50000` → warning toast + no aplica.
+- Capacidad: `< 0.5 || > 50` kWp → aria-invalid.
+- Consumo CFE: `< 600 || > 100000` kWh/año → aria-invalid.
+- Submit: deshabilitar si hay ANY invalid en step relevante.
+**Aceptación:** dibujar 2m² → warning amber; capacity 0 → input rojo; submit deshabilitado.
 
-**Tests:** 2 Vitest (toggle satelital, scale control presente).
-
-**Bundle:** +0 kB (mismo Leaflet, distinto tile).
-
-### G2 — Búsqueda de localidad (cascada + autocompletado) (3h)
-
-**Backend — nuevo módulo `solarscan_mx.geo.localities`:**
-- Cargar CSV embebido `data/inegi_municipios_2024.csv` (32 estados
-  + 2,469 municipios + centroide lat/lon + INEGI key). ~80 KB
-  gzipped, descarga única en setup.
-- 3 endpoints FastAPI:
-  - `GET /v1/geo/states` → lista 32 estados.
-  - `GET /v1/geo/municipalities?state={id}` → municipios filtrados.
-  - `GET /v1/geo/search?q={text}` → fuzzy match (rapidfuzz) sobre
-    "Municipio, Estado", devuelve top 10 con centroide.
-- Cacheado en memoria (no I/O por request).
-
-**Frontend — nuevo componente `LocationSearch`:**
-- Input con autocompletado debounced 300ms.
-- Resultados dropdown: "Iztapalapa, Ciudad de México"
-- Selección → `setLat/setLon` + `MapWrapper` recentra zoom 14.
-- Cascada alternativa: 2 `Select` (Estado → Municipio) para usuarios
-  que prefieren menú.
-- Reemplaza el preset hardcoded "Nicolás Romero" actual.
-
-**Tests:** pytest endpoint (4 tests) + Vitest componente (3 tests).
-
-**Bundle:** +3 kB (componente + cliente API). El CSV NO va al bundle —
-se sirve por API.
-
-### G3 — Dibujo de área + paneles auto (4h)
-
-**Lazy-load de leaflet-draw:**
-- Botón "Dibujar área de techo" dentro del mapa.
-- Click → dynamic import de `leaflet-draw` (~35 kB) + Turf.
-- Skill: usuario dibuja polígono sobre satelital → `@turf/area` →
-  área en m².
-- Sugerencia automática: "Esta área soporta ~X paneles (~Y kWp)"
-  basado en 6 m²/kWp panel 400W moderno.
-- Botón "Aplicar a Capacidad" → setea `capacity` automáticamente.
-
-**Validación:**
-- `@turf/boolean-point-in-polygon` con bbox MX simplificado para
-  rechazar polígonos fuera de MX (toast amarillo).
-- Persistencia: GeoJSON en React state (sin backend), igual que
-  LeadForm pattern.
-
-**Localización:**
-- Toolbar leaflet-draw en español usando `leafletDrawSpanish.ts`
-  (portado de agrorentable).
-
-**Tests:** Vitest (cálculo área, recomendación kWp), E2E Playwright
-(dibujo manual + verificar capacity actualizado).
-
-**Bundle:** +0 inicial (lazy), +35 kB on-demand al activar dibujo.
-
-### G4 — Asistencia técnica: brújula + tooltips + auto-optimizar (2h)
-
-**Brújula azimuth:**
-- Componente `AzimuthCompass` SVG inline (cero deps).
-- Aguja rota según `azimuth` value.
-- Labels N/E/S/O en cardinales.
-- Click en un cardinal → setea azimuth (0/90/180/270).
-- ~50 líneas SVG, +1 kB bundle.
-
-**Tooltips explicativos:**
-- Iconos `HelpCircle` (lucide) junto a Azimut, Inclinación, Capacidad.
-- Tooltip nativo (`title` attribute para a11y) + popover shadcn
-  opcional. Texto traducido EN/ES.
-
-**Botón "Auto-optimizar":**
-- `tilt = round(abs(lat) - 5)` (regla NREL para hemisferio norte).
-- `azimuth = 180` (sur).
-- Pre-render un mini-diagrama del techo orientado al sur.
-
-**Tests:** Vitest (compass renders SVG, auto-optimize sets values).
-
-**Bundle:** +2 kB.
-
-### G5 — Layout + agrupación + recibo up-front (3h)
-
-**Reorganización del form en 3 cards:**
-
+### I4 — localStorage MVP — autosave + restore (2h)
+**Objetivo:** persistir estado para recuperar sesión.
+**Archivos:** `web/src/lib/persistence.ts` (nuevo), `EstimatorForm.tsx`, `MapShellContext.tsx`.
+**Schema versionado (v1):**
+```ts
+{ schemaVersion: 1, savedAt: ISO, lat, lon, capacity, tilt, azimuth, tariff, annualKwh, areaRecommendation }
 ```
-┌─ Ubicación ────────────────────┐
-│  LocationSearch (G2)            │
-│  Mapa con drawing (G3)          │
-│  Lat/Lon (read-only generados)  │
-└─────────────────────────────────┘
+- Debounced 500ms save.
+- TTL 7 días.
+- Badge "Restauramos tu última sesión · [Limpiar]" al montar si encontró state válido.
+**Aceptación:** dibujar polígono + reload → polígono area_rec persiste; badge clickeable limpia.
 
-┌─ Sistema solar ────────────────┐
-│  Capacidad + AzimuthCompass     │
-│  Inclinación + Auto-optimizar   │
-└─────────────────────────────────┘
+### I5 — Risks & Tips panel post-resultado (2h)
+**Objetivo:** insights accionables después de estimar.
+**Archivos:** `web/src/components/RisksAndTips.tsx` (nuevo), `web/src/lib/insights.ts` (nuevo), `EstimatorForm.tsx`.
+**Heurísticas client-side:**
+- Risk: `specific_yield<1400` → "Factor de planta bajo. Revisa azimut/tilt".
+- Risk: `payback.high>10` → "Payback alto — verifica tarifa CFE actualizada".
+- Risk: `capacity_factor<0.15` → "CF<15%. Revisa orientación/sombra".
+- Tip: `tariff==='DAC'` → "Tarifa DAC — solar genera ahorro máximo".
+- Tip: `payback.low<5` → "Payback <5 años — excelente caso".
+- Tip: si user dibujó polígono pero capacity es menor: "Tu techo permite más kWp — explora simulación".
+**Layout:** 2 cards lado a lado dentro tab Física, debajo del sparkline.
+**Aceptación:** Tijuana estimate → al menos 1 risk + 1 tip.
 
-┌─ Consumo CFE ──────────────────┐
-│  ⭐ "Usar mi recibo CFE" (CTA)  │
-│       o cargar consumo manual   │
-└─────────────────────────────────┘
+### I6 — FAB CFE secundario sobre el mapa (1h)
+**Objetivo:** secondary CTA "Sube tu recibo" sin bloquear entrada al mapa.
+**Archivos:** `web/src/components/CFEReceiptFAB.tsx` (nuevo), `MapFirstShell.tsx`.
+**Implementación:**
+- FAB bottom-right del mapa (no choca con escala Leaflet bottom-left ni con DrawingToggle top-right).
+- Click abre Dialog con ReceiptUploader existente.
+- Auto-llena tariff + annualKwh + scroll a step 3.
+**Aceptación:** click FAB → modal → sube XML → form se llena → mark systemTouched para desbloquear step 3.
+
+---
+
+## Sprint J — Scenario Simulator
+
+### J1 — Sliders UI (2h)
+**Objetivo:** sliders interactivos en tab Financiera.
+**Archivos:** `web/src/components/ScenarioSimulator.tsx` (nuevo), `web/src/components/ui/slider.tsx` (nuevo shadcn primitive), `EstimatorForm.tsx`.
+**Sliders:**
+- Capacidad: actual ± 50% (anclaje al original).
+- Inflación CFE anual: 0-12% (default `financial.electricity_inflation_rate_used`).
+**Aceptación:** sliders renderizan; drag funciona; valores en pantalla.
+
+### J2 — Debounced refetch + delta vs original (2h)
+**Objetivo:** mover slider → re-estimar live → mostrar delta.
+**Archivos:** `ScenarioSimulator.tsx`, reusa `RollingNumber.tsx`.
+**Implementación:**
+- 400ms debounce, AbortController para cancelar previo.
+- Overlay sutil "Recalculando…".
+- Badge `+12% vs original` para annual_kwh y payback.
+**Aceptación:** mover capacidad 5→10kWp → annual_kwh sube, payback baja, deltas visibles.
+
+### J3 — Reset + polish (2h)
+**Objetivo:** UX pulido.
+**Archivos:** `ScenarioSimulator.tsx`.
+**Implementación:**
+- Botón "↺ Restablecer originales" anima sliders de vuelta.
+- Mini gauge payback: 🟢<5 / 🟡5-10 / 🔴>10.
+- `aria-live` para anunciar cambios.
+**Aceptación:** flow completo Tijuana → simulator → reset.
+
+---
+
+## Sprint K — Save & Compare + Voice MVP
+
+### K1 — Schema cálculos persistidos (2h)
+**Objetivo:** estructura para guardar N escenarios.
+**Archivos:** `web/src/lib/persistence.ts` (extender I4), `web/src/lib/types.ts` (extender).
+**Schema:**
+```ts
+type SavedCalculation = {
+  id: string; // uuid v4
+  name: string; // auto "Casa en Mérida · 5kWp"
+  createdAt: string; // ISO
+  input: { lat, lon, capacity, tilt, azimuth, tariff?, annualKwh?, areaRec? };
+  output: EstimateResponse;
+};
 ```
+- API: `saveCalculation`, `listCalculations`, `deleteCalculation`, `getCalculation`.
+- Max 20 cálculos (FIFO al exceder).
+**Aceptación:** unit tests vitest cubren save/list/delete con 3+ items.
 
-- "Usar mi recibo" sube de botón ghost pequeño a **CTA primary** con
-  iconografía + descripción ("Calcula tu ahorro real con tu recibo").
-- Cards collapsibles después de completar (chevron) para reducir scroll.
-- Inputs numéricos cortos en grid 2-3 cols (no 1 col 100% width).
+### K2 — Página /mis-calculos (2h)
+**Objetivo:** UI listar + cargar cálculos.
+**Archivos:** `web/src/app/mis-calculos/page.tsx` (nuevo), `EstimatorForm.tsx` (botón "💾 Guardar"), `SiteNav.tsx` (link condicional).
+**Implementación:**
+- Botón "💾 Guardar este cálculo" en result panel (ambos tabs).
+- /mis-calculos: cards con nombre, fecha, annual_kwh, payback.
+- Click card → load en / via query param `?restore=<id>`.
+- Selección múltiple → CTA "Comparar seleccionados (max 3)".
+**Aceptación:** guardar 2 cálculos → ver en /mis-calculos → cargar uno → form pre-poblado.
 
-**Sticky preview chip:**
-- Mientras edita: badge fijo abajo-derecha con "~$X,XXX MXN/año
-  ahorro estimado" actualizado en cliente (cálculo aproximado sin
-  llamar API, usando heurística pvwatts simplificada).
-- Cuando estima de verdad: el chip desaparece y aparece la card
-  completa de resultados.
+### K3 — Página /comparar (3h)
+**Objetivo:** tabla comparativa lado a lado.
+**Archivos:** `web/src/app/comparar/page.tsx` (nuevo), `web/src/components/ComparisonTable.tsx` (nuevo), `SiteNav.tsx`.
+**Implementación:**
+- `?ids=uuid1,uuid2,uuid3` (max 3).
+- Tabla con métricas en filas, escenarios en columnas:
+  - Generación anual (kWh), Yield específico, Inversión rango, Payback rango, NPV, IRR.
+- Highlight mejor (emerald) y peor (amber) por métrica.
+- Mini-mapa con markers de las 3 ubicaciones.
+**Aceptación:** comparar 2 escenarios (CDMX 5kWp vs Mérida 7kWp) — tabla con deltas; mini-mapa muestra 2 markers.
 
-**Tests:** E2E Playwright actualizado (`full-flow.spec.ts`) +
-Vitest layout.
-
-**Bundle:** +2 kB.
-
-### G6 — Polish (1h)
-
-- Validación visual: si `lat/lon` fuera de MX, toast amarillo +
-  borde rojo en inputs.
-- Skeleton screens en lugar de "Calculando..." (shadcn skeleton).
-- Sombras más suaves (`shadow-sm` → `shadow-xs` en cards).
-- Acento color: emerald + amber para CTA solares.
-- Confirmar bundle ≤190 kB.
-
-**Tests:** Vitest validación visual.
-
-**Bundle:** +0 kB (puro CSS).
-
----
-
-## Bundle accounting
-
-| Sprint | Δ inicial | Δ on-demand |
-|--------|----------:|------------:|
-| G1     | +0 kB     | 0           |
-| G2     | +3 kB     | 0           |
-| G3     | +0 kB     | +35 kB lazy |
-| G4     | +2 kB     | 0           |
-| G5     | +2 kB     | 0           |
-| G6     | +0 kB     | 0           |
-| **Total** | **+7 kB** | **+35 kB lazy** |
-
-Bundle final esperado: **184 → 191 kB**. Si excede 190, lazy-load
-parcial del Select cascada o de la brújula SVG. **Si excede 200 kB,
-pausar y discutir con CEO.**
+### K4 — Voice input MVP (4h)
+**Objetivo:** usuario habla, sistema extrae ciudad + capacidad + tarifa via regex.
+**Archivos:** `web/src/components/VoiceInput.tsx` (nuevo), `web/src/lib/voiceExtraction.ts` (nuevo).
+**Implementación:**
+- Web Speech API (`webkitSpeechRecognition` / `SpeechRecognition`), lang=es-MX.
+- Botón 🎤 en mapa (junto al CFE FAB).
+- Transcript en vivo en un Dialog mientras habla.
+- Al stop: parse simple por regex:
+  - `(?:en|de) (?<city>[a-zA-ZáéíóúñÁÉÍÓÚÑ ]+?)` → fuzzy match contra `/v1/geo/search`.
+  - `(\d+(?:\.\d+)?)\s*(?:kw|kilowatts?|kilo watt)` → capacity kWp.
+  - `(\d+)\s*paneles?` → capacity ≈ N × 0.4 kWp.
+  - `(\d+(?:[\.,]\d+)?)\s*pesos?(?:\s+(?:al|por)\s+(?:mes|bimestre))?` → estimar annual_kwh inverso por tarifa default.
+- Preview con campos extraídos + "Aplicar" / "Descartar".
+- Fallback: si SpeechRecognition no soportada → mensaje + esconder botón.
+**Aceptación:** click 🎤 → decir "estoy en Cancún, tengo un sistema de 5 kilowatts" → preview con city=Cancún, capacity=5.
 
 ---
 
-## Métricas objetivo (cierre Sprint G completo)
+## Loop de verificación entre sub-sprints
 
-- Python tests: **477 → ~485** (endpoints geo)
-- Vitest: **44 → ~55**
-- E2E: **16 → ~18**
-- Bundle home: **184 → ≤190 kB** (estrecho)
-- Lighthouse mobile a11y: **100 mantenido**
-- Lighthouse mobile bp/seo: **≥95 mantenido**
-- CI 5/5 verde en cada push
+Después de cada Iₙ, Jₙ, Kₙ:
 
----
+1. `npm run lint` → 0 errors.
+2. `npm test -- --run` → todo verde.
+3. `npm run build` → verde, bundle <190 kB home.
+4. Playwright check específico del sub-sprint (snapshot rápido + 0 consola errores).
+5. Commit + push con Co-Authored-By.
+6. Esperar CI verde (≤5min usualmente) antes de avanzar al siguiente sub-sprint.
 
-## Pausa condicional
-
-- Tests rojos no resolubles.
-- Bundle >200 kB sin opción de lazy.
-- Decisión arquitectónica nueva (e.g. agregar BD persistente, OAuth).
-- INEGI dataset municipios no disponible offline (fallback: scraping
-  documentado solo).
-- React-leaflet 5.x incompatible con leaflet-draw (fallback:
-  implementación manual via L.Control.Draw, ya conocida en agrorentable).
+**Pausa solo si:**
+- CI rojo no resoluble en <30min.
+- Decisión arquitectónica nueva no contemplada.
 
 ---
 
-## Datos pendientes de Marx (NO bloqueantes para empezar G1)
+## Métricas objetivo cierre I+J+K
 
-Necesito tu OK para empezar. Cuando lo tengas:
-1. ¿Empiezo en `main` o creo branch `sprint-g-ux-overhaul-2026-05-17`?
-2. ¿Mergeo cada sprint con `--no-ff` al cerrar el bloque, o cada
-   sprint individual via PR?
-3. ¿OK con dependencias nuevas npm: `leaflet-draw`, `@turf/area`,
-   `@turf/boolean-point-in-polygon`? (todas open-source MIT, ~40 kB
-   combinado tras tree-shake lazy).
+- Tests vitest: 63 → 78+ (15 nuevos: persistence, validation, insights, voiceExtraction, etc).
+- Bundle home: 124 → <165 kB.
+- Lighthouse mobile: a11y=100, bp≥95, seo≥95 mantenido.
+- CI verde tras cada uno de los ~13 pushes.
+- Cero Voice/LLM deps añadidas en bundle (Web Speech API es nativa).
+
+---
+
+## Decisiones clave
+
+- **Voice K4 sin LLM:** regex + fuzzy search. LLM extraction se difiere a Sprint L si hay demanda.
+- **localStorage v1 versionado:** schemaVersion explícito para futuro migrate.
+- **No nuevos endpoints server-side:** reuso de `/v1/geo/search` + `/estimate` + `/v1/ingest/cfe-xml`.
+- **FAB CFE NO bloqueante:** evita el anti-pattern del modal-de-entrada killer del Map-First wow factor (Gemini cross-audit veredicto).

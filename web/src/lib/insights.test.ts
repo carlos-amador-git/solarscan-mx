@@ -14,12 +14,18 @@ const baseResult: EstimateResponse = {
     capacity_factor: 0.18,
   },
   system: { panels_recommended: 12, panel_watts_assumed: 400, source: "test" },
-  investment: { low_mxn: 80000, high_mxn: 130000, source: "test" },
+  investment: {
+    low_mxn: 80000,
+    mid_mxn: 105000,
+    high_mxn: 130000,
+    range_per_kwp_mxn_low: 16000,
+    range_per_kwp_mxn_high: 26000,
+    source: "test",
+  },
   payback: {
     payback_years_low: 6,
     payback_years_high: 9,
     note: "",
-    source: "test",
   },
   financial: null,
   economics: {

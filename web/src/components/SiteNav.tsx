@@ -15,10 +15,16 @@ import { LanguageToggle } from "@/components/LanguageToggle";
  * Touch targets: cada enlace tiene `min-h-11` (44px) en mobile, h-9
  * en desktop, alineado al estándar shadcn/ui Button size=lg.
  */
-export function SiteNav({ current }: { current: "home" | "evaluacion" | "api" }) {
+export function SiteNav({
+  current,
+}: {
+  current: "home" | "evaluacion" | "api" | "mis-calculos" | "comparar";
+}) {
   const t = useTranslations("siteNav");
-  const items: Array<{ key: "home" | "evaluacion" | "api"; href: string; label: string }> = [
+  type NavKey = "home" | "evaluacion" | "api" | "mis-calculos";
+  const items: Array<{ key: NavKey; href: string; label: string }> = [
     { key: "home", href: "/", label: t("home") },
+    { key: "mis-calculos", href: "/mis-calculos", label: t("misCalculos") },
     { key: "evaluacion", href: "/evaluacion", label: t("evaluacion") },
     { key: "api", href: "/api", label: t("api") },
   ];

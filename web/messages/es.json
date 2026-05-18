@@ -14,6 +14,7 @@
   "siteNav": {
     "ariaLabel": "Navegación principal",
     "home": "Inicio",
+    "misCalculos": "Mis cálculos",
     "evaluacion": "Evaluación",
     "api": "API"
   },
@@ -138,7 +139,10 @@
       "degradationPerYear": "%/año",
       "whereFromTitle": "¿De dónde vienen estos números?",
       "panelsSourceLabel": "Paneles",
-      "investmentSourceLabel": "Inversión"
+      "investmentSourceLabel": "Inversión",
+      "saveButton": "Guardar este cálculo",
+      "savedAck": "Guardado como “{name}”. Ve a Mis cálculos para revisarlo.",
+      "viewSaved": "Ver mis cálculos →"
     }
   },
   "financialForm": {
@@ -273,5 +277,85 @@
     "yearsShort": "años",
     "panelsCount": "{count} paneles",
     "disclaimer": "Las 3 filas demo provienen de cotizaciones públicas anonimizadas y NO constituyen recomendación. Cita la fuente cuando añadas la tuya."
+  },
+  "voice": {
+    "trigger": "Dictar con voz",
+    "triggerShort": "🎤 Dictar",
+    "title": "Captura por voz",
+    "intro": "Habla de tu casa y consumo CFE. Ejemplos: “vivo en Mérida, pago 4 mil pesos al mes”, “tengo techo de 30 metros cuadrados, consumo 500 kWh bimestrales”.",
+    "listening": "Escuchando…",
+    "stop": "Detener",
+    "start": "Empezar",
+    "transcript": "Transcripción",
+    "extracted": "Datos detectados",
+    "apply": "Aplicar al formulario",
+    "discard": "Descartar",
+    "extractedNone": "No detectamos datos accionables. Intenta mencionar kWh, ubicación o un monto en pesos.",
+    "unsupported": "Tu navegador no soporta dictado por voz. Usa Chrome o Edge en escritorio, o llena el formulario manualmente.",
+    "denied": "Permiso de micrófono denegado. Actívalo en la configuración del navegador para usar voz.",
+    "errorGeneric": "No pudimos transcribir. Intenta de nuevo o usa el formulario.",
+    "field": {
+      "annualKwh": "Consumo anual: {value} kWh",
+      "monthlyKwh": "Consumo mensual: {value} kWh (≈{annual} kWh anual)",
+      "bimonthlyKwh": "Consumo bimestral: {value} kWh (≈{annual} kWh anual)",
+      "monthlyMxn": "Pago mensual CFE: ${value} (≈{kwh} kWh anual)",
+      "areaM2": "Techo: {value} m² (≈{kwp} kWp)",
+      "tariff": "Tarifa CFE: {code}"
+    }
+  },
+  "comparar": {
+    "pageTitle": "Comparar cálculos",
+    "pageDescription": "Vista lado a lado de 2 o 3 cálculos guardados. Te ayuda a decidir entre escenarios.",
+    "empty": "Selecciona 2 o 3 cálculos desde Mis cálculos para compararlos aquí.",
+    "back": "← Volver a Mis cálculos",
+    "winner": "Mejor en esta métrica",
+    "rows": {
+      "name": "Nombre",
+      "capacity": "Capacidad",
+      "tilt": "Inclinación",
+      "azimuth": "Azimut",
+      "tariff": "Tarifa CFE",
+      "annualConsumption": "Consumo anual",
+      "annualGeneration": "Generación anual",
+      "specificYield": "Rendimiento específico",
+      "capacityFactor": "Factor de capacidad",
+      "panels": "Paneles",
+      "investment": "Inversión estimada",
+      "paybackLow": "Payback bajo",
+      "paybackHigh": "Payback alto",
+      "npv": "VPN @ año 0",
+      "irr": "TIR anual",
+      "location": "Ubicación"
+    },
+    "noData": "—",
+    "kwhYear": "{value} kWh/año",
+    "kwhKwp": "{value} kWh/kWp",
+    "kwp": "{value} kWp",
+    "deg": "{value}°",
+    "tariffCode": "Tarifa {code}",
+    "percent": "{value}%",
+    "years": "{value} años",
+    "mxn": "${value}",
+    "mxnK": "${value}k"
+  },
+  "misCalculos": {
+    "pageTitle": "Mis cálculos",
+    "pageDescription": "Cálculos guardados en este dispositivo. No se sincronizan con ningún servidor — viven en tu navegador.",
+    "empty": "Aún no has guardado ningún cálculo. Realiza una estimación y pulsa “Guardar este cálculo” para verla aquí.",
+    "emptyCta": "Volver a la calculadora",
+    "compareCta": "Comparar seleccionados ({count})",
+    "compareHint": "Selecciona 2 o 3 para ir a la vista comparativa.",
+    "selectAria": "Seleccionar {name} para comparar",
+    "open": "Abrir",
+    "rename": "Renombrar",
+    "renamePrompt": "Nuevo nombre del cálculo:",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar “{name}”? Esta acción no se puede deshacer.",
+    "annualKwh": "{value} kWh/año",
+    "paybackYears": "Payback {value} años",
+    "noPayback": "Sin payback",
+    "createdAt": "Guardado {date}",
+    "kwpLabel": "{value} kWp",
+    "storageNote": "Almacenamiento local · máx. 20 cálculos · sin auth"
   }
 }

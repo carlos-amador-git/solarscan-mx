@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import { AzimuthCompass } from "./AzimuthCompass";
 import { MonthlySparkline } from "./MonthlySparkline";
 import { RisksAndTips } from "./RisksAndTips";
 import { RollingNumber } from "./RollingNumber";
+import { VoiceCapture } from "./VoiceCapture";
 
 // Sprint J: lazy-load del simulator (depende de Slider primitive +
 // re-fetch logic; no carga hasta que el user ve el tab Financiera).
@@ -26,9 +28,15 @@ import {
   validateCapacity,
   validateForm,
 } from "@/lib/validation";
-import { clearDraft, loadDraft, saveDraft } from "@/lib/persistence";
+import {
+  clearDraft,
+  getCalculation,
+  loadDraft,
+  saveCalculation,
+  saveDraft,
+} from "@/lib/persistence";
 import { recommendFromArea } from "@/lib/solarArea";
-import { HelpCircle, Wand2 } from "lucide-react";
+import { Check, HelpCircle, Save, Wand2 } from "lucide-react";
 import {
   DEFAULT_FINANCIAL_STATE,
   type FinancialFormState,
@@ -107,17 +115,30 @@ export function EstimatorForm() {
   // marcamos `restored` para mostrar el banner discreto "Restauramos
   // tu última sesión · Limpiar". El user puede limpiar y empezar fresh.
   const [restored, setRestored] = useState(false);
+  // Sprint K1: cuando el user guarda exitosamente, mostramos ack toast.
+  const [savedAck, setSavedAck] = useState<string | null>(null);
   // Sprint G6: gate visual del preview client-side. Evita hydration mismatch
   // por `toLocaleString("es-MX")` (Node sin ICU completo da fallback distinto
   // al browser). El preview solo se muestra tras hidratación.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  // Sprint I4: al montar, hidratar desde localStorage si hay draft válido.
-  // Setea inputs, touched flags y mapShell (lat/lon/azimuth + area).
+  // Sprint I4 + K1: al montar, hidratar desde un calc guardado (`?restore=<id>`)
+  // o desde el draft autosave de localStorage. El `?restore=` tiene precedencia
+  // para que /mis-calculos pueda forzar la carga de un cálculo histórico.
   useEffect(() => {
-    const draft = loadDraft();
-    if (!draft) return;
+    let source: ReturnType<typeof loadDraft> = null;
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const restoreId = params.get("restore");
+      if (restoreId) {
+        const calc = getCalculation(restoreId);
+        if (calc) source = calc;
+      }
+    }
+    if (!source) source = loadDraft();
+    if (!source) return;
+    const draft = source;
     setLat(draft.input.lat.toFixed(6));
     setLon(draft.input.lon.toFixed(6));
     setCapacity(String(draft.input.capacity_kw));
@@ -708,14 +729,19 @@ export function EstimatorForm() {
                   <p className="text-sm text-emerald-800/80">
                     {t("cfe.fastTrackBody")}
                   </p>
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="default"
-                    onClick={() => setShowUploader(true)}
-                  >
-                    {t("cfe.useReceipt")}
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="default"
+                      onClick={() => setShowUploader(true)}
+                    >
+                      {t("cfe.useReceipt")}
+                    </Button>
+                    {/* Sprint K3: dictar por voz. Pushea pendingReceiptExtraction
+                        al mismo pipeline que el ReceiptUploader. */}
+                    <VoiceCapture />
+                  </div>
                 </div>
               )}
 
@@ -896,6 +922,63 @@ export function EstimatorForm() {
                   {result.location.lat.toFixed(2)}, {result.location.lon.toFixed(2)}
                 </Badge>
               </CardTitle>
+              {/* Sprint K1: botón "Guardar este cálculo" + ack banner. */}
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const saved = saveCalculation(
+                      {
+                        lat: parseFloat(lat),
+                        lon: parseFloat(lon),
+                        capacity_kw: parseFloat(capacity),
+                        tilt_deg: parseFloat(tilt),
+                        azimuth_deg: parseFloat(azimuth),
+                        tariff_category: tariff || undefined,
+                        annual_consumption_kwh: annualKwh
+                          ? parseFloat(annualKwh)
+                          : undefined,
+                        area_recommendation:
+                          mapShell?.areaRecommendation?.warning
+                            ? undefined
+                            : mapShell?.areaRecommendation
+                              ? {
+                                  area_m2: mapShell.areaRecommendation.area_m2,
+                                  panels: mapShell.areaRecommendation.panels,
+                                  kwp: mapShell.areaRecommendation.kwp,
+                                }
+                              : undefined,
+                      },
+                      result,
+                    );
+                    setSavedAck(saved.name);
+                  }}
+                >
+                  <Save className="size-4" aria-hidden="true" />
+                  {t("result.saveButton")}
+                </Button>
+                {savedAck && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800"
+                  >
+                    <Check className="size-3.5" aria-hidden="true" />
+                    <span>
+                      {t("result.savedAck", { name: savedAck })}{" "}
+                      <Link
+                        href="/mis-calculos"
+                        prefetch={false}
+                        className="ml-1 font-medium underline underline-offset-2"
+                      >
+                        {t("result.viewSaved")}
+                      </Link>
+                    </span>
+                  </div>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="space-y-8">
               {/* Sprint H4: tabs Física | Financiera */}
