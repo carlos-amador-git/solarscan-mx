@@ -23,6 +23,7 @@ import {
   validateCapacity,
   validateForm,
 } from "@/lib/validation";
+import { clearDraft, loadDraft, saveDraft } from "@/lib/persistence";
 import { recommendFromArea } from "@/lib/solarArea";
 import { HelpCircle, Wand2 } from "lucide-react";
 import {
@@ -90,11 +91,86 @@ export function EstimatorForm() {
   // (investment range, payback, NPV/IRR). Default Física porque es lo
   // primero que quieren ver: "¿cuánto produce?".
   const [resultTab, setResultTab] = useState<"fisica" | "financiera">("fisica");
+  // Sprint I4: si al montar encontramos draft válido en localStorage,
+  // marcamos `restored` para mostrar el banner discreto "Restauramos
+  // tu última sesión · Limpiar". El user puede limpiar y empezar fresh.
+  const [restored, setRestored] = useState(false);
   // Sprint G6: gate visual del preview client-side. Evita hydration mismatch
   // por `toLocaleString("es-MX")` (Node sin ICU completo da fallback distinto
   // al browser). El preview solo se muestra tras hidratación.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  // Sprint I4: al montar, hidratar desde localStorage si hay draft válido.
+  // Setea inputs, touched flags y mapShell (lat/lon/azimuth + area).
+  useEffect(() => {
+    const draft = loadDraft();
+    if (!draft) return;
+    setLat(draft.input.lat.toFixed(6));
+    setLon(draft.input.lon.toFixed(6));
+    setCapacity(String(draft.input.capacity_kw));
+    setTilt(String(draft.input.tilt_deg));
+    setAzimuth(String(draft.input.azimuth_deg));
+    if (draft.input.tariff_category) setTariff(draft.input.tariff_category);
+    if (draft.input.annual_consumption_kwh != null) {
+      setAnnualKwh(String(draft.input.annual_consumption_kwh));
+    }
+    setLocationTouched(true);
+    setSystemTouched(true);
+    if (draft.output) setResult(draft.output);
+    if (mapShell) {
+      mapShell.setLat(draft.input.lat.toFixed(6));
+      mapShell.setLon(draft.input.lon.toFixed(6));
+      mapShell.setAzimuth(String(draft.input.azimuth_deg));
+      if (draft.input.area_recommendation) {
+        mapShell.setAreaRecommendation(draft.input.area_recommendation);
+      }
+    }
+    setRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sprint I4: autosave debounced cada 500ms cuando cambia algo del form.
+  // Solo guardamos si el usuario INTERACTUÓ con la ubicación (no llenar el
+  // localStorage por defecto con lat/lon 19.62/-99.32 inicial).
+  useEffect(() => {
+    if (!locationTouched) return;
+    const handle = setTimeout(() => {
+      saveDraft(
+        {
+          lat: parseFloat(lat),
+          lon: parseFloat(lon),
+          capacity_kw: parseFloat(capacity),
+          tilt_deg: parseFloat(tilt),
+          azimuth_deg: parseFloat(azimuth),
+          tariff_category: tariff || undefined,
+          annual_consumption_kwh: annualKwh ? parseFloat(annualKwh) : undefined,
+          area_recommendation: mapShell?.areaRecommendation?.warning
+            ? undefined
+            : mapShell?.areaRecommendation
+              ? {
+                  area_m2: mapShell.areaRecommendation.area_m2,
+                  panels: mapShell.areaRecommendation.panels,
+                  kwp: mapShell.areaRecommendation.kwp,
+                }
+              : undefined,
+        },
+        result,
+      );
+    }, 500);
+    return () => clearTimeout(handle);
+  }, [
+    lat,
+    lon,
+    capacity,
+    tilt,
+    azimuth,
+    tariff,
+    annualKwh,
+    result,
+    locationTouched,
+    mapShell?.areaRecommendation,
+  ]);
 
   // Sprint H3: si el usuario click en el BackgroundMap (no en el form),
   // sincronizamos las coords al form y marcamos location como tocada
@@ -177,6 +253,41 @@ export function EstimatorForm() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {/* Sprint I4: banner discreto cuando se restauró sesión previa. */}
+          {restored && (
+            <div
+              role="status"
+              className="-mt-2 mb-4 flex items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50/70 px-3 py-1.5 text-xs"
+            >
+              <span className="text-amber-900">
+                ↻ Restauramos tu última sesión.
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  clearDraft();
+                  setRestored(false);
+                  setLat("19.62");
+                  setLon("-99.32");
+                  setCapacity("5");
+                  setTilt("20");
+                  setAzimuth("180");
+                  setTariff("");
+                  setAnnualKwh("");
+                  setLocationTouched(false);
+                  setSystemTouched(false);
+                  setResult(null);
+                  mapShell?.setLat("19.62");
+                  mapShell?.setLon("-99.32");
+                  mapShell?.setAzimuth("180");
+                  mapShell?.setAreaRecommendation(null);
+                }}
+                className="font-medium text-amber-900 underline hover:text-amber-700"
+              >
+                Limpiar
+              </button>
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-8">
             <section aria-labelledby="step-1-heading" className="space-y-4">
               <h2
