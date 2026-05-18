@@ -22,6 +22,9 @@ export type AreaRecommendation = {
   area_m2: number;
   panels: number;
   kwp: number;
+  /** Sprint I3: si el polígono cae fuera del rango razonable (5-50000 m²)
+   *  guardamos el área pero marcamos warning para no auto-aplicar. */
+  warning?: string;
 };
 
 type MapShellState = {

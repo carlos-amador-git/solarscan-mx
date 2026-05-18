@@ -25,6 +25,7 @@ import { ProgressPill } from "@/components/ProgressPill";
 import { SiteNav } from "@/components/SiteNav";
 import { TrustCard } from "@/components/TrustCard";
 import { recommendFromArea } from "@/lib/solarArea";
+import { validatePolygonArea } from "@/lib/validation";
 
 const EstimatorForm = dynamic(
   () =>
@@ -82,6 +83,21 @@ function BackgroundMap() {
       height="fullbleed"
       drawingEnabled={drawingEnabled}
       onPolygonComplete={(area_m2) => {
+        // Sprint I3: validar área antes de aplicar recomendación.
+        const issue = validatePolygonArea(area_m2);
+        if (issue) {
+          // Warning visible vía areaRecommendation con marca; UX usa
+          // el toggle del DrawingToggle para mostrar el mensaje.
+          // Aún así guardamos el area para que el usuario vea el dato.
+          const r = recommendFromArea(area_m2);
+          setAreaRecommendation({
+            area_m2: r.area_m2_rounded,
+            panels: r.panels_recommended,
+            kwp: r.capacity_kwp_rounded,
+            warning: issue.message,
+          });
+          return;
+        }
         const r = recommendFromArea(area_m2);
         setAreaRecommendation({
           area_m2: r.area_m2_rounded,
@@ -122,7 +138,12 @@ function DrawingToggle() {
         <div
           role="status"
           aria-live="polite"
-          className="rounded-md border border-amber-200 bg-amber-50/80 p-2 text-xs"
+          className={
+            "rounded-md border p-2 text-xs " +
+            (areaRecommendation.warning
+              ? "border-destructive/40 bg-destructive/5"
+              : "border-amber-200 bg-amber-50/80")
+          }
         >
           <div className="font-[family-name:var(--font-mono)] text-amber-900">
             {areaRecommendation.area_m2.toLocaleString("es-MX")} m² ≈{" "}
@@ -131,6 +152,12 @@ function DrawingToggle() {
           <div className="text-amber-800/80">
             {areaRecommendation.panels} paneles de 400-550 Wp
           </div>
+          {/* Sprint I3: warning si el área cae fuera del rango razonable. */}
+          {areaRecommendation.warning && (
+            <p className="mt-1 text-destructive">
+              ⚠ {areaRecommendation.warning}
+            </p>
+          )}
         </div>
       )}
     </div>

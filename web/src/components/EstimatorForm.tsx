@@ -16,6 +16,12 @@ import { useOptionalMapShell } from "./MapShellContext";
 import { AzimuthCompass } from "./AzimuthCompass";
 import { MonthlySparkline } from "./MonthlySparkline";
 import { RollingNumber } from "./RollingNumber";
+import {
+  hasBlockingErrors,
+  validateAnnualKwh,
+  validateCapacity,
+  validateForm,
+} from "@/lib/validation";
 import { recommendFromArea } from "@/lib/solarArea";
 import { HelpCircle, Wand2 } from "lucide-react";
 import {
@@ -336,7 +342,12 @@ export function EstimatorForm() {
               <div
                 role="status"
                 aria-live="polite"
-                className="space-y-2 rounded-md border border-amber-300 bg-amber-50/80 p-3 text-sm"
+                className={
+                  "space-y-2 rounded-md border p-3 text-sm " +
+                  (mapShell.areaRecommendation.warning
+                    ? "border-destructive/40 bg-destructive/5"
+                    : "border-amber-300 bg-amber-50/80")
+                }
               >
                 <p className="font-medium text-amber-900">
                   {t("draw.recommendation", {
@@ -345,18 +356,28 @@ export function EstimatorForm() {
                     kwp: mapShell.areaRecommendation.kwp,
                   })}
                 </p>
-                <p className="text-xs text-amber-800">{t("draw.caveat")}</p>
-                <Button
-                  type="button"
-                  variant="default"
-                  size="sm"
-                  onClick={() => {
-                    setCapacity(String(mapShell.areaRecommendation!.kwp));
-                    setSystemTouched(true);
-                  }}
-                >
-                  {t("draw.apply")}
-                </Button>
+                {/* Sprint I3: si el polígono es absurdo (warning), bloqueamos
+                    el botón "Aplicar" con mensaje claro. */}
+                {mapShell.areaRecommendation.warning ? (
+                  <p className="text-xs text-destructive">
+                    ⚠ {mapShell.areaRecommendation.warning}
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-xs text-amber-800">{t("draw.caveat")}</p>
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={() => {
+                        setCapacity(String(mapShell.areaRecommendation!.kwp));
+                        setSystemTouched(true);
+                      }}
+                    >
+                      {t("draw.apply")}
+                    </Button>
+                  </>
+                )}
               </div>
             )}
             </section>
@@ -397,16 +418,41 @@ export function EstimatorForm() {
                   />
                 </span>
               </Label>
-              <Input
-                id="capacity"
-                type="number"
-                step="0.5"
-                value={capacity}
-                onChange={(e) => {
-                  setCapacity(e.target.value);
-                  setSystemTouched(true);
-                }}
-              />
+              {(() => {
+                const capacityIssue = validateCapacity(parseFloat(capacity));
+                return (
+                  <>
+                    <Input
+                      id="capacity"
+                      type="number"
+                      step="0.5"
+                      value={capacity}
+                      onChange={(e) => {
+                        setCapacity(e.target.value);
+                        setSystemTouched(true);
+                      }}
+                      aria-invalid={
+                        capacityIssue?.severity === "error" || undefined
+                      }
+                      aria-describedby={capacityIssue ? "capacity-issue" : undefined}
+                    />
+                    {capacityIssue && (
+                      <p
+                        id="capacity-issue"
+                        role="alert"
+                        className={
+                          "rounded-md border px-3 py-1.5 text-xs " +
+                          (capacityIssue.severity === "error"
+                            ? "border-destructive/40 bg-destructive/5 text-destructive"
+                            : "border-amber-300 bg-amber-50 text-amber-900")
+                        }
+                      >
+                        {capacityIssue.message}
+                      </p>
+                    )}
+                  </>
+                );
+              })()}
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -570,13 +616,32 @@ export function EstimatorForm() {
                     </div>
                     <div className="space-y-1">
                       <Label htmlFor="annual" className="text-xs">{t("fields.annual")}</Label>
-                      <Input
-                        id="annual"
-                        type="number"
-                        placeholder={t("fields.annualPlaceholder")}
-                        value={annualKwh}
-                        onChange={(e) => setAnnualKwh(e.target.value)}
-                      />
+                      {(() => {
+                        const v = annualKwh ? parseFloat(annualKwh) : 0;
+                        const issue = annualKwh ? validateAnnualKwh(v) : null;
+                        return (
+                          <>
+                            <Input
+                              id="annual"
+                              type="number"
+                              placeholder={t("fields.annualPlaceholder")}
+                              value={annualKwh}
+                              onChange={(e) => setAnnualKwh(e.target.value)}
+                              aria-invalid={issue?.severity === "error" || undefined}
+                              aria-describedby={issue ? "annual-issue" : undefined}
+                            />
+                            {issue && (
+                              <p
+                                id="annual-issue"
+                                role="alert"
+                                className="mt-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[10px] text-amber-900"
+                              >
+                                {issue.message}
+                              </p>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>
@@ -609,9 +674,31 @@ export function EstimatorForm() {
               </div>
             </section>
 
-            <Button type="submit" disabled={loading} size="lg" className="w-full">
-              {loading ? t("submit.loading") : t("submit.default")}
-            </Button>
+            {(() => {
+              // Sprint I3: bloquear submit si hay errores duros.
+              const issues = validateForm({
+                lat: parseFloat(lat),
+                lon: parseFloat(lon),
+                capacity_kw: parseFloat(capacity),
+                tilt_deg: parseFloat(tilt),
+                azimuth_deg: parseFloat(azimuth),
+                annual_consumption_kwh: annualKwh
+                  ? parseFloat(annualKwh)
+                  : undefined,
+              });
+              const blocked = hasBlockingErrors(issues);
+              return (
+                <Button
+                  type="submit"
+                  disabled={loading || blocked}
+                  size="lg"
+                  className="w-full"
+                  aria-describedby={blocked ? "submit-blocked" : undefined}
+                >
+                  {loading ? t("submit.loading") : t("submit.default")}
+                </Button>
+              );
+            })()}
           </form>
         </CardContent>
       </Card>
