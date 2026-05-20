@@ -13,7 +13,7 @@
  * desactivamos los siguientes para forzar la elección consciente. Patrón
  * mental: agrorentable hace lo mismo en su lista de quotes.
  */
-import { Calculator, Eye, Pencil, Trash2 } from "lucide-react";
+import { Calculator, Download, Eye, Pencil, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,9 +30,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
+  clearAll,
   deleteCalculation,
+  exportAll,
   listCalculations,
   renameCalculation,
+  RETENTION_DAYS_SAVED,
   type SavedCalculation,
 } from "@/lib/persistence";
 
@@ -101,6 +104,29 @@ export function MisCalculosPage() {
     router.push(`/comparar?ids=${encodeURIComponent(ids)}`);
   };
 
+  // L2.5-B P0.2 — LFPDPPP: derecho de portabilidad.
+  const onExportAll = useCallback(() => {
+    const json = exportAll();
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `solarscan-mis-datos-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, []);
+
+  // L2.5-B P0.2 — LFPDPPP: derecho de cancelación.
+  const onClearAll = useCallback(() => {
+    const ok = window.confirm(t("clearAllConfirm"));
+    if (!ok) return;
+    clearAll();
+    setSelected(new Set());
+    reload();
+  }, [reload, t]);
+
   return (
     <main className="min-h-dvh bg-background">
       <div className="mx-auto max-w-5xl px-6 py-16 lg:py-24">
@@ -118,6 +144,47 @@ export function MisCalculosPage() {
             {t("pageDescription")}
           </p>
         </header>
+
+        {/* L2.5-B P0.2: banner LFPDPPP — retention + derechos */}
+        {mounted && (
+          <section
+            aria-labelledby="privacy-banner-title"
+            className="mb-10 rounded-lg border border-amber-200 bg-amber-50/60 p-4 text-sm"
+          >
+            <h2
+              id="privacy-banner-title"
+              className="mb-1 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-amber-900"
+            >
+              {t("privacy.title")}
+            </h2>
+            <p className="text-amber-900/90">
+              {t("privacy.retention", { days: RETENTION_DAYS_SAVED })}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={onExportAll}
+                disabled={calcs.length === 0}
+              >
+                <Download className="size-3.5" aria-hidden />
+                {t("privacy.exportCta")}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="text-destructive hover:text-destructive"
+                onClick={onClearAll}
+                disabled={calcs.length === 0}
+              >
+                <Trash2 className="size-3.5" aria-hidden />
+                {t("privacy.clearAllCta")}
+              </Button>
+            </div>
+          </section>
+        )}
 
         {mounted && calcs.length === 0 ? (
           <Card className="border-dashed bg-muted/30">

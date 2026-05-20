@@ -37,7 +37,57 @@ type Row = {
   values: (string | null)[];
   raw: (number | null)[];
   direction?: Direction;
+  /**
+   * L2.5-D P1.1 — Si la fila representa un rango (low, high) en vez de un
+   * punto, lo guardamos aquí para que `winnerIndex` use overlap detection
+   * en vez de comparar promedios (que oculta la varianza).
+   * Solo aplica a "investment" hoy; extensible a futuras filas con bandas.
+   */
+  ranges?: Array<{ low: number; high: number } | null>;
 };
+
+/**
+ * L2.5-D P1.1 — Detección honesta de ganador entre rangos.
+ *
+ * El audit Gemini detectó que declarar un "winner" en inversión usando el
+ * promedio `(low + high) / 2` esconde la varianza: A=[50k-80k] vs B=[60k-70k]
+ * tienen promedios 65k vs 65k, pero sus bandas se solapan ~70%. No hay
+ * ganador estadístico — declarar uno induce falsa precisión al usuario.
+ *
+ * Esta función devuelve -1 (tie) cuando el solape entre los dos mejores
+ * rangos supera el 20% del span de la unión (Jaccard-like). Esto es
+ * conservador: en duda → empate, NUNCA inventar precisión.
+ *
+ * Threshold 20% elegido por el audit Gemini con base en práctica de
+ * intervals en estadística (Welch's t-test ~5%, intervalos visuales >20%).
+ */
+export function winnerByRangeOverlap(
+  ranges: Array<{ low: number; high: number } | null>,
+  direction: Direction,
+): number {
+  const valid = ranges
+    .map((r, i) => ({ r, i }))
+    .filter((x): x is { r: { low: number; high: number }; i: number } => x.r != null);
+  if (valid.length < 2) return -1;
+
+  // El mejor en "lower" tiene el menor low; en "higher" tiene el mayor high.
+  const sorted = [...valid].sort((a, b) =>
+    direction === "higher" ? b.r.high - a.r.high : a.r.low - b.r.low,
+  );
+  const best = sorted[0];
+  const second = sorted[1];
+
+  const overlap = Math.max(
+    0,
+    Math.min(best.r.high, second.r.high) -
+      Math.max(best.r.low, second.r.low),
+  );
+  const unionSpan =
+    Math.max(best.r.high, second.r.high) - Math.min(best.r.low, second.r.low);
+
+  if (unionSpan > 0 && overlap / unionSpan > 0.2) return -1;
+  return best.i;
+}
 
 export function CompararPage() {
   const t = useTranslations("comparar");
@@ -207,6 +257,16 @@ export function CompararPage() {
           ? (c.output.investment.low_mxn + c.output.investment.high_mxn) / 2
           : null,
       ),
+      // L2.5-D P1.1: usamos `ranges` para que winnerIndex detecte solape
+      // y devuelva tie en vez de declarar ganador con promedios engañosos.
+      ranges: calcs.map((c) =>
+        c.output != null
+          ? {
+              low: c.output.investment.low_mxn,
+              high: c.output.investment.high_mxn,
+            }
+          : null,
+      ),
       direction: "lower",
     });
 
@@ -269,9 +329,15 @@ export function CompararPage() {
     return r;
   }, [calcs, numFmt, t]);
 
-  // Devuelve el índice ganador (o -1 si no aplica / es tie <0.5%).
+  // Devuelve el índice ganador (o -1 si no aplica / es tie <0.5% / rangos solapados).
   function winnerIndex(row: Row): number {
     if (!row.direction) return -1;
+    // L2.5-D P1.1: si la fila tiene `ranges` (Inversión), comparamos por
+    // solape de bandas en vez de promedios — evita "winner" engañoso cuando
+    // los intervalos de incertidumbre se cruzan.
+    if (row.ranges) {
+      return winnerByRangeOverlap(row.ranges, row.direction);
+    }
     const valid = row.raw
       .map((v, i) => ({ v, i }))
       .filter((x): x is { v: number; i: number } => x.v != null);

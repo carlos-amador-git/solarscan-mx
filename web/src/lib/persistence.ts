@@ -1,5 +1,5 @@
 /**
- * persistence — Sprint I4 (esquema unificado con K1 per Gemini cross-audit).
+ * persistence — Sprint I4 + K1 + L2.5-B fix cross-audit (P0.2 + P2.2).
  *
  * Wrapper sobre localStorage para:
  *   - Autosave de la sesión actual (id reservado `draft_session`).
@@ -11,13 +11,32 @@
  * "un cálculo más" con un id especial.
  *
  * Schema versionado (v1) para migrar limpio en el futuro.
+ *
+ * Cambios L2.5-B vs Sprint K1:
+ *  - P0.2: TTL 30 días también para cálculos guardados (UUID). Antes
+ *    solo el draft tenía TTL (7 días) — los UUID se acumulaban indefinido.
+ *    Esto cruzaba lat/lon + consumo CFE + tarifa = PII bajo LFPDPPP sin
+ *    plazo de conservación.
+ *  - P0.2: nueva función `clearAll()` para "Borrar todos mis datos"
+ *    visible en /mis-calculos (derecho de cancelación LFPDPPP).
+ *  - P0.2: nueva función `exportAll()` devuelve dump JSON para que el
+ *    usuario respalde antes de borrar (derecho de portabilidad).
+ *  - P2.2: uuidv4 ahora usa solo `crypto.randomUUID()`. Eliminado el
+ *    fallback Math.random (riesgo de colisión + inseguro). Si el browser
+ *    no soporta crypto.randomUUID (extremadamente raro en 2026 sobre
+ *    HTTPS/localhost) la función lanza — falla rápido y explícito.
  */
 import type { EstimateResponse } from "@/lib/api";
 
 const STORAGE_KEY = "solarscan-state-v1";
-const TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 días
+const TTL_DRAFT_MS = 7 * 24 * 60 * 60 * 1000; // 7 días — autosave
+const TTL_SAVED_MS = 30 * 24 * 60 * 60 * 1000; // 30 días — cálculos UUID (LFPDPPP)
 const MAX_SAVED = 20;
 export const DRAFT_SESSION_ID = "draft_session";
+
+// Re-exportamos los TTL para que la UI pueda mostrarlos al usuario.
+export const RETENTION_DAYS_DRAFT = 7;
+export const RETENTION_DAYS_SAVED = 30;
 
 export type CalculationInput = {
   lat: number;
@@ -81,21 +100,47 @@ function emptyState(): StorageShape {
   return { schemaVersion: 1, calculations: {} };
 }
 
-/** Filtra cálculos viejos (>TTL) excepto los explícitamente guardados (no draft). */
-function pruneExpired(state: StorageShape): StorageShape {
+/**
+ * Filtra cálculos expirados según TTL:
+ *  - draft_session: TTL 7 días.
+ *  - resto (UUIDs): TTL 30 días (P0.2 fix LFPDPPP).
+ */
+function pruneExpired(state: StorageShape): {
+  state: StorageShape;
+  removed: number;
+} {
   const now = Date.now();
   const next: StorageShape = { schemaVersion: 1, calculations: {} };
+  let removed = 0;
   for (const [id, calc] of Object.entries(state.calculations)) {
     const age = now - new Date(calc.updatedAt).getTime();
-    if (id !== DRAFT_SESSION_ID || age <= TTL_MS) {
+    const ttl = id === DRAFT_SESSION_ID ? TTL_DRAFT_MS : TTL_SAVED_MS;
+    if (age <= ttl) {
       next.calculations[id] = calc;
+    } else {
+      removed += 1;
     }
   }
-  return next;
+  return { state: next, removed };
+}
+
+/**
+ * Purga explícita de expirados. Devuelve cuántos se eliminaron.
+ * Útil para call-once-on-mount en /mis-calculos.
+ */
+export function purgeExpired(): number {
+  const state = readRaw();
+  if (!state) return 0;
+  const { state: pruned, removed } = pruneExpired(state);
+  if (removed > 0) writeRaw(pruned);
+  return removed;
 }
 
 /** Guarda/actualiza el autosave (id reservado). Idempotente. */
-export function saveDraft(input: CalculationInput, output: EstimateResponse | null): void {
+export function saveDraft(
+  input: CalculationInput,
+  output: EstimateResponse | null,
+): void {
   const state = readRaw() ?? emptyState();
   const now = new Date().toISOString();
   const existing = state.calculations[DRAFT_SESSION_ID];
@@ -107,7 +152,7 @@ export function saveDraft(input: CalculationInput, output: EstimateResponse | nu
     input,
     output,
   };
-  writeRaw(pruneExpired(state));
+  writeRaw(pruneExpired(state).state);
 }
 
 /** Lee el autosave si existe y NO está expirado. */
@@ -117,7 +162,7 @@ export function loadDraft(): SavedCalculation | null {
   const draft = state.calculations[DRAFT_SESSION_ID];
   if (!draft) return null;
   const age = Date.now() - new Date(draft.updatedAt).getTime();
-  if (age > TTL_MS) return null;
+  if (age > TTL_DRAFT_MS) return null;
   return draft;
 }
 
@@ -129,18 +174,24 @@ export function clearDraft(): void {
   writeRaw(state);
 }
 
-// === Cálculos guardados (Sprint K1 — implementación temprana) ===
+// === Cálculos guardados (Sprint K1 + L2.5-B hardening) ===
 
+/**
+ * Genera un UUID v4 usando exclusivamente la Web Crypto API.
+ *
+ * P2.2 fix: eliminado el fallback con Math.random (alta probabilidad de
+ * colisión en localStorage multi-tab). crypto.randomUUID está disponible
+ * en TODOS los browsers modernos sobre HTTPS o localhost (Chrome 92+,
+ * Firefox 95+, Safari 15.4+, Edge 92+). Si no está, fallamos rápido —
+ * el caller debe manejar el error o el usuario debe actualizar browser.
+ */
 function uuidv4(): string {
-  // Sufice para localStorage (no es security-sensitive). Crypto API si está.
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return crypto.randomUUID();
+  if (typeof crypto === "undefined" || typeof crypto.randomUUID !== "function") {
+    throw new Error(
+      "crypto.randomUUID no disponible. Actualiza tu navegador o usa contexto seguro (HTTPS).",
+    );
   }
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === "x" ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
+  return crypto.randomUUID();
 }
 
 /** Sugiere un nombre automático "Casa en {ciudad} · {N} kWp" sin la ciudad
@@ -175,7 +226,8 @@ export function saveCalculation(
   );
   if (userCalcs.length > MAX_SAVED) {
     const sorted = userCalcs.sort(
-      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      (a, b) =>
+        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
     );
     const toDelete = sorted.slice(0, userCalcs.length - MAX_SAVED);
     for (const c of toDelete) delete state.calculations[c.id];
@@ -185,17 +237,35 @@ export function saveCalculation(
   return calc;
 }
 
+/**
+ * Lista cálculos guardados, ordenados por fecha desc. Excluye draft.
+ *
+ * Side-effect L2.5-B: corre `pruneExpired` antes de devolver para que
+ * cálculos expirados no aparezcan jamás en UI (defensa LFPDPPP).
+ */
 export function listCalculations(): SavedCalculation[] {
   const state = readRaw();
   if (!state) return [];
-  return Object.values(state.calculations)
+  const { state: pruned, removed } = pruneExpired(state);
+  if (removed > 0) writeRaw(pruned);
+  return Object.values(pruned.calculations)
     .filter((c) => c.id !== DRAFT_SESSION_ID)
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
 }
 
 export function getCalculation(id: string): SavedCalculation | null {
   const state = readRaw();
-  return state?.calculations[id] ?? null;
+  if (!state) return null;
+  const calc = state.calculations[id];
+  if (!calc) return null;
+  // Defensa: si está expirado, no lo devolvemos (consistencia con listCalculations).
+  const age = Date.now() - new Date(calc.updatedAt).getTime();
+  const ttl = id === DRAFT_SESSION_ID ? TTL_DRAFT_MS : TTL_SAVED_MS;
+  if (age > ttl) return null;
+  return calc;
 }
 
 export function deleteCalculation(id: string): void {
@@ -215,4 +285,36 @@ export function renameCalculation(id: string, newName: string): boolean {
   calc.updatedAt = new Date().toISOString();
   writeRaw(state);
   return true;
+}
+
+/**
+ * P0.2 — Borra TODO el localStorage de solarscan (drafts + saved + cualquier
+ * otro estado). Implementa el derecho de cancelación bajo LFPDPPP. Idempotente.
+ */
+export function clearAll(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // No-op
+  }
+}
+
+/**
+ * P0.2 — Exporta todo el estado para que el usuario lo respalde antes
+ * de borrar. Derecho de portabilidad LFPDPPP. Devuelve string JSON ya
+ * formateado, listo para `Blob` + descarga.
+ */
+export function exportAll(): string {
+  const state = readRaw() ?? emptyState();
+  const exportObj = {
+    exportedAt: new Date().toISOString(),
+    schemaVersion: state.schemaVersion,
+    retentionPolicy: {
+      draftDays: RETENTION_DAYS_DRAFT,
+      savedDays: RETENTION_DAYS_SAVED,
+    },
+    calculations: state.calculations,
+  };
+  return JSON.stringify(exportObj, null, 2);
 }

@@ -5,6 +5,32 @@ Solo entran aquí decisiones que impactan más de un módulo o que cierran un de
 
 ---
 
+## 2026-05-20 · Sprint L2.5 — Fix P0 cross-audit (alcance ampliado vs mínimo P0)
+
+**Contexto:** Cross-audit Gemini I+J+K (2026-05-19, `.context/CROSS-AUDIT-I-J-K-2026-05-19.md`) emitió veredicto NO-GO con 3 P0 (heurística MXN→kWh ficticia, localStorage PII sin TTL, voz sin consent expreso). Playwright L4 reportaba 3/3 golden paths verdes — el código funcionaba, pero NO era defendible técnica/legalmente ante BID.
+
+**Decisión:** Ampliar L2.5 más allá de los 3 P0 mínimos para incluir 2 P1 y 2 P2 "ride-along" que tocaban los mismos archivos / dominio. Un solo commit atómico en vez de 7 sucesivos.
+
+**Alcance final:**
+- **P0.1 + P1.3 + P2.3** (voiceExtract.ts): tabla CFE 2024-2025 por tarifa (Tarifa 1/1A-1F/DAC/PDBT/GDMTH) reemplaza heurística 0.5/4.5 hardcoded; campo `kwhAmbiguous` con candidates substitutes `n>1500=anual`; PDBT + GDMTH agregados.
+- **P0.2 + P2.2** (persistence.ts): TTL 30d para UUIDs (no solo draft 7d); `clearAll()` + `exportAll()` para LFPDPPP derechos; eliminado fallback `Math.random` (solo `crypto.randomUUID`).
+- **P0.3** (VoiceCapture.tsx): checkbox consent expreso no pre-marcado, persistencia, revocación.
+- **P1.1** (CompararPage.tsx): `winnerByRangeOverlap` con threshold Jaccard 20%; rangos solapados → tie en vez de Trophy engañoso.
+
+**Backlog explícito (NO en L2.5):** P1.2 (Dialog shadcn para rename/delete), P1.4 (toast IDs inválidos), P2.1 (polimorfismo session ID). Razón: UX/refactor, no defendibilidad técnica/legal — no bloquean L3/L5.
+
+**Razón del threshold 20% en winnerByRangeOverlap:** Audit sugirió "más de 20% de cruce"; usamos Jaccard (`overlap / union > 0.2`) que es la formalización estándar. Para A=[50k-80k] vs B=[60k-70k] da 33% → tie correcto.
+
+**Razón del consent persistido vs por-sesión:** Pedir consent en cada apertura del Dialog crea fricción y empuja a "fatiga de consentimiento" (LFPDPPP recomienda lo opuesto). Persistido en `solarscan-voice-consent-v1` con opción "Olvidar mi consentimiento de voz".
+
+**Razón del TTL 30d (no 7d, no 90d):** 30d es el balance entre minimización (LFPDPPP principio de plazo) y utilidad (un usuario puede querer comparar con un cálculo de hace 2 semanas). Si subimos a 90d damos más superficie de retención; si bajamos a 7d perdemos casos de uso reales.
+
+**Métricas:** 113 → 164 Vitest (+51), 502 pytest sin cambio, 3/3 Playwright golden paths verdes (re-validado post-cambios). tsc --noEmit limpio.
+
+**Cross-audit re-veredicto pendiente:** No re-ejecutamos Gemini sobre L2.5 (sería un loop ad-infinitum). El doc original queda como referencia histórica; la verificación de calidad post-L2.5 es: tests automatizados verdes + diff legible + sin nuevos warnings.
+
+---
+
 ## 2026-05-17 · Sprint H — Map-First (paradigma + glassmorphism + progressive disclosure)
 
 **Contexto:** 2º diagnóstico Gemini cross-audit: la app actual es "un

@@ -298,9 +298,24 @@
       "annualKwh": "Consumo anual: {value} kWh",
       "monthlyKwh": "Consumo mensual: {value} kWh (≈{annual} kWh anual)",
       "bimonthlyKwh": "Consumo bimestral: {value} kWh (≈{annual} kWh anual)",
-      "monthlyMxn": "Pago mensual CFE: ${value} (≈{kwh} kWh anual)",
+      "monthlyMxn": "Pago mensual CFE: ${value} (≈{kwh} kWh anual, asumiendo tarifa {tariff})",
       "areaM2": "Techo: {value} m² (≈{kwp} kWp)",
-      "tariff": "Tarifa CFE: {code}"
+      "tariff": "Tarifa CFE: {code}",
+      "kwhAmbiguousFallback": "Detectamos {value} kWh — confirma la unidad arriba"
+    },
+    "ambiguous": {
+      "question": "Detectamos {value} kWh — ¿cada cuánto consumes esa cantidad?",
+      "aria": "Selecciona la unidad de tiempo",
+      "unit": {
+        "monthly": "Mensual (≈{projected} kWh/año)",
+        "bimonthly": "Bimestral (≈{projected} kWh/año)",
+        "annual": "Anual ({projected} kWh/año)"
+      },
+      "applyDisabled": "Resuelve la unidad de los kWh detectados antes de aplicar."
+    },
+    "consent": {
+      "text": "Acepto que mi voz sea procesada por el servicio de reconocimiento del navegador (ej. Google Chrome envía el audio a Google STT). El audio NO viaja a servidores de solarscan-mx. Conozco el Aviso de Privacidad.",
+      "revoke": "Olvidar mi consentimiento de voz"
     }
   },
   "comparar": {
@@ -356,6 +371,13 @@
     "noPayback": "Sin payback",
     "createdAt": "Guardado {date}",
     "kwpLabel": "{value} kWp",
-    "storageNote": "Almacenamiento local · máx. 20 cálculos · sin auth"
+    "storageNote": "Almacenamiento local · máx. 20 cálculos · sin auth",
+    "privacy": {
+      "title": "Privacidad · LFPDPPP",
+      "retention": "Tus datos viven solo en este navegador y se eliminan automáticamente tras {days} días sin uso. Puedes exportarlos o borrarlos en cualquier momento.",
+      "exportCta": "Exportar mis datos (JSON)",
+      "clearAllCta": "Borrar todos mis datos"
+    },
+    "clearAllConfirm": "¿Estás seguro de borrar TODOS tus cálculos guardados? Esta acción no se puede deshacer. Si quieres respaldarlos, usa Exportar antes."
   }
 }

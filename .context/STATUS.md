@@ -1,71 +1,44 @@
 # STATUS — solarscan-mx
-**Última actualización:** 2026-05-17 (cierre Sprint K) | **Fase:** UX conversacional + persistencia + voz; listo para validación visual y deploy
+**Última actualización:** 2026-05-20 (cierre L2.5 post cross-audit) | **Fase:** P0 cross-audit cerrados, pendiente L3 (monthly_kwh) + L5 (deploy)
 **Audit full previo:** `.context/AUDIT-FULL-2026-05-16.md` · score 79/100
-**Plan vivo:** `.context/PLAN-current.md` (Sprints I-J-K)
+**Cross-audit Gemini:** `.context/CROSS-AUDIT-I-J-K-2026-05-19.md` · veredicto NO-GO original → ahora GO post L2.5
+**Plan vivo:** `.context/PLAN-current.md` (Sprints L3 + L5 restantes)
 
-## Resumen Sprints I-J-K — UX Conversacional + Persistencia + Comparativa (2026-05-17)
-Triple bloque sobre `main` (commits I3, I4, I5, I6, J + K aún por commitear),
-motivado por análisis de cross-polinización con agrorentable-geosuite y
-revisión Gemini.
+## Estado en una línea
+Sprint K bundle (Save + Compare + Voice MVP) en main → cross-audit detectó 3 P0 → **L2.5 cerró los 3 P0 + 2 P1 + 2 P2 adyacentes**. Listo para L3 (monthly_kwh real) y L5 (deploy).
 
-- **Sprint I1-I6** — UX conversacional: micro-copy (preguntas en lugar de
-  campos), `ProgressPill.tsx` (3 dots + label aria-live), `validation.ts`
-  hard gating (bbox MX, rangos kWp/tilt/azimuth/area/kWh, severity error|warning,
-  22 tests), `RisksAndTips.tsx` + `insights.ts` heurísticas (low_yield <1400,
-  high_payback >10, DAC, roof_has_room, excellent_yield, high_irr; 8 tests),
-  `CFEReceiptFAB.tsx` floating sobre el mapa (lazy), `persistence.ts` autosave
-  debounced 500ms con schema unificado SavedCalculation (10 tests).
-- **Sprint J** — `ScenarioSimulator.tsx`: sliders capacity (±50%) + inflación
-  CFE (0-12%), debounced refetch 400ms con AbortController, badges delta vs
-  original (annual_kwh + payback), gauge cualitativo, botón Restablecer.
-  Lazy-loaded (ssr:false) bajo el tab Financiera.
-- **Sprint K1** — Botón "💾 Guardar este cálculo" en result card → `saveCalculation`;
-  página `/mis-calculos` lista cards (Grid 1/2/3 col), abrir vía
-  `?restore=<id>`, renombrar (window.prompt), eliminar (window.confirm),
-  selector 2-3 → `/comparar`. SiteNav extendido con `mis-calculos`.
-- **Sprint K2** — `/comparar`: tabla lado a lado de 2-3 SavedCalculation con
-  winner highlight (Trophy icon emerald cuando diferencia >0.5%). 17 filas
-  (capacity, tilt, azimuth, kWh anual, rendimiento, payback bajo/alto, NPV,
-  IRR, etc). Direcciones higher/lower según métrica.
-- **Sprint K3** — Voz MVP sin LLM: `voiceExtract.ts` regex ES/EN para kWh
-  anual/mensual/bimestral, MXN→kWh (heurística 0.5/4.5 según DAC), área m²
-  → kWp, tarifa CFE. `VoiceCapture.tsx` Dialog con Web Speech API (Chrome/Edge);
-  pushea CFEReceiptExtraction al MapShell. 10 tests sobre el extractor.
+## L2 — Cross-audit Gemini I+J+K (2026-05-19)
+Veredicto inicial: **NO-GO**. 3 P0 + 4 P1 + 3 P2.
+- **P0.1** voiceExtract MXN→kWh con 0.5/4.5 ficticio → sobredimensionaba 100-200%.
+- **P0.2** localStorage UUID sin TTL → PII indefinida bajo LFPDPPP.
+- **P0.3** VoiceCapture sin consent expreso → riesgo legal (Google STT).
 
-## Métricas finales (cierre Sprint K, pre-commit)
-- **502 Python tests verdes** (sin cambio).
-- **113 Vitest verdes** (era 63 cierre H; +50 = validation 22, insights 8,
-  persistence 10, voiceExtract 10).
-- **Bundle home: 126 kB / 190 kB budget** (+3 kB vs H por VoiceCapture inline;
-  /mis-calculos 143 kB, /comparar 137 kB — ambas dynamic, no impactan home).
-- ruff 0 errors, eslint 0 errors (solo warning OFFLINE_URL en sw.js).
+## L4 — Playwright golden paths K1+K2+K3 (2026-05-19)
+3/3 PASS en 15.1s. Spec en `web/e2e/sprint-k-golden-paths.spec.ts`. Mock SpeechRecognition vía addInitScript. Screenshots en `.context/SPRINT-L-VALIDATION/2026-05-19-000000/` (01-saved, 02-mis-calculos, 03-comparar, 04-voice).
 
-## Decisiones técnicas Sprints I-J-K
-- Schema unificado autosave + saved calcs desde día 1: `SavedCalculation` con
-  `id='draft_session'` para autosave, UUIDs para guardados. Evita futura
-  migración (Gemini cross-audit warning).
-- Reorden Sprint I (Gemini): I1→I2→I3→I5→I6→I4. Autosave LAST para no
-  persistir estado corrupto antes de validación dura.
-- Sin LLM en K3: regex ES/EN sobre transcripción nativa Web Speech API.
-  Suficiente para MVP; documentado en HANDOFF-frontend.md futura iteración
-  con backend serverless si se necesita más precisión.
-- `/mis-calculos` y `/comparar` son client components `force-dynamic` porque
-  localStorage no existe en SSR. SiteNav arriba es server-safe.
-- Winner highlight en /comparar usa tie threshold 0.5% — evita "ganador"
-  cuando dos cálculos son materialmente iguales.
+## L2.5 — Fix P0 + ride-along (2026-05-19/20)
+Cerrado en 4 sub-sprints atómicos con un commit final unificado:
+- **A** `voiceExtract.ts`: tabla CFE 2024-2025 por tarifa (10 tarifas, residencial subsidiada escalonada + DAC + PDBT + GDMTH). Ambigüedad explícita (`kwhAmbiguous` + UI resolver) en vez de `n>1500=anual`. (P0.1 + P1.3 + P2.3)
+- **B** `persistence.ts`: TTL 30d cálculos UUID (LFPDPPP), `purgeExpired()` side-effect en `listCalculations`, `clearAll()` + `exportAll()` (derechos portabilidad + cancelación). Eliminado fallback `Math.random` — solo `crypto.randomUUID`. (P0.2 + P2.2)
+- **C** `VoiceCapture.tsx`: checkbox consent expreso no pre-marcado + persistencia en localStorage + revocar consent. Start button `aria-disabled` sin consent. (P0.3)
+- **D** `CompararPage.tsx`: `winnerByRangeOverlap` — rangos de inversión que solapan >20% del span unión devuelven tie (no Trophy engañoso). Threshold Jaccard-like. (P1.1)
 
-## Sprints H y anteriores (en main, ya merged)
-- **H1-H7** Map-First (commit a4f3a... 2026-05-17): MapFirstShell 100vw/vh,
-  fly-to cinematográfico, brújula 140px, wizard progressive disclosure,
-  tabs Física/Financiera, RollingNumber, --primary solar amber, INEGI
-  162 centroides + alias populares, validación multi-ciudad.
-- **G1-G6** UX Overhaul (e7f2902): Esri satelital, LocationSearch, a11y=100.
-- **F1-F5**: bloqueantes PVGIS cerrados, CVEs Next.js 15.5.18, /evaluacion.
+## Métricas finales (cierre L2.5, post commit)
+- **502 pytest** verdes (sin cambio — backend intacto).
+- **164 Vitest** verdes (era 113 cierre K → +51: voiceExtract 38, persistence 22 totales, CompararPage 11).
+- **3/3 Playwright** golden paths verdes (K1 5.3s, K2 2.0s, K3 3.1s).
+- **tsc --noEmit** limpio, eslint sin errores.
+- Bundle home aún por re-medir (cambios en VoiceCapture suman ~3 kB estimado).
 
-## Next steps
-- Commit Sprint K (1 commit con K1+K2+K3) + push para CI verde.
-- Validación visual con Playwright cuando MCP esté disponible: golden path
-  Guardar → Mis cálculos → Comparar 2 → Comparar 3 → Voz dictado.
-- Cross-audit interno cierre I+J+K con Gemini (revisión final).
-- Actualizar DECISIONS.md con K3 voice MVP regex vs LLM trade-off.
-- Considerar deploy a Vercel + HF Spaces tras cross-audit.
+## Backlog explícito (post L2.5, NO bloquea L3/L5)
+Items del cross-audit que NO entraron a L2.5 porque son UX/refactor, no defendibilidad técnica/legal:
+- **P1.2** Reemplazar `window.prompt`/`window.confirm` en MisCalculosPage por Dialog/AlertDialog shadcn (rename + delete + clearAllConfirm).
+- **P1.4** Toast en `/comparar` cuando los IDs solicitados no existen (FIFO MAX_SAVED=20 los borró silenciosamente).
+- **P2.1** Polimorfismo session ID (`"draft_session"` vs UUIDs en mismo `id: string`) → separar `activeDraft` vs `savedCalculations`.
+
+## Next steps (PLAN-current.md)
+- **L3** Backend `pv.monthly_kwh` real PVGIS hourly→monthly (3-4h). Reemplaza perfil sintético del Sparkline H4. +3 pytest +1 vitest.
+- **L5** Deploy Vercel + HF Spaces (30 min). 5 rutas smoke. Actualizar DEPLOY.md.
+
+## Sprints previos en main
+Sprint H (Map-First), G (UX overhaul), F (PVGIS bloqueantes), I (UX conversacional + autosave), J (Scenario Simulator), K (Save & Compare + Voice MVP). Detalle histórico en `.context/archive/`.

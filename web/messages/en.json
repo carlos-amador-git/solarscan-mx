@@ -298,9 +298,24 @@
       "annualKwh": "Annual consumption: {value} kWh",
       "monthlyKwh": "Monthly consumption: {value} kWh (≈{annual} kWh annual)",
       "bimonthlyKwh": "Bimonthly consumption: {value} kWh (≈{annual} kWh annual)",
-      "monthlyMxn": "Monthly CFE payment: ${value} (≈{kwh} kWh annual)",
+      "monthlyMxn": "Monthly CFE payment: ${value} (≈{kwh} kWh annual, assuming tariff {tariff})",
       "areaM2": "Roof: {value} m² (≈{kwp} kWp)",
-      "tariff": "CFE tariff: {code}"
+      "tariff": "CFE tariff: {code}",
+      "kwhAmbiguousFallback": "We detected {value} kWh — confirm the unit above"
+    },
+    "ambiguous": {
+      "question": "We detected {value} kWh — how often is that consumption?",
+      "aria": "Select the time unit",
+      "unit": {
+        "monthly": "Monthly (≈{projected} kWh/year)",
+        "bimonthly": "Bimonthly (≈{projected} kWh/year)",
+        "annual": "Annual ({projected} kWh/year)"
+      },
+      "applyDisabled": "Resolve the unit of the detected kWh before applying."
+    },
+    "consent": {
+      "text": "I agree that my voice will be processed by the browser's recognition service (e.g. Google Chrome sends audio to Google STT). The audio does NOT travel to solarscan-mx servers. I have read the Privacy Notice.",
+      "revoke": "Forget my voice consent"
     }
   },
   "comparar": {
@@ -356,6 +371,13 @@
     "noPayback": "No payback",
     "createdAt": "Saved {date}",
     "kwpLabel": "{value} kWp",
-    "storageNote": "Local storage · max 20 calcs · no auth"
+    "storageNote": "Local storage · max 20 calcs · no auth",
+    "privacy": {
+      "title": "Privacy · LFPDPPP",
+      "retention": "Your data lives only in this browser and is automatically deleted after {days} days of inactivity. You can export or delete it at any time.",
+      "exportCta": "Export my data (JSON)",
+      "clearAllCta": "Delete all my data"
+    },
+    "clearAllConfirm": "Are you sure you want to delete ALL your saved calculations? This action cannot be undone. To back them up, use Export first."
   }
 }
