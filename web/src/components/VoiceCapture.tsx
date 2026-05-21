@@ -32,6 +32,7 @@ import { useOptionalMapShell } from "@/components/MapShellContext";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { type CFEReceiptExtraction } from "@/lib/api";
+import { PRIVACY_NOTICE_URL } from "@/lib/constants";
 import {
   type ExtractedVoiceField,
   extractFromTranscript,
@@ -302,7 +303,18 @@ export function VoiceCapture({ locale }: { locale?: string }) {
                   aria-describedby="voice-consent-text"
                 />
                 <span id="voice-consent-text" className="text-amber-900/90">
-                  {t("consent.text")}
+                  {t.rich("consent.text", {
+                    link: (chunks) => (
+                      <a
+                        href={PRIVACY_NOTICE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline underline-offset-2 font-medium hover:text-amber-700"
+                      >
+                        {chunks}
+                      </a>
+                    ),
+                  })}
                 </span>
               </label>
               {consent === true && (

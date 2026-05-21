@@ -86,6 +86,24 @@ describe("winnerByRangeOverlap — L2.5-D P1.1", () => {
     expect(winnerByRangeOverlap(ranges, "lower")).toBe(0);
   });
 
+  // NP2.2 fix (Gemini re-audit): union=0 ya no propaga NaN silencioso.
+  it("NP2.2 — dos rangos idénticos colapsados [0,0] vs [0,0] → tie inequívoco", () => {
+    const ranges = [
+      { low: 0, high: 0 },
+      { low: 0, high: 0 },
+    ];
+    expect(winnerByRangeOverlap(ranges, "lower")).toBe(-1);
+  });
+
+  it("NP2.2 — dos puntos iguales [100,100] vs [100,100] → tie", () => {
+    const ranges = [
+      { low: 100, high: 100 },
+      { low: 100, high: 100 },
+    ];
+    expect(winnerByRangeOverlap(ranges, "lower")).toBe(-1);
+    expect(winnerByRangeOverlap(ranges, "higher")).toBe(-1);
+  });
+
   it("tres rangos: dos similares + uno claro → tie (los 2 mejores solapan)", () => {
     const ranges = [
       { low: 50_000, high: 80_000 }, // best low=50

@@ -314,7 +314,7 @@
       "applyDisabled": "Resolve the unit of the detected kWh before applying."
     },
     "consent": {
-      "text": "I agree that my voice will be processed by the browser's recognition service (e.g. Google Chrome sends audio to Google STT). The audio does NOT travel to solarscan-mx servers. I have read the Privacy Notice.",
+      "text": "I agree that my voice will be processed by the browser's recognition service (e.g. Google Chrome sends audio to Google STT). The audio does NOT travel to solarscan-mx servers. I have read the <link>Privacy Notice</link> (LFPDPPP).",
       "revoke": "Forget my voice consent"
     }
   },

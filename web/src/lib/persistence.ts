@@ -113,7 +113,20 @@ function pruneExpired(state: StorageShape): {
   const next: StorageShape = { schemaVersion: 1, calculations: {} };
   let removed = 0;
   for (const [id, calc] of Object.entries(state.calculations)) {
-    const age = now - new Date(calc.updatedAt).getTime();
+    // NP2.1 fix (Gemini re-audit): defensa contra registros legacy/corruptos
+    // sin `updatedAt` o con valor inválido. Los tratamos como expirados
+    // — sale fail-safe (perdemos data ya inválida) en vez de fail-explode.
+    const updatedAtStr = calc?.updatedAt;
+    if (!updatedAtStr || typeof updatedAtStr !== "string") {
+      removed += 1;
+      continue;
+    }
+    const updatedTime = new Date(updatedAtStr).getTime();
+    if (!Number.isFinite(updatedTime)) {
+      removed += 1;
+      continue;
+    }
+    const age = now - updatedTime;
     const ttl = id === DRAFT_SESSION_ID ? TTL_DRAFT_MS : TTL_SAVED_MS;
     if (age <= ttl) {
       next.calculations[id] = calc;
@@ -179,19 +192,41 @@ export function clearDraft(): void {
 /**
  * Genera un UUID v4 usando exclusivamente la Web Crypto API.
  *
- * P2.2 fix: eliminado el fallback con Math.random (alta probabilidad de
- * colisión en localStorage multi-tab). crypto.randomUUID está disponible
- * en TODOS los browsers modernos sobre HTTPS o localhost (Chrome 92+,
- * Firefox 95+, Safari 15.4+, Edge 92+). Si no está, fallamos rápido —
- * el caller debe manejar el error o el usuario debe actualizar browser.
+ * Estrategia (L2.5.1 fix Gemini NP1.1):
+ *  1. `crypto.randomUUID()` — primera elección. Requiere secure context
+ *     (HTTPS o localhost). Cubre prod (Vercel/HF Spaces).
+ *  2. `crypto.getRandomValues()` — fallback que NO requiere secure context.
+ *     Cubre testing LAN HTTP (ej. `http://192.168.1.x:3000` desde móvil).
+ *     Construye un UUID v4 RFC 4122 a partir de 16 bytes random CSPRNG.
+ *  3. Si ninguna disponible — extremadamente raro en 2026 — lanzamos error
+ *     explícito en vez de regresar a Math.random (que tiene colisiones).
+ *
+ * P2.2 fix (Sprint L2.5 original): eliminamos el fallback Math.random.
+ * NP1.1 fix (Sprint L2.5.1): añadimos fallback getRandomValues robusto
+ * para no romper testing LAN.
  */
 function uuidv4(): string {
-  if (typeof crypto === "undefined" || typeof crypto.randomUUID !== "function") {
-    throw new Error(
-      "crypto.randomUUID no disponible. Actualiza tu navegador o usa contexto seguro (HTTPS).",
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    // RFC 4122 v4: byte 6 versión 0100xxxx, byte 8 variant 10xxxxxx.
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0"));
+    return (
+      hex.slice(0, 4).join("") + "-" +
+      hex.slice(4, 6).join("") + "-" +
+      hex.slice(6, 8).join("") + "-" +
+      hex.slice(8, 10).join("") + "-" +
+      hex.slice(10, 16).join("")
     );
   }
-  return crypto.randomUUID();
+  throw new Error(
+    "Crypto API no disponible (ni randomUUID ni getRandomValues). Actualiza tu navegador.",
+  );
 }
 
 /** Sugiere un nombre automático "Casa en {ciudad} · {N} kWp" sin la ciudad

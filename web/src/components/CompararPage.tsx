@@ -85,7 +85,12 @@ export function winnerByRangeOverlap(
   const unionSpan =
     Math.max(best.r.high, second.r.high) - Math.min(best.r.low, second.r.low);
 
-  if (unionSpan > 0 && overlap / unionSpan > 0.2) return -1;
+  // NP2.2 fix (Gemini re-audit): unionSpan==0 ocurre cuando ambos rangos
+  // son idénticos y colapsados al mismo punto (ej. [0,0] vs [0,0]). En
+  // ese caso son indistinguibles — devolvemos tie inequívoco en vez de
+  // dejar NaN propagar a una comparación silenciosamente falsa.
+  if (unionSpan === 0) return -1;
+  if (overlap / unionSpan > 0.2) return -1;
   return best.i;
 }
 

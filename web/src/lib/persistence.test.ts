@@ -247,6 +247,72 @@ describe("P2.2 — uuidv4 usa solo crypto.randomUUID", () => {
   });
 });
 
+describe("L2.5.1 NP2.1 — pruneExpired tolera registros legacy/corruptos", () => {
+  function setRaw(calculations: Record<string, unknown>) {
+    const raw = { schemaVersion: 1, calculations };
+    window.localStorage.setItem("solarscan-state-v1", JSON.stringify(raw));
+  }
+
+  it("registro sin updatedAt → tratado como expirado (purgeExpired cuenta 1)", () => {
+    setRaw({
+      "uuid-broken": {
+        id: "uuid-broken",
+        name: "Legacy",
+        createdAt: new Date().toISOString(),
+        // updatedAt FALTA — registro corrupto
+        input: sampleInput,
+        output: sampleOutput,
+      },
+    });
+    expect(purgeExpired()).toBe(1);
+    expect(listCalculations()).toEqual([]);
+  });
+
+  it("registro con updatedAt inválido (string no parseable) → tratado como expirado", () => {
+    setRaw({
+      "uuid-bad-date": {
+        id: "uuid-bad-date",
+        name: "Bad date",
+        createdAt: new Date().toISOString(),
+        updatedAt: "not-a-date-at-all",
+        input: sampleInput,
+        output: sampleOutput,
+      },
+    });
+    expect(purgeExpired()).toBe(1);
+  });
+
+  it("registro con updatedAt null → tratado como expirado", () => {
+    setRaw({
+      "uuid-null": {
+        id: "uuid-null",
+        name: "Null",
+        createdAt: new Date().toISOString(),
+        updatedAt: null,
+        input: sampleInput,
+        output: sampleOutput,
+      },
+    });
+    expect(purgeExpired()).toBe(1);
+  });
+
+  it("registro normal + uno legacy → solo el legacy se purga", () => {
+    saveCalculation(sampleInput, sampleOutput, "Normal");
+    const raw = JSON.parse(window.localStorage.getItem("solarscan-state-v1")!);
+    raw.calculations["legacy"] = {
+      id: "legacy",
+      name: "L",
+      createdAt: new Date().toISOString(),
+      // sin updatedAt
+      input: sampleInput,
+      output: sampleOutput,
+    };
+    window.localStorage.setItem("solarscan-state-v1", JSON.stringify(raw));
+    expect(purgeExpired()).toBe(1);
+    expect(listCalculations()).toHaveLength(1);
+  });
+});
+
 describe("suggestName", () => {
   it("includes capacity + coords", () => {
     const n = suggestName(sampleInput);
