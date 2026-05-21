@@ -398,6 +398,8 @@ class TestChainIngestToEstimate:
             annual_kwh = 9000.0
             specific_yield_kwh_per_kw = 1800.0
             capacity_factor = 0.205
+            # L3 — backwards compat con el nuevo campo opcional.
+            monthly_kwh: tuple[float, ...] = ()
 
         monkeypatch.setattr(api_main, "get_tmy", lambda lat, lon: object())
         monkeypatch.setattr(api_main, "simulate_annual", lambda lat, lon, sys, tmy: _PVResult())

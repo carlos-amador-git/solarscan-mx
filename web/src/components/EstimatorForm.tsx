@@ -1033,11 +1033,14 @@ export function EstimatorForm() {
                     <div className="mt-2 text-sm text-muted-foreground">{t("result.unitKwh")}</div>
                     <div className="mt-4 flex items-center justify-between">
                       <div className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-                        Distribución mensual estimada
+                        {result.pv.monthly_kwh && result.pv.monthly_kwh.length === 12
+                          ? "Distribución mensual (PVGIS real)"
+                          : "Distribución mensual estimada (perfil típico MX)"}
                       </div>
                     </div>
                     <MonthlySparkline
                       annualKwh={result.pv.annual_kwh}
+                      monthlyKwh={result.pv.monthly_kwh}
                       width={360}
                       height={64}
                       className="mt-1 w-full"

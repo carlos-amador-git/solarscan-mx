@@ -339,6 +339,14 @@ def estimate(request: Request, req: EstimateRequest) -> EstimateResponse:
             annual_kwh=round(pv_result.annual_kwh, 1),
             specific_yield_kwh_per_kw=round(pv_result.specific_yield_kwh_per_kw, 1),
             capacity_factor=round(pv_result.capacity_factor, 4),
+            # L3 — distribución mensual real (PVGIS hourly→monthly).
+            # Si el motor no devolvió 12 valores (caso edge: TMY incompleto),
+            # mandamos None para que el cliente use fallback sintético.
+            monthly_kwh=(
+                [round(v, 1) for v in pv_result.monthly_kwh]
+                if len(pv_result.monthly_kwh) == 12
+                else None
+            ),
         ),
         system=SystemRecommendationPayload(
             panels_recommended=system_rec.panels_recommended,

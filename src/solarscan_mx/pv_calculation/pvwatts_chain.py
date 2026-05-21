@@ -74,6 +74,10 @@ class AnnualResult:
     annual_kwh: float
     specific_yield_kwh_per_kw: float  # kWh/kWp/año — métrica clave para sanity-check
     capacity_factor: float            # generación real / generación teórica continua
+    # L3 (Sprint L) — distribución mensual derivada del mismo run (hourly→monthly).
+    # Len = 12, índice 0=enero ... 11=diciembre. Suma ≈ annual_kwh ±2% (redondeo).
+    # Reemplaza el perfil sintético del Sparkline H4 frontend con datos PVGIS reales.
+    monthly_kwh: tuple[float, ...] = ()
 
 
 def simulate_annual(
@@ -127,13 +131,23 @@ def simulate_annual(
     chain.run_model(tmy)
 
     # ac es Series horaria en W; sumamos y convertimos a kWh
-    ac_kwh = chain.results.ac.fillna(0).sum() / 1000.0
-    annual_kwh = float(ac_kwh)
+    ac_series_w = chain.results.ac.fillna(0)
+    annual_kwh = float(ac_series_w.sum() / 1000.0)
     specific_yield = annual_kwh / system.capacity_kw
     capacity_factor = annual_kwh / (system.capacity_kw * 8760)
+
+    # L3 — Agregación hourly→monthly del mismo run. Resampleamos por mes
+    # calendario (índice DatetimeIndex UTC) y construimos un tuple de 12
+    # floats enero…diciembre. Si el índice tiene gaps (no debería con TMY
+    # de 8760 filas pero defendemos), rellenamos con 0.0 los meses faltantes.
+    monthly_w_sum = ac_series_w.groupby(ac_series_w.index.month).sum()
+    monthly_kwh = tuple(
+        float(monthly_w_sum.get(m, 0.0) / 1000.0) for m in range(1, 13)
+    )
 
     return AnnualResult(
         annual_kwh=annual_kwh,
         specific_yield_kwh_per_kw=specific_yield,
         capacity_factor=capacity_factor,
+        monthly_kwh=monthly_kwh,
     )

@@ -59,6 +59,12 @@ export type EstimateResponse = {
     annual_kwh: number;
     specific_yield_kwh_per_kw: number;
     capacity_factor: number;
+    /**
+     * L3 (Sprint L) — Distribución mensual real desde PVGIS hourly→monthly.
+     * Opcional: si len=12 y todos >0, MonthlySparkline lo usa; si null o
+     * length inválido, fallback al perfil sintético etiquetado.
+     */
+    monthly_kwh?: number[] | null;
   };
   system: SystemRecommendation;
   investment: InvestmentRange;

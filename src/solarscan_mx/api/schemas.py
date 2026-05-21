@@ -84,6 +84,11 @@ class PVResultPayload(BaseModel):
     annual_kwh: float
     specific_yield_kwh_per_kw: float
     capacity_factor: float
+    # L3 (Sprint L) — Distribución mensual real (PVGIS hourly→monthly).
+    # Opcional para backwards compat con clientes que ya consumían el endpoint.
+    # Cuando viene poblado: len=12 (enero…diciembre), suma ≈ annual_kwh ±2%.
+    # Cuando es None: cliente debe fallback a perfil sintético (con etiqueta).
+    monthly_kwh: list[float] | None = None
 
 
 class EconomicsPayload(BaseModel):

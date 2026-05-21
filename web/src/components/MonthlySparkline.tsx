@@ -1,20 +1,14 @@
 "use client";
 
 /**
- * MonthlySparkline — Sprint H4.
+ * MonthlySparkline — Sprint H4 + L3 (real monthly_kwh).
  *
  * Sparkline SVG inline (~120x36 px, 0 deps) que muestra la distribución
- * estimada de generación mensual a partir del annual_kwh y la latitud.
+ * mensual de generación.
  *
- * Honestidad técnica: el backend hoy solo retorna `annual_kwh` (suma).
- * La distribución mensual usa un perfil PVGIS típico para México por
- * hemisferio norte (pico verano, dip invierno). Etiquetada como
- * "Distribución estimada" para que el usuario no confunda con datos
- * específicos de su techo.
- *
- * Cuando el backend retorne `pv.monthly_kwh` (TODO H+1), reemplazar
- * la generación sintética por los valores reales — la API del
- * componente se mantiene.
+ * Sprint L3: si `monthlyKwh` (12 valores) viene poblado desde el backend
+ * (PVGIS hourly→monthly real para la ubicación), lo usamos directo. Si no,
+ * fallback al perfil sintético MX y se etiqueta como estimación.
  */
 import { useMemo } from "react";
 
@@ -34,6 +28,11 @@ export function deriveMonthlyKwh(annualKwh: number): number[] {
 
 type Props = {
   annualKwh: number;
+  /**
+   * L3 — datos mensuales reales desde backend PVGIS hourly→monthly (len=12).
+   * Si null/undefined o length≠12 o algún valor ≤0 → fallback a perfil sintético.
+   */
+  monthlyKwh?: number[] | null;
   width?: number;
   height?: number;
   className?: string;
@@ -41,14 +40,33 @@ type Props = {
   showLabels?: boolean;
 };
 
+/**
+ * L3 — Devuelve true si los 12 valores reales del backend son utilizables.
+ * Útil para mostrar la etiqueta "real" vs "estimado" en UI.
+ */
+export function hasRealMonthlyKwh(monthlyKwh: number[] | null | undefined): boolean {
+  if (!monthlyKwh) return false;
+  if (monthlyKwh.length !== 12) return false;
+  return monthlyKwh.every((v) => Number.isFinite(v) && v > 0);
+}
+
 export function MonthlySparkline({
   annualKwh,
+  monthlyKwh,
   width = 240,
   height = 56,
   className,
   showLabels = true,
 }: Props) {
-  const monthly = useMemo(() => deriveMonthlyKwh(annualKwh), [annualKwh]);
+  const usingReal = hasRealMonthlyKwh(monthlyKwh);
+  const monthly = useMemo(
+    () =>
+      usingReal
+        ? // monthlyKwh está validado por usingReal — el cast es seguro.
+          (monthlyKwh as number[]).map((v) => Math.round(v))
+        : deriveMonthlyKwh(annualKwh),
+    [usingReal, monthlyKwh, annualKwh],
+  );
   const max = Math.max(...monthly);
   const min = Math.min(...monthly);
   const range = max - min || 1;
@@ -89,7 +107,7 @@ export function MonthlySparkline({
         height={height}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Distribución mensual estimada, máximo en ${MONTH_LABELS[peakIdx]} (${max} kWh)`}
+        aria-label={`Distribución mensual ${usingReal ? "real (PVGIS hourly)" : "estimada"}, máximo en ${MONTH_LABELS[peakIdx]} (${max} kWh)`}
       >
         <defs>
           <linearGradient id="sparkfill" x1="0" y1="0" x2="0" y2="1">
