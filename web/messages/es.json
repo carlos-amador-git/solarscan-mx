@@ -351,7 +351,12 @@
     "percent": "{value}%",
     "years": "{value} años",
     "mxn": "${value}",
-    "mxnK": "${value}k"
+    "mxnK": "${value}k",
+    "missingIds": {
+      "title": "Algunos cálculos no se encontraron",
+      "body": "{count, plural, =1 {1 cálculo no existe — pudo haberse eliminado o lo desplazó el límite de 20 guardados.} other {# cálculos no existen — pudieron haberse eliminado o los desplazó el límite de 20 guardados.}}",
+      "cta": "Volver a Mis cálculos"
+    }
   },
   "misCalculos": {
     "pageTitle": "Mis cálculos",
@@ -378,6 +383,25 @@
       "exportCta": "Exportar mis datos (JSON)",
       "clearAllCta": "Borrar todos mis datos"
     },
-    "clearAllConfirm": "¿Estás seguro de borrar TODOS tus cálculos guardados? Esta acción no se puede deshacer. Si quieres respaldarlos, usa Exportar antes."
+    "clearAllConfirm": "¿Estás seguro de borrar TODOS tus cálculos guardados? Esta acción no se puede deshacer. Si quieres respaldarlos, usa Exportar antes.",
+    "renameDialog": {
+      "title": "Renombrar cálculo",
+      "description": "Elige un nombre claro para identificarlo al comparar.",
+      "label": "Nuevo nombre",
+      "cancel": "Cancelar",
+      "save": "Guardar"
+    },
+    "deleteDialog": {
+      "title": "¿Eliminar “{name}”?",
+      "description": "Esta acción no se puede deshacer. Si quieres respaldarlo, usa Exportar antes.",
+      "cancel": "Cancelar",
+      "confirm": "Eliminar"
+    },
+    "clearAllDialog": {
+      "title": "¿Borrar todos tus cálculos?",
+      "description": "Eliminaremos TODOS los cálculos guardados en este navegador. Esta acción no se puede deshacer. Si quieres respaldarlos, usa Exportar antes.",
+      "cancel": "Cancelar",
+      "confirm": "Borrar todo"
+    }
   }
 }

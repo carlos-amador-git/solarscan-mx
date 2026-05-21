@@ -30,6 +30,16 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
   clearAll,
   deleteCalculation,
   exportAll,
@@ -60,6 +70,16 @@ export function MisCalculosPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [mounted, setMounted] = useState(false);
 
+  // M2 (P1.2) — state para los 3 Dialogs shadcn que reemplazan window.prompt/confirm.
+  const [renameTarget, setRenameTarget] = useState<SavedCalculation | null>(
+    null,
+  );
+  const [renameValue, setRenameValue] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<SavedCalculation | null>(
+    null,
+  );
+  const [clearAllOpen, setClearAllOpen] = useState(false);
+
   const reload = useCallback(() => {
     setCalcs(listCalculations());
   }, []);
@@ -78,23 +98,31 @@ export function MisCalculosPage() {
     });
   };
 
-  const onRename = (calc: SavedCalculation) => {
-    const newName = window.prompt(t("renamePrompt"), calc.name);
-    if (newName && newName.trim() && newName !== calc.name) {
-      renameCalculation(calc.id, newName.trim());
-      reload();
-    }
+  // M2 (P1.2) — abrir el Dialog de renombrar con el nombre actual pre-llenado.
+  const openRename = (calc: SavedCalculation) => {
+    setRenameTarget(calc);
+    setRenameValue(calc.name);
   };
 
-  const onDelete = (calc: SavedCalculation) => {
-    const ok = window.confirm(t("deleteConfirm", { name: calc.name }));
-    if (!ok) return;
-    deleteCalculation(calc.id);
+  const confirmRename = () => {
+    if (!renameTarget) return;
+    const newName = renameValue.trim();
+    if (newName && newName !== renameTarget.name) {
+      renameCalculation(renameTarget.id, newName);
+      reload();
+    }
+    setRenameTarget(null);
+  };
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    deleteCalculation(deleteTarget.id);
     setSelected((prev) => {
       const next = new Set(prev);
-      next.delete(calc.id);
+      next.delete(deleteTarget.id);
       return next;
     });
+    setDeleteTarget(null);
     reload();
   };
 
@@ -118,14 +146,13 @@ export function MisCalculosPage() {
     URL.revokeObjectURL(url);
   }, []);
 
-  // L2.5-B P0.2 — LFPDPPP: derecho de cancelación.
-  const onClearAll = useCallback(() => {
-    const ok = window.confirm(t("clearAllConfirm"));
-    if (!ok) return;
+  // L2.5-B P0.2 — LFPDPPP: derecho de cancelación. M2: ahora vía Dialog.
+  const confirmClearAll = () => {
     clearAll();
     setSelected(new Set());
+    setClearAllOpen(false);
     reload();
-  }, [reload, t]);
+  };
 
   return (
     <main className="min-h-dvh bg-background">
@@ -176,7 +203,7 @@ export function MisCalculosPage() {
                 size="sm"
                 variant="ghost"
                 className="text-destructive hover:text-destructive"
-                onClick={onClearAll}
+                onClick={() => setClearAllOpen(true)}
                 disabled={calcs.length === 0}
               >
                 <Trash2 className="size-3.5" aria-hidden />
@@ -298,7 +325,7 @@ export function MisCalculosPage() {
                             type="button"
                             size="sm"
                             variant="ghost"
-                            onClick={() => onRename(calc)}
+                            onClick={() => openRename(calc)}
                             aria-label={t("rename")}
                           >
                             <Pencil className="size-3.5" aria-hidden />
@@ -308,7 +335,7 @@ export function MisCalculosPage() {
                             size="sm"
                             variant="ghost"
                             className="text-destructive hover:text-destructive"
-                            onClick={() => onDelete(calc)}
+                            onClick={() => setDeleteTarget(calc)}
                             aria-label={t("delete")}
                           >
                             <Trash2 className="size-3.5" aria-hidden />
@@ -327,6 +354,119 @@ export function MisCalculosPage() {
           MD Consultoría TI · Apache 2.0
         </footer>
       </div>
+
+      {/* M2 (P1.2) — Dialog Renombrar */}
+      <Dialog
+        open={renameTarget !== null}
+        onOpenChange={(o) => {
+          if (!o) setRenameTarget(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("renameDialog.title")}</DialogTitle>
+            <DialogDescription>
+              {t("renameDialog.description")}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2 py-2">
+            <Label htmlFor="rename-input" className="text-xs">
+              {t("renameDialog.label")}
+            </Label>
+            <Input
+              id="rename-input"
+              value={renameValue}
+              onChange={(e) => setRenameValue(e.target.value)}
+              autoFocus
+              maxLength={80}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") confirmRename();
+              }}
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setRenameTarget(null)}
+            >
+              {t("renameDialog.cancel")}
+            </Button>
+            <Button
+              type="button"
+              onClick={confirmRename}
+              disabled={!renameValue.trim()}
+            >
+              {t("renameDialog.save")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* M2 (P1.2) — Dialog Eliminar cálculo */}
+      <Dialog
+        open={deleteTarget !== null}
+        onOpenChange={(o) => {
+          if (!o) setDeleteTarget(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t("deleteDialog.title", { name: deleteTarget?.name ?? "" })}
+            </DialogTitle>
+            <DialogDescription>
+              {t("deleteDialog.description")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setDeleteTarget(null)}
+            >
+              {t("deleteDialog.cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={confirmDelete}
+            >
+              <Trash2 className="size-3.5" aria-hidden />
+              {t("deleteDialog.confirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* M2 (P1.2) — Dialog "Borrar todo" (LFPDPPP cancelación) */}
+      <Dialog open={clearAllOpen} onOpenChange={setClearAllOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("clearAllDialog.title")}</DialogTitle>
+            <DialogDescription>
+              {t("clearAllDialog.description")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setClearAllOpen(false)}
+            >
+              {t("clearAllDialog.cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={confirmClearAll}
+            >
+              <Trash2 className="size-3.5" aria-hidden />
+              {t("clearAllDialog.confirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

@@ -13,7 +13,7 @@
  * esa columna y se muestra "—". Si hay tie (diferencia <0.5%) no se resalta
  * para no engañar al usuario.
  */
-import { ArrowLeft, Trophy } from "lucide-react";
+import { AlertCircle, ArrowLeft, Trophy } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -117,13 +117,19 @@ export function CompararPage() {
 
   const [calcs, setCalcs] = useState<SavedCalculation[]>([]);
   const [mounted, setMounted] = useState(false);
+  // P1.4 — guarda los IDs que el usuario pidió pero no resolvieron (borrados
+  // por FIFO MAX_SAVED=20, eliminados manualmente, o IDs inválidos).
+  const [missingIds, setMissingIds] = useState<string[]>([]);
 
   useEffect(() => {
     setMounted(true);
-    const loaded = ids
-      .map((id) => getCalculation(id))
+    const resolved = ids.map((id) => ({ id, calc: getCalculation(id) }));
+    const found = resolved
+      .map((r) => r.calc)
       .filter((c): c is SavedCalculation => c != null);
-    setCalcs(loaded);
+    const missing = resolved.filter((r) => r.calc == null).map((r) => r.id);
+    setCalcs(found);
+    setMissingIds(missing);
   }, [ids]);
 
   // Filas comparativas. Cada cell guarda el valor crudo (numérico) y el
@@ -381,6 +387,33 @@ export function CompararPage() {
             </Button>
           </div>
         </header>
+
+        {/* P1.4 — banner cuando algunos IDs solicitados no se encontraron.
+            Aparece independiente del empty state: si el usuario pidió 3 IDs
+            y solo 1 existe, mostramos el banner + el resto del flujo. */}
+        {mounted && missingIds.length > 0 ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-6 flex items-start gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+          >
+            <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <div className="flex-1">
+              <p className="font-medium">{t("missingIds.title")}</p>
+              <p className="mt-0.5 text-amber-900/85">
+                {t("missingIds.body", { count: missingIds.length })}
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="shrink-0"
+              render={<Link href="/mis-calculos" prefetch={false} />}
+            >
+              {t("missingIds.cta")}
+            </Button>
+          </div>
+        ) : null}
 
         {mounted && calcs.length < 2 ? (
           <Card className="border-dashed bg-muted/30">

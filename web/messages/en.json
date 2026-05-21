@@ -351,7 +351,12 @@
     "percent": "{value}%",
     "years": "{value} yrs",
     "mxn": "${value}",
-    "mxnK": "${value}k"
+    "mxnK": "${value}k",
+    "missingIds": {
+      "title": "Some calculations were not found",
+      "body": "{count, plural, =1 {1 calculation does not exist — it may have been deleted or displaced by the 20-saved limit.} other {# calculations do not exist — they may have been deleted or displaced by the 20-saved limit.}}",
+      "cta": "Back to My calculations"
+    }
   },
   "misCalculos": {
     "pageTitle": "My calculations",
@@ -378,6 +383,25 @@
       "exportCta": "Export my data (JSON)",
       "clearAllCta": "Delete all my data"
     },
-    "clearAllConfirm": "Are you sure you want to delete ALL your saved calculations? This action cannot be undone. To back them up, use Export first."
+    "clearAllConfirm": "Are you sure you want to delete ALL your saved calculations? This action cannot be undone. To back them up, use Export first.",
+    "renameDialog": {
+      "title": "Rename calculation",
+      "description": "Pick a clear name to identify it when comparing.",
+      "label": "New name",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "deleteDialog": {
+      "title": "Delete “{name}”?",
+      "description": "This action cannot be undone. To back it up, use Export first.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
+    "clearAllDialog": {
+      "title": "Delete all your calculations?",
+      "description": "We will delete ALL saved calculations in this browser. This action cannot be undone. To back them up, use Export first.",
+      "cancel": "Cancel",
+      "confirm": "Delete all"
+    }
   }
 }

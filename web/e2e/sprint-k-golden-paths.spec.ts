@@ -277,6 +277,60 @@ test("K2: Compare — tabla comparativa con Trophy entre 2 cálculos guardados",
 });
 
 // ---------------------------------------------------------------------------
+// M1 (P1.4) — /comparar muestra banner cuando los IDs solicitados no existen
+// ---------------------------------------------------------------------------
+
+test("M1: /comparar?ids=<inexistentes> muestra banner missingIds", async ({
+  page,
+}) => {
+  // 1. Pre-seed un cálculo válido para no quedar con localStorage vacío
+  //    (queremos ver el banner AUN cuando hay otros cálculos, no solo cuando
+  //    todo está vacío).
+  await page.goto("/mis-calculos");
+  await page.waitForLoadState("domcontentloaded");
+
+  const realCalc = makeCalc({
+    id: "real-existing-calc-uuid-0001",
+    name: "Real existente",
+    lat: 19.43,
+    lon: -99.13,
+    capacity_kw: 5,
+    annual_kwh: 8000,
+  });
+
+  await page.evaluate((c) => {
+    const raw = {
+      schemaVersion: 1,
+      calculations: { [c.id]: c },
+    };
+    localStorage.setItem("solarscan-state-v1", JSON.stringify(raw));
+  }, realCalc);
+
+  // 2. Navegar a /comparar con IDs inexistentes.
+  await page.goto(
+    "/comparar?ids=missing-id-aaa,missing-id-bbb,real-existing-calc-uuid-0001",
+  );
+
+  // 3. Heading visible.
+  await expect(
+    page.getByRole("heading", { name: "Comparar cálculos" }),
+  ).toBeVisible({ timeout: 10_000 });
+
+  // 4. Banner aria-live=polite con el título de missingIds.
+  const banner = page.getByRole("status").filter({
+    hasText: /Algunos cálculos no se encontraron/i,
+  });
+  await expect(banner).toBeVisible({ timeout: 5_000 });
+
+  // 5. El banner menciona la cantidad (2 missing).
+  await expect(banner).toContainText("2");
+
+  // 6. CTA del banner navega a /mis-calculos.
+  const cta = banner.getByRole("link", { name: /Volver a Mis cálculos/i });
+  await expect(cta).toBeVisible();
+});
+
+// ---------------------------------------------------------------------------
 // K3 — Voice MVP (smoke con MockSpeechRecognition)
 // ---------------------------------------------------------------------------
 
