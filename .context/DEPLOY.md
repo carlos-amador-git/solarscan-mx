@@ -1,150 +1,155 @@
 # DEPLOY — solarscan-mx
 
-**Última actualización:** 2026-05-16 (LIVE)
+**Última actualización:** 2026-05-20 (post-Sprint L5)
 **Stack de deploy:**
-- Backend (FastAPI + pvlib) → **Hugging Face Spaces** (Docker free)
-- Frontend (Next.js 15) → **Vercel** (Hobby free)
+- Backend (FastAPI + pvlib) → **Hugging Face Spaces** (Docker free, repo separado)
+- Frontend (Next.js 15) → **Vercel** (Hobby free, repo principal vía `web/`)
 - Cache PVGIS-TMY: ephemeral en `/tmp/pvgis_cache` (se borra en redeploys)
 
 ## URLs en producción
 
-| Servicio | URL |
+| Servicio | URL | Smoke |
+|---|---|---|
+| Frontend `/` | https://solarscan-mx.vercel.app | 200 |
+| Frontend `/mis-calculos` | https://solarscan-mx.vercel.app/mis-calculos | 200 |
+| Frontend `/comparar` | https://solarscan-mx.vercel.app/comparar | 200 |
+| Frontend `/api` | https://solarscan-mx.vercel.app/api | 200 |
+| Frontend `/evaluacion` | https://solarscan-mx.vercel.app/evaluacion | 200 |
+| Backend `/health` | https://Marxito-solarscan-mx-api.hf.space/health | 200 |
+| Backend `/docs` (Swagger) | https://Marxito-solarscan-mx-api.hf.space/docs | 200 |
+| Backend `/estimate` | POST con lat/lon/capacity → 200 + `pv.monthly_kwh: list[12]` | LIVE |
+
+**Estado actual: ✅ LIVE end-to-end, CORS OK, L3 monthly_kwh real activo.**
+
+## Último deploy
+
+| Item | Valor |
 |---|---|
-| Frontend | https://solarscan-mx.vercel.app |
-| /evaluacion | https://solarscan-mx.vercel.app/evaluacion |
-| Backend Swagger | https://Marxito-solarscan-mx-api.hf.space/docs |
-| Backend health | https://Marxito-solarscan-mx-api.hf.space/health |
+| Frontend commit | `1021c7f` (Sprint L2.5.1 — Fix Gemini re-audit conditions) |
+| Backend commit (HF Space) | `541a8bd` ("Sync Sprint K+L2.5+L3+L2.5.1") |
+| Vercel deployment | `solarscan-9wn0m4ccp-marxs-projects-bb530f2b.vercel.app` (aliased a `solarscan-mx.vercel.app`) |
+| Fecha | 2026-05-20 |
+| Build time backend | ~6-10 min (Dockerfile con GDAL) |
+| Build time frontend | ~1 min |
 
-**Estado actual: ✅ LIVE end-to-end, CORS OK.**
+## Repos / remotes
 
-**Historia de host (todas requerían tarjeta excepto la última):**
-- Railway: trial expirado, exige Hobby ($5/mes) con tarjeta.
-- Fly.io: descartado, requiere tarjeta desde el primer recurso (sin free real desde 2024).
-- Koyeb: cambió a Pro ($30/mes) con tarjeta para signups nuevos.
-- **Hugging Face Spaces (actual):** Docker free 2 CPU / 16 GB RAM, no duerme, sin tarjeta. URL persistente `*.hf.space`. Cache PVGIS es ephemeral (redeploys borran).
+- **Repo principal (frontend + backend source):** https://github.com/MarxCha/solarscan-mx (`origin`)
+- **Repo backend HF Space:** https://huggingface.co/spaces/Marxito/solarscan-mx-api (separado — sin remote en repo principal; deploy manual via clone + sync)
 
-## Pre-requisitos
+## Procedimiento backend (HF Spaces)
 
-- CLIs instaladas: `koyeb` (5.10+), `vercel` (50.x+), `gh`.
-- Cuentas activas en Koyeb (github.com OAuth recomendado) y Vercel.
-- `koyeb login` y `vercel login` previamente hechos.
-
-## Paso 1 — Backend en Koyeb
+HF Spaces requiere estructura específica al root (`Dockerfile`, `README.md` con frontmatter `sdk: docker`, `app_port`). El repo principal tiene `Dockerfile.api` y `README.md` distinto, así que el HF Space vive en su propio repo y se sincroniza manualmente.
 
 ```bash
-cd /Users/Marx/Projects/solarscan-mx
+# 1. Clonar el HF Space (si no tienes copia local)
+git clone https://huggingface.co/spaces/Marxito/solarscan-mx-api /tmp/hf-space-clone
 
-# Crear app desde manifest.
-koyeb app init solarscan-mx --file koyeb.yaml
+# 2. Sincronizar src/ y pyproject.toml desde el repo principal
+rsync -av --delete /Users/Marx/Projects/solarscan-mx/src/ /tmp/hf-space-clone/src/
+cp /Users/Marx/Projects/solarscan-mx/pyproject.toml /tmp/hf-space-clone/pyproject.toml
 
-# Validar deploy — tarda ~6-10 min (GDAL infla el build).
-koyeb service logs solarscan-mx/api --follow
+# 3. Limpiar artefactos
+find /tmp/hf-space-clone/src -name __pycache__ -type d -exec rm -rf {} +
 
-# Cuando el log muestre "Uvicorn running on http://0.0.0.0:8000":
-koyeb service get solarscan-mx/api -o json | jq -r '.public_domain // .domains[0].name'
-# → solarscan-mx-<random>.koyeb.app
+# 4. Commit en el clon
+cd /tmp/hf-space-clone
+git -c user.email=marx_chavez@yahoo.com -c user.name=MarxCha commit -am "Sync <descripción del bump>"
 
-# Validar
-curl https://<koyeb-domain>/health
+# 5. Push con token (NUNCA hardcoded en repo)
+umask 077 && printf '%s' '<TOKEN_HF>' > /tmp/.hf_tok_solarscan
+git push "https://Marxito:$(cat /tmp/.hf_tok_solarscan)@huggingface.co/spaces/Marxito/solarscan-mx-api" main
+rm /tmp/.hf_tok_solarscan
+
+# 6. Verificar build (HF dashboard) y smoke test
+curl https://Marxito-solarscan-mx-api.hf.space/health
 # {"status":"ok","service":"solarscan-mx"}
 ```
 
-## Paso 2 — Frontend en Vercel
+## Procedimiento frontend (Vercel)
 
 ```bash
 cd /Users/Marx/Projects/solarscan-mx/web
-
-# Linkear proyecto
-vercel link --yes
-
-# Setear env var apuntando a Koyeb
-vercel env add NEXT_PUBLIC_API_BASE production
-# Pegar: https://<koyeb-domain>
-
-# Deploy
-vercel --prod
-# → https://solarscan-mx.vercel.app (o nombre asignado)
+vercel deploy --prod --yes
+# → https://solarscan-mx.vercel.app
 ```
 
-Validar:
-```bash
-curl -I https://<vercel-domain>/
-curl -I https://<vercel-domain>/evaluacion
-# Ambos 200 OK
-```
+`web/.vercel/` ya tiene el linkeo del proyecto guardado.
 
-## Paso 3 — Cerrar loop CORS
+## Variables de entorno
+
+Frontend (Vercel UI):
+- `NEXT_PUBLIC_API_BASE=https://Marxito-solarscan-mx-api.hf.space`
+- `NEXT_PUBLIC_PRIVACY_URL` (opcional, default es `${API_BASE}/legal/aviso-privacidad`)
+
+Backend (HF Space UI):
+- `SOLARSCAN_ALLOWED_ORIGINS=https://solarscan-mx.vercel.app,https://*.vercel.app`
+- `SOLARSCAN_CACHE_DIR=/tmp/pvgis_cache` (también está en Dockerfile)
+
+## Smoke test post-deploy (script)
 
 ```bash
-cd /Users/Marx/Projects/solarscan-mx
-
-# Editar koyeb.yaml: cambiar SOLARSCAN_ALLOWED_ORIGINS al dominio Vercel real.
-# Luego:
-koyeb service update solarscan-mx/api --file koyeb.yaml
-
-# O via CLI directa:
-koyeb service update solarscan-mx/api \
-  --env SOLARSCAN_ALLOWED_ORIGINS=https://<vercel-domain>,https://*.vercel.app
+for path in / /mis-calculos /comparar /api /evaluacion; do
+  printf '%s → ' "$path"
+  curl -sIo /dev/null -w '%{http_code}\n' "https://solarscan-mx.vercel.app$path"
+done
+curl -s https://Marxito-solarscan-mx-api.hf.space/health
+# Verificación L3: pv.monthly_kwh debe ser list[12]
+curl -sX POST https://Marxito-solarscan-mx-api.hf.space/estimate \
+  -H 'Content-Type: application/json' \
+  -d '{"lat":19.43,"lon":-99.13,"capacity_kw":5.0,"tilt_deg":20,"azimuth_deg":180}' \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["pv"]["monthly_kwh"])'
 ```
 
-Validar end-to-end:
-- Abrir https://<vercel-domain>/evaluacion
-- El sticky header debe llenar con kWh real (== backend responde + CORS OK)
-- Si CORS falla, devtools console mostrará "blocked by CORS"
-
-## Costos esperados
+## Costos
 
 | Servicio | Plan | Costo mensual |
 |---|---|---|
-| Koyeb | Hobby Starter (free) | $0 |
+| Hugging Face Spaces | Docker free (2 CPU / 16 GB RAM) | $0 |
 | Vercel | Hobby (free) | $0 |
 
-Total: **$0/mes**. Sin tarjeta requerida.
+Total: **$0/mes** sin tarjeta.
 
-Si el tráfico sube y necesitas más recursos: Koyeb "Starter" $2/mes nano.
+## CORS — debugging
 
-## CORS — bug típico
-
-Si el experto reporta "no funciona", revisar:
-1. `SOLARSCAN_ALLOWED_ORIGINS` en Koyeb contiene el dominio Vercel exacto (sin trailing slash, con `https://`).
-2. Devtools → Network → request a `/v1/expert-estimate` debe tener `Origin: https://<vercel>` y response `Access-Control-Allow-Origin: https://<vercel>`.
-3. Vercel hace preview deploys con dominio diferente cada push — Koyeb debe incluir `https://*.vercel.app` en allowed origins.
+Si frontend reporta "blocked by CORS":
+1. Verificar `SOLARSCAN_ALLOWED_ORIGINS` en HF Space env vars (UI dashboard).
+2. Debe incluir el dominio Vercel exacto + `https://*.vercel.app` (para preview deployments).
+3. Devtools → Network → request a backend debe tener `Access-Control-Allow-Origin` matching el `Origin` del request.
 
 ## Cache PVGIS-TMY
 
-Cada llamada a `/estimate` o `/v1/expert-estimate` descarga TMY de PVGIS la primera vez (~3-5 s), luego cachea en `/cache`. **Importante en Koyeb free**: el disco es efímero — al hacer redeploy o cuando la VM se reinicia, el cache se borra. Aceptable para demo; producción real necesitaría Postgres/S3 para cache persistente.
-
-## Scale-to-zero
-
-`koyeb.yaml` tiene `scalings.min = 0` → la máquina se apaga tras ~5 min sin tráfico. Primera request post-stop tarda ~10-30 s (cold start con GDAL).
-
-Para evitarlo durante demo en vivo:
-```bash
-koyeb service update solarscan-mx/api --min-scale 1
-```
-
-Y al terminar:
-```bash
-koyeb service update solarscan-mx/api --min-scale 0
-```
+`/estimate` y `/v1/expert-estimate` descargan TMY de PVGIS la primera vez por coordenada (~3-5 s), luego cachean en `/tmp/pvgis_cache`. Disco HF es efímero → redeploys borran cache. Aceptable para demo; producción real necesitaría Postgres/S3 para cache persistente.
 
 ## Rollback
 
 ```bash
-# Backend
-koyeb deployment list --service solarscan-mx/api
-koyeb service redeploy solarscan-mx/api --deployment <id-anterior>
-
 # Frontend
-vercel rollback <deployment-id>
+vercel rollback <deployment-id-anterior>
+
+# Backend (HF Spaces)
+cd /tmp/hf-space-clone
+git log --oneline -5  # encontrar commit anterior
+git reset --hard <hash-anterior>
+git push --force "https://Marxito:$(cat /tmp/.hf_tok_solarscan)@huggingface.co/spaces/Marxito/solarscan-mx-api" main
 ```
 
 ## Recreación desde cero
 
-Si pierdes los proyectos Koyeb/Vercel, todo el config está en el repo:
-- `koyeb.yaml` → app config completo
-- `Dockerfile.api` → imagen API completa con GDAL
-- `web/vercel.json` → framework Next.js
-- `.env.example` → env vars documentadas
+Si pierdes el HF Space:
+1. Crear nuevo Space en https://huggingface.co/new-space con SDK Docker.
+2. Clonar el Space recién creado.
+3. Copiar Dockerfile + README.md (con frontmatter) + REPO_README.md + pyproject.toml + src/ + data/ desde clone histórico o reconstruir.
+4. Push inicial.
 
-Solo necesitas repetir Paso 1 → 2 → 3.
+Si pierdes Vercel:
+1. `vercel link --yes` en `web/`.
+2. Re-set env vars (`vercel env add NEXT_PUBLIC_API_BASE production`).
+3. `vercel --prod`.
+
+## Historia de host
+
+- Railway: trial expirado, exige Hobby ($5/mes) con tarjeta.
+- Fly.io: descartado, requiere tarjeta desde el primer recurso.
+- Koyeb: cambió a Pro ($30/mes) con tarjeta para signups nuevos.
+- **Hugging Face Spaces (actual):** Docker free 2 CPU / 16 GB RAM, no duerme, sin tarjeta. URL persistente `*.hf.space`. Cache PVGIS ephemeral.

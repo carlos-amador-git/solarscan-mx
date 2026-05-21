@@ -51,3 +51,4 @@ result-*.png
 solarscan-with-map.png
 web/result-*.png
 web/solarscan-with-map.png
+gemini-client-error-*.json
