@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { SiteNav } from "@/components/SiteNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -350,9 +351,7 @@ export function MisCalculosPage() {
           </>
         ) : null}
 
-        <footer className="mt-24 border-t pt-8 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-muted-foreground">
-          MD Consultoría TI · Apache 2.0
-        </footer>
+        <SiteFooter />
       </div>
 
       {/* M2 (P1.2) — Dialog Renombrar */}

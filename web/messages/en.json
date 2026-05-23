@@ -6,6 +6,12 @@
     "subtitle": "Estimate the annual photovoltaic generation of a system anywhere in the country using PVGIS weather data and the NREL PVWatts model.",
     "footer": "MD Consultoría TI · Apache 2.0"
   },
+  "siteFooter": {
+    "api": "API (Documentation)",
+    "evaluacion": "Expert Evaluation",
+    "privacy": "Privacy Notice",
+    "credits": "© 2026 MD Consultoría TI · Apache 2.0"
+  },
   "languageToggle": {
     "label": "Language",
     "es": "Español",

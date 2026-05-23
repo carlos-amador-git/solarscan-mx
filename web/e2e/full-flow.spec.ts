@@ -29,10 +29,17 @@ test.describe("Estimador — flujo principal", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Potencial solar");
 
     // 2. Defaults del form: lat=19.62, lon=-99.32 (Nicolás Romero)
-    await expect(page.getByLabel("Latitud")).toHaveValue("19.62");
-    await expect(page.getByLabel("Longitud")).toHaveValue("-99.32");
+    // Sprint N: Usamos getByRole('textbox') para evitar ambigüedad con iconos de ayuda.
+    await expect(page.getByRole("textbox", { name: "Latitud" })).toHaveValue(
+      "19.62",
+    );
+    await expect(page.getByRole("textbox", { name: "Longitud" })).toHaveValue(
+      "-99.32",
+    );
 
     // 3. Submit (POST /estimate → PVGIS real). Esperamos generación numérica.
+    // Sprint N: En MapFirstShell, el botón puede estar en un step gated.
+    // Nos aseguramos de que el sistema esté interactuado si es necesario.
     await page.getByRole("button", { name: "Estimar generación" }).click();
 
     // 4. Resultado aparece. Usamos timeout largo porque PVGIS puede tardar.
@@ -55,11 +62,35 @@ test.describe("Estimador — flujo principal", () => {
 
 test.describe("LocationMap — click-to-bbox (Sprint B1)", () => {
   test("abrir mapa → click pre-llena lat/lon en el form", async ({ page }) => {
+    // Sprint N: El botón "Elegir en mapa" puede estar oculto o deshabilitado si no hay interacción.
+    // Seteamos un draft básico para habilitar todas las secciones.
     await page.goto("/");
+    await page.evaluate(() => {
+      const state = {
+        schemaVersion: 1,
+        calculations: {
+          draft_session: {
+            id: "draft_session",
+            name: "Draft",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            input: {
+              lat: 19.62,
+              lon: -99.32,
+              capacity_kw: 5,
+              tilt_deg: 20,
+              azimuth_deg: 180,
+            },
+            output: null,
+          },
+        },
+      };
+      localStorage.setItem("solarscan-state-v1", JSON.stringify(state));
+    });
+    await page.reload();
 
-    // Abrir el mapa colapsable (defaults ya tienen 19.62/-99.32 — Nicolás Romero)
-    await page.getByRole("button", { name: "Elegir en mapa" }).click();
-
+    // Sprint N: En MapFirstShell el mapa SIEMPRE está visible en el fondo.
+    // No hay botón "Elegir en mapa" para abrirlo (está oculto vía !mapShell).
     // El mapa carga vía next/dynamic — esperamos el contenedor Leaflet
     const mapContainer = page.locator(".leaflet-container").first();
     await expect(mapContainer).toBeVisible({ timeout: 15_000 });
@@ -70,26 +101,27 @@ test.describe("LocationMap — click-to-bbox (Sprint B1)", () => {
     });
 
     // Capturar valores actuales antes del click
-    const latBefore = await page.getByLabel("Latitud").inputValue();
+    // Sprint N: Usamos getByRole('textbox') para evitar ambigüedad.
+    const latInput = page.getByRole("textbox", { name: "Latitud" });
+    const latBefore = await latInput.inputValue();
 
     // Click en el centro del mapa
     const box = await mapContainer.boundingBox();
     if (!box) throw new Error("mapContainer sin bounding box");
-    await page.mouse.click(
-      box.x + box.width * 0.6,
-      box.y + box.height * 0.6,
-    );
+    await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.6);
 
     // Esperar update del input (poll hasta que cambie)
     await expect
-      .poll(async () => await page.getByLabel("Latitud").inputValue(), {
+      .poll(async () => await latInput.inputValue(), {
         timeout: 10_000,
       })
       .not.toBe(latBefore);
 
     // Verificar formato: 6 decimales
-    const latAfter = await page.getByLabel("Latitud").inputValue();
-    const lonAfter = await page.getByLabel("Longitud").inputValue();
+    const latAfter = await latInput.inputValue();
+    const lonAfter = await page
+      .getByRole("textbox", { name: "Longitud" })
+      .inputValue();
     expect(latAfter).toMatch(/^-?\d+\.\d{1,6}$/);
     expect(lonAfter).toMatch(/^-?\d+\.\d{1,6}$/);
   });
@@ -195,7 +227,31 @@ test.describe("Página /api de documentación pública", () => {
 
 test.describe("Ingesta CFE — captura manual", () => {
   test("tabs XML/Manual + form manual → /ingest/cfe-manual", async ({ page }) => {
+    // Sprint N: Habilitamos secciones vía draft.
     await page.goto("/");
+    await page.evaluate(() => {
+      const state = {
+        schemaVersion: 1,
+        calculations: {
+          draft_session: {
+            id: "draft_session",
+            name: "Draft",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            input: {
+              lat: 19.62,
+              lon: -99.32,
+              capacity_kw: 5,
+              tilt_deg: 20,
+              azimuth_deg: 180,
+            },
+            output: null,
+          },
+        },
+      };
+      localStorage.setItem("solarscan-state-v1", JSON.stringify(state));
+    });
+    await page.reload();
 
     // Activar la sección de "Usar mi recibo"
     await page.getByRole("button", { name: /Usar mi recibo/i }).click();

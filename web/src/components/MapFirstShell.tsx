@@ -22,6 +22,7 @@ import dynamic from "next/dynamic";
 
 import { MapShellProvider, useMapShell } from "@/components/MapShellContext";
 import { ProgressPill } from "@/components/ProgressPill";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { TrustCard } from "@/components/TrustCard";
 import { recommendFromArea } from "@/lib/solarArea";
@@ -239,6 +240,8 @@ export function MapFirstShell() {
                 <div className="rounded-xl border border-emerald-200/60 bg-emerald-50/70 backdrop-blur supports-[backdrop-filter]:bg-emerald-50/55">
                   <TrustCard />
                 </div>
+                {/* Sprint N: Footer con links secundarios en el panel. */}
+                <SiteFooter />
               </div>
 
               {/* Panel derecho: drawing toggle (H8) + brújula (H2) +

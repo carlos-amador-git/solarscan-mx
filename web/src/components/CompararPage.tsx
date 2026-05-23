@@ -20,6 +20,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { SiteNav } from "@/components/SiteNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -496,9 +497,7 @@ export function CompararPage() {
           </div>
         ) : null}
 
-        <footer className="mt-24 border-t pt-8 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-muted-foreground">
-          MD Consultoría TI · Apache 2.0
-        </footer>
+        <SiteFooter />
       </div>
     </main>
   );

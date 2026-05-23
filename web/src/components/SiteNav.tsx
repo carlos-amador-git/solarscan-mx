@@ -21,17 +21,15 @@ export function SiteNav({
   current: "home" | "evaluacion" | "api" | "mis-calculos" | "comparar";
 }) {
   const t = useTranslations("siteNav");
-  type NavKey = "home" | "evaluacion" | "api" | "mis-calculos";
+  type NavKey = "home" | "mis-calculos";
   const items: Array<{ key: NavKey; href: string; label: string }> = [
     { key: "home", href: "/", label: t("home") },
     { key: "mis-calculos", href: "/mis-calculos", label: t("misCalculos") },
-    { key: "evaluacion", href: "/evaluacion", label: t("evaluacion") },
-    { key: "api", href: "/api", label: t("api") },
   ];
   return (
     <nav
       aria-label={t("ariaLabel")}
-      className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b pb-4 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-muted-foreground"
+      className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b pb-4 font-[family-name:var(--font-display)] text-sm font-medium text-muted-foreground"
     >
       <ul className="flex flex-wrap items-center gap-1">
         {items.map((it) => {

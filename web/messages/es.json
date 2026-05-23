@@ -6,6 +6,12 @@
     "subtitle": "Estima la generación fotovoltaica anual de un sistema en cualquier punto del país con datos meteorológicos PVGIS y el modelo PVWatts del NREL.",
     "footer": "MD Consultoría TI · Apache 2.0"
   },
+  "siteFooter": {
+    "api": "API (Documentación)",
+    "evaluacion": "Evaluación experto",
+    "privacy": "Aviso de Privacidad",
+    "credits": "© 2026 MD Consultoría TI · Apache 2.0"
+  },
   "languageToggle": {
     "label": "Idioma",
     "es": "Español",

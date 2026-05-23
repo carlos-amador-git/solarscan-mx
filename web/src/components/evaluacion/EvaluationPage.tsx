@@ -27,6 +27,7 @@ import {
 import { InputColumn, type ExpertInputsState } from "./InputColumn";
 import { OutputColumn } from "./OutputColumn";
 import { MethodologySection } from "./MethodologySection";
+import { SiteFooter } from "@/components/SiteFooter";
 
 const DEFAULT_INPUTS: ExpertInputsState = {
   lat: "19.62",
@@ -201,6 +202,7 @@ export function EvaluationPage() {
         </div>
 
         <MethodologySection citations={response?.sources_citations ?? []} />
+        <SiteFooter />
       </div>
     </main>
   );

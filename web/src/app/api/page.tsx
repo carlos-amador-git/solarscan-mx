@@ -11,6 +11,7 @@
 import { Code, ExternalLink, FileCheck, FolderGit2 } from "lucide-react";
 import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { API_BASE, PRIVACY_NOTICE_URL, REPO_URL, SWAGGER_DOCS_URL } from "@/lib/constants";
 
 // URL pública para los ejemplos curl/JS/Python. Si no se configura
@@ -291,9 +292,7 @@ export default function ApiDocsPage() {
           </ul>
         </section>
 
-        <footer className="mt-24 border-t pt-8 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-muted-foreground">
-          MD Consultoría TI · Apache 2.0
-        </footer>
+        <SiteFooter />
       </div>
     </main>
   );
