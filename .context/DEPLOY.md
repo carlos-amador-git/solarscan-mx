@@ -26,11 +26,13 @@
 | Item | Valor |
 |---|---|
 | Frontend commit | `1021c7f` (Sprint L2.5.1 — Fix Gemini re-audit conditions) |
-| Backend commit (HF Space) | `541a8bd` ("Sync Sprint K+L2.5+L3+L2.5.1") |
+| Backend commit (HF Space) | `0a092e9` ("Sync CORS allow_origin_regex anclado", 2026-05-31) |
 | Vercel deployment | `solarscan-9wn0m4ccp-marxs-projects-bb530f2b.vercel.app` (aliased a `solarscan-mx.vercel.app`) |
 | Fecha | 2026-05-20 |
 | Build time backend | ~6-10 min (Dockerfile con GDAL) |
 | Build time frontend | ~1 min |
+
+> **Nota CORS (2026-05-31):** el **edge/proxy de HF Spaces echoea TODOS los orígenes** con `access-control-allow-credentials: true` en `*.hf.space`, **independiente del `CORSMiddleware` de la app**. Es decir: el allowlist/regex de `main.py` NO gobierna el CORS de prod HF (sí gobernaría un self-host). Verificado: `evil.example.com` recibe ACAO en prod. Riesgo bajo aquí (API pública sin auth ni cookies → nada que robar cross-origin), pero tenerlo presente. El `allow_origin_regex` (anclado `^...$`) queda como defensa/self-hosting.
 
 ## Repos / remotes
 
