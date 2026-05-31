@@ -1,27 +1,34 @@
 # BLOCKERS — solarscan-mx
 
-## ACTIVO · 2026-04-27 · Revisión modelos PV por experto humano
+## ATENUADO · abierto 2026-04-27 · actualizado 2026-05-31 · Revisión modelos PV
 
-**Bloqueador:** sesgo de +13% (CDMX/Mérida) y +33% (Tijuana) entre el motor local
-pvlib.ModelChain y PVGIS server-side. Magnitud lo suficientemente grande para
-exigir revisión por experto en física fotovoltaica antes de elegir motor de
-producción.
+**Bloqueador original:** sesgo de +13% (CDMX/Mérida) y +33% (Tijuana) entre el
+motor local pvlib.ModelChain y PVGIS server-side. Magnitud suficiente para
+exigir revisión por experto en física fotovoltaica antes de comprometer el
+motor de producción.
 
-**Decisión pendiente:** ¿pipeline pvlib local vs PVGIS server-side vs híbrido?
+**Estado a 2026-05-31 (lo que cambió):**
+- El sesgo de **Tijuana (+30%) fue refutado empíricamente**: NO se debe ni a
+  transposition ni al temp model. Se mantiene `haydavies` como default; cambios
+  mayores requieren experto PV. (Ver memoria `project_tijuana_bias_multifactorial`
+  y `.context/TIJUANA-GAP-INVESTIGATION.md`.)
+- La arquitectura **ya no obliga a elegir un solo motor**: la API
+  (`api/main.py`) corre **ambos** — `pvwatts_chain` (instrumented) como primario
+  y `pvgis_server` para comparación lado a lado en la respuesta.
+- Audit full v2 (2026-05-23) calificó Correctitud Técnica 23/25 con esta
+  arquitectura → no es bloqueante para producción.
 
-**Detalles completos:** `.context/REVISION-MODELOS-PV.md`
+**Lo que sigue pendiente (por qué no se cierra del todo):**
+- Marx pidió no comprometer el motor sin revisión técnica externa. Esa
+  validación por experto PV + ground truth de facturas CFE **aún no ocurre**.
+- `pvgis_server.py` no devuelve `monthly_kwh` (solo `pvwatts_chain`), así que la
+  comparación mensual entre motores todavía no es posible (ver N1 en PLAN).
 
-**Por qué pausa:** Marx pidió no comprometer el motor sin revisión técnica
-externa. Aplicamos protocolo "Semáforo de Capacidad" → AMARILLO → CEO decide
-con apoyo experto.
+**Decisión pendiente formal:** ¿se declara `pvwatts_chain` instrumented como
+motor de producción definitivo, o se mantiene el modo dual indefinidamente?
+→ Semáforo AMARILLO. Decide el CEO; ya no bloquea features.
 
-**Estado del código mientras se resuelve:**
-- Ambos motores coexisten en `src/solarscan_mx/pv_calculation/`.
-- API sigue usando `pvwatts_chain.py` (local) con disclaimer pendiente.
-- Tests E2E de latitud no fallan (kWh varía con clima — ese sí está validado).
-
-**Quién desbloquea:** experto PV designado por Marx + entrega de diagnóstico
-recomendando motor + (idealmente) ground truth de facturas CFE.
+**Detalles:** `.context/REVISION-MODELOS-PV.md`, `.context/TIJUANA-GAP-INVESTIGATION.md`.
 
 ---
 

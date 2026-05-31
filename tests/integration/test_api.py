@@ -16,6 +16,61 @@ def client() -> TestClient:
     return TestClient(app)
 
 
+def test_cors_allows_localhost_dev(client: TestClient) -> None:
+    """El origen de dev (localhost:3000) recibe el header CORS."""
+    r = client.options(
+        "/estimate",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:3000"
+
+
+def test_cors_allows_vercel_preview_via_regex(client: TestClient) -> None:
+    """Caveat #6: un preview deployment de Vercel (subdominio con hash) pasa
+    CORS vía allow_origin_regex, sin estar listado explícitamente."""
+    preview = "https://solarscan-lgnp18lm9-marxs-projects-bb530f2b.vercel.app"
+    r = client.options(
+        "/estimate",
+        headers={
+            "Origin": preview,
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert r.headers.get("access-control-allow-origin") == preview
+
+
+def test_cors_rejects_unknown_origin(client: TestClient) -> None:
+    """Un origen ajeno no recibe el header CORS (no está en allowlist ni regex)."""
+    r = client.options(
+        "/estimate",
+        headers={
+            "Origin": "https://evil.example.com",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert r.headers.get("access-control-allow-origin") is None
+
+
+def test_cors_rejects_malicious_suffix(client: TestClient) -> None:
+    """Suffix injection: un origen que usa el patrón de preview como PREFIJO
+    pero añade un sufijo malicioso NO debe pasar CORS. Regresión del bug
+    detectado en peer review (regex sin ancla `$`)."""
+    preview_evil = (
+        "https://solarscan-lgnp18lm9-marxs-projects-bb530f2b.vercel.app.evil.com"
+    )
+    r = client.options(
+        "/estimate",
+        headers={
+            "Origin": preview_evil,
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert r.headers.get("access-control-allow-origin") is None
+
+
 @pytest.fixture
 def fake_tmy() -> pd.DataFrame:
     """TMY mínimo viable para que ModelChain corra sin pegarle a PVGIS."""

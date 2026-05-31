@@ -10,6 +10,7 @@
  */
 import { Code, ExternalLink, FileCheck, FolderGit2 } from "lucide-react";
 import Link from "next/link";
+import { CopyButton } from "@/components/CopyButton";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { API_BASE, PRIVACY_NOTICE_URL, REPO_URL, SWAGGER_DOCS_URL } from "@/lib/constants";
@@ -247,27 +248,45 @@ export default function ApiDocsPage() {
                 <summary className="cursor-pointer text-sm font-medium">
                   Ejemplo curl
                 </summary>
-                <pre className="mt-3 overflow-x-auto rounded bg-muted p-3 font-[family-name:var(--font-mono)] text-xs">
-                  {ep.curl}
-                </pre>
+                <div className="relative">
+                  <CopyButton
+                    text={ep.curl}
+                    className="absolute right-2 top-5 z-10"
+                  />
+                  <pre className="mt-3 overflow-x-auto rounded bg-muted p-3 font-[family-name:var(--font-mono)] text-xs">
+                    {ep.curl}
+                  </pre>
+                </div>
               </details>
 
               <details className="rounded-md bg-muted/30 p-4">
                 <summary className="cursor-pointer text-sm font-medium">
                   Ejemplo JavaScript (fetch)
                 </summary>
-                <pre className="mt-3 overflow-x-auto rounded bg-muted p-3 font-[family-name:var(--font-mono)] text-xs">
-                  {ep.js}
-                </pre>
+                <div className="relative">
+                  <CopyButton
+                    text={ep.js}
+                    className="absolute right-2 top-5 z-10"
+                  />
+                  <pre className="mt-3 overflow-x-auto rounded bg-muted p-3 font-[family-name:var(--font-mono)] text-xs">
+                    {ep.js}
+                  </pre>
+                </div>
               </details>
 
               <details className="rounded-md bg-muted/30 p-4">
                 <summary className="cursor-pointer text-sm font-medium">
                   Ejemplo Python (requests)
                 </summary>
-                <pre className="mt-3 overflow-x-auto rounded bg-muted p-3 font-[family-name:var(--font-mono)] text-xs">
-                  {ep.python}
-                </pre>
+                <div className="relative">
+                  <CopyButton
+                    text={ep.python}
+                    className="absolute right-2 top-5 z-10"
+                  />
+                  <pre className="mt-3 overflow-x-auto rounded bg-muted p-3 font-[family-name:var(--font-mono)] text-xs">
+                    {ep.python}
+                  </pre>
+                </div>
               </details>
             </article>
           ))}

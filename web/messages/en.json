@@ -328,7 +328,7 @@
     "pageTitle": "Compare calculations",
     "pageDescription": "Side-by-side view of 2 or 3 saved calculations. Helps you decide between scenarios.",
     "empty": "Select 2 or 3 calculations from My calculations to compare them here.",
-    "back": "← Back to My calculations",
+    "back": "Back to My calculations",
     "winner": "Best on this metric",
     "rows": {
       "name": "Name",

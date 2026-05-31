@@ -14,6 +14,8 @@
  */
 import { createContext, useCallback, useContext, useState } from "react";
 
+import type { BaseLayerId } from "@/components/BaseLayerSelector";
+
 /**
  * Recomendación derivada al dibujar el polígono del techo en el mapa.
  * Calculada via @turf/area + heurística 1 kWp ≈ 6 m².
@@ -44,6 +46,9 @@ type MapShellState = {
   /** Última recomendación al cerrar el polígono (Sprint H8). null = sin polígono. */
   areaRecommendation: AreaRecommendation | null;
   setAreaRecommendation: (v: AreaRecommendation | null) => void;
+  /** Capa base activa del mapa (redesign 2026-05-31). Default satélite. */
+  baseLayer: BaseLayerId;
+  setBaseLayer: (v: BaseLayerId) => void;
   /** Paso actual del wizard (Sprint I2). 1=ubicación, 2=sistema, 3=consumo CFE.
    *  EstimatorForm escribe vía useEffect cuando cambian touched flags;
    *  ProgressPill lee para renderizar el chip flotante. */
@@ -94,6 +99,7 @@ export function MapShellProvider({
   const [drawingEnabled, setDrawingEnabled] = useState(false);
   const [areaRecommendation, setAreaRecommendation] =
     useState<AreaRecommendation | null>(null);
+  const [baseLayer, setBaseLayer] = useState<BaseLayerId>("satellite");
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
   const [pendingReceiptExtraction, setPendingReceiptExtraction] =
     useState<unknown | null>(null);
@@ -122,6 +128,8 @@ export function MapShellProvider({
         setDrawingEnabled,
         areaRecommendation,
         setAreaRecommendation,
+        baseLayer,
+        setBaseLayer,
         currentStep,
         setCurrentStep,
         pendingReceiptExtraction,

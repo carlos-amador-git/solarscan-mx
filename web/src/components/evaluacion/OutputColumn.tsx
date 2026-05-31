@@ -234,6 +234,60 @@ function DownloadButtons({
   );
 }
 
+function Scorecards({ response }: { response: ExpertEstimateResponse }) {
+  const cards = [
+    {
+      label: "Producción P50",
+      value: fmtNum(response.uncertainty.p50_kwh),
+      unit: "kWh/año",
+      accent: true,
+    },
+    {
+      label: "Rendimiento específico",
+      value: fmtNum(response.pv.specific_yield_kwh_per_kw),
+      unit: "kWh/kWp",
+      accent: false,
+    },
+    {
+      label: "Factor de capacidad",
+      value: (response.pv.capacity_factor * 100).toFixed(1),
+      unit: "%",
+      accent: false,
+    },
+  ];
+  return (
+    <div
+      data-testid="scorecards"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+    >
+      {cards.map((c) => (
+        <div
+          key={c.label}
+          className={
+            "rounded-xl border p-4 shadow-sm " +
+            (c.accent
+              ? "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/40 dark:bg-emerald-500/10"
+              : "border-border bg-card")
+          }
+        >
+          <div className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
+            {c.label}
+          </div>
+          <div
+            className={
+              "mt-1 text-3xl font-bold tracking-tight tabular-nums " +
+              (c.accent ? "text-emerald-700 dark:text-emerald-300" : "")
+            }
+          >
+            {c.value}
+          </div>
+          <div className="text-xs text-muted-foreground">{c.unit}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function OutputColumn({ response, loading }: Props) {
   const t = useTranslations("evaluacion.outputs");
   if (!response) {
@@ -244,7 +298,8 @@ export function OutputColumn({ response, loading }: Props) {
     );
   }
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      <Scorecards response={response} />
       <section data-testid="waterfall-panel" className="rounded-md border bg-card p-4">
         <h3 className="mb-1 text-sm font-medium uppercase tracking-widest">
           {t("waterfallTitle")}

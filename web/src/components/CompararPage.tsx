@@ -13,7 +13,7 @@
  * esa columna y se muestra "—". Si hay tie (diferencia <0.5%) no se resalta
  * para no engañar al usuario.
  */
-import { AlertCircle, ArrowLeft, Trophy } from "lucide-react";
+import { AlertCircle, ArrowLeft, GitCompare, Trophy } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -22,12 +22,6 @@ import { useEffect, useMemo, useState } from "react";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { getCalculation, type SavedCalculation } from "@/lib/persistence";
 
 type Direction = "higher" | "lower";
@@ -382,6 +376,7 @@ export function CompararPage() {
               size="sm"
               variant="ghost"
               render={<Link href="/mis-calculos" prefetch={false} />}
+              nativeButton={false}
             >
               <ArrowLeft className="size-3.5" aria-hidden />
               {t("back")}
@@ -410,6 +405,7 @@ export function CompararPage() {
               variant="ghost"
               className="shrink-0"
               render={<Link href="/mis-calculos" prefetch={false} />}
+              nativeButton={false}
             >
               {t("missingIds.cta")}
             </Button>
@@ -417,22 +413,22 @@ export function CompararPage() {
         ) : null}
 
         {mounted && calcs.length < 2 ? (
-          <Card className="border-dashed bg-muted/30">
-            <CardHeader>
-              <CardTitle className="text-base font-medium">
-                {t("empty")}
-              </CardTitle>
-              <CardDescription>
-                <Button
-                  size="sm"
-                  className="mt-3"
-                  render={<Link href="/mis-calculos" prefetch={false} />}
-                >
-                  {t("back")}
-                </Button>
-              </CardDescription>
-            </CardHeader>
-          </Card>
+          <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-muted/20 p-12 text-center">
+            <GitCompare
+              aria-hidden
+              className="mb-4 size-16 text-muted-foreground/30"
+            />
+            <p className="max-w-md text-base font-medium text-foreground">
+              {t("empty")}
+            </p>
+            <Button
+              className="mt-5"
+              render={<Link href="/mis-calculos" prefetch={false} />}
+              nativeButton={false}
+            >
+              {t("back")}
+            </Button>
+          </div>
         ) : null}
 
         {mounted && calcs.length >= 2 ? (

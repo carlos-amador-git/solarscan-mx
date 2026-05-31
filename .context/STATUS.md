@@ -1,50 +1,52 @@
 # STATUS — solarscan-mx
-**Última actualización:** 2026-05-20 (cierre Sprint L completo) | **Fase:** LIVE en producción end-to-end
-**Audit full previo:** `.context/AUDIT-FULL-2026-05-16.md` · score 79/100
-**Cross-audit Gemini I+J+K:** `.context/CROSS-AUDIT-I-J-K-2026-05-19.md` · NO-GO original
-**Re-verdict post L2.5:** `.context/CROSS-AUDIT-L2.5-RE-VERDICT-2026-05-20.md` · GO-CON-CONDICIONES → GO post L2.5.1
+**Última actualización:** 2026-05-31 (sync docs con Sprint M + N) | **Fase:** LIVE en producción end-to-end
+**Audit full vigente:** `.context/AUDIT-FULL-2026-05-23.md` · score **92/100 (GO)** (vs 79/100 del 2026-05-16)
 **Plan vivo:** `.context/PLAN-current.md`
 **Deploy:** `.context/DEPLOY.md`
 
 ## Estado en una línea
-Sprint L cerrado completo. Bundle I+J+K + L2.5 + L3 + L2.5.1 en producción end-to-end. Frontend Vercel + Backend HF Spaces, monthly_kwh real activo, todos los P0 del audit cerrados.
-
-## Sprint L — Ciclo completo (2026-05-19 → 2026-05-20)
-1. **L1** verify CI verde sprint K (`2c1e000`): ✅
-2. **L2** cross-audit Gemini I+J+K: ✅ NO-GO original → 3 P0 + 4 P1 + 3 P2
-3. **L4** Playwright golden paths K1+K2+K3: ✅ 3/3 verde
-4. **L2.5** fix P0 + ride-along (commit `28741d0`): ✅ — voiceExtract CFE table, persistence TTL+clearAll, VoiceCapture consent, winnerByRangeOverlap
-5. **L3** backend pv.monthly_kwh real PVGIS hourly→monthly (commit `a08a4c6`): ✅
-6. **L2.5.1** fix Gemini re-audit conditions (commit `1021c7f`): ✅ — privacy link, uuid LAN fallback, purgeExpired guard, winnerByRangeOverlap union=0 guard
-7. **L5** deploy Vercel + HF Spaces: ✅ — LIVE
+Producción estable. Sprint L (cross-audit + monthly_kwh real + deploy), Sprint M (cierre backlog P1/P2) y Sprint N (refinamiento diseño B2C) en main. Backlog explícito post-L **cerrado completo**. Audit full v2 = 92/100 GO.
 
 ## Producción (LIVE)
 - Frontend: https://solarscan-mx.vercel.app — 5/5 rutas 200
 - Backend: https://Marxito-solarscan-mx-api.hf.space — health + docs + estimate verdes
 - `pv.monthly_kwh` validado live: CDMX 5 kWp → 12 valores reales (max marzo 805, min sep 488 kWh)
+- API corre **dos motores**: `pvwatts_chain` (instrumented, primario) + `pvgis_server` (comparación). Ver blocker PV abajo.
 
-## Métricas finales (post Sprint L completo)
-- **508 pytest** verdes (502 cierre K → +6 monthly_kwh).
-- **181 Vitest** verdes (113 cierre K → +68: voiceExtract 38, persistence 26, CompararPage 14, MonthlySparkline 11; ajustes deduplicados).
-- **3/3 Playwright** golden paths K1+K2+K3 verdes en re-runs múltiples.
-- **tsc --noEmit** limpio, eslint 0 errors.
-- 3 commits en main: `28741d0` (L2.5), `a08a4c6` (L3), `1021c7f` (L2.5.1), + commit deploy doc.
+## Últimos sprints en main (orden cronológico)
+1. **Sprint L** (`28741d0`+`a08a4c6`+`1021c7f`+`bc56b35`) — cross-audit Gemini I+J+K, fix P0/P1, `pv.monthly_kwh` real (PVGIS hourly→monthly), deploy Vercel + HF Spaces.
+2. **Sprint M** (`31e3f9f`, 2026-05-21) — **cierre backlog cross-audit**:
+   - **M1 / P1.4** ✅ Banner `role=status aria-live=polite` en `/comparar` para IDs inválidos (FIFO/borrados/inventados) + plural ICU + test Playwright.
+   - **M2 / P1.2** ✅ 3 Dialogs shadcn reemplazan `window.prompt/confirm` (rename/delete/clearAll) — funciona en PWA + WebView Android.
+   - **M3 / P2.1** ✅ Storage v2 en `persistence.ts`: `activeDraft` (TTL 7d) separado de `savedCalculations` (UUIDs, TTL 30d LFPDPPP). Migración silenciosa v1→v2 idempotente.
+3. **Sprint N** (`2089965`) — refinamiento diseño B2C: nav minimalista (`SiteNav`), `SiteFooter` nuevo, E2E (`full-flow.spec.ts`) y `SiteNav.test.tsx` actualizados.
+
+## Métricas (re-verificadas en local 2026-05-31)
+- **508 pytest** verdes (`.venv/bin/pytest`, exit 0) — +6 vs los 502 reportados en Sprint M.
+- **188 Vitest** verdes / 19 archivos (`npm run test`, exit 0).
+- **tsc --noEmit** limpio, eslint 0 errors (último reporte Sprint M; no re-medido hoy).
+- **20/20 Playwright** verdes (45.7s) — re-verificado 2026-05-31 en puertos
+  alternos 3055/8055 (`playwright.alt.config.ts`, ya borrado).
+  Nota diagnóstica: el primer intento dio 20 failed por **artefacto de entorno**, no
+  regresión — los puertos canónicos 3000/8000 estaban ocupados por Docker de otro
+  proyecto (`vecino-web`/`vecino-api`) y, al mover a 3055, el backend bloqueaba por
+  CORS (allowlist solo `:3000`). Resuelto vía `SOLARSCAN_ALLOWED_ORIGINS=...:3055`.
+  `/v1/expert-estimate` confirmado live: CDMX → 7,936 kWh/año en ~2.7s.
 
 ## Auditorías documentadas
-- `CROSS-AUDIT-I-J-K-2026-05-19.md` — Gemini original detectó 3 P0 (heurística MXN→kWh, PII sin TTL, voz sin consent expreso).
-- `CROSS-AUDIT-L2.5-RE-VERDICT-2026-05-20.md` — Gemini re-audit GO-CON-CONDICIONES detectó 1 nuevo P0 legal (consent sin link) + 1 P1 estabilidad (uuid LAN) + 2 P2.
+- `AUDIT-FULL-2026-05-23.md` — **92/100 GO** (vigente). +13 pts vs `AUDIT-FULL-2026-05-16` (79/100).
+- `CROSS-AUDIT-I-J-K-2026-05-19.md` — Gemini original (NO-GO → 3 P0).
+- `CROSS-AUDIT-L2.5-RE-VERDICT-2026-05-20.md` — re-audit GO-CON-CONDICIONES → GO post L2.5.1.
 
-## Backlog explícito (post Sprint L — NO bloquea features futuras)
-Items del cross-audit original que NO entraron a L2.5 porque son UX/refactor, no defendibilidad técnica/legal:
-- **P1.2** Reemplazar `window.prompt`/`window.confirm` en MisCalculosPage por Dialog shadcn.
-- **P1.4** Toast en `/comparar` cuando IDs solicitados no existen.
-- **P2.1** Polimorfismo session ID `draft_session` vs UUIDs → separar `activeDraft` vs `savedCalculations`.
+## Backlog explícito post-L — ✅ CERRADO (Sprint M)
+P1.2, P1.4 y P2.1 cerrados por M2/M1/M3 respectivamente. **No queda deuda de ese backlog.**
 
-## Next steps
-Sin sprints inmediatos planificados. Posibles siguientes:
-- Cerrar backlog P1.2/P1.4/P2.1 si el usuario lo prioriza.
-- Auditoría full v2 (vs `AUDIT-FULL-2026-05-16` score 79/100 — esperamos mejora >85/100 con los fixes L2.5+L3+L2.5.1).
-- Features nuevas (preferencia del CEO).
+## Next steps (sin sprint activo — define el CEO)
+Pendientes REALES verificados contra código (2026-05-31):
+1. **Homologar `monthly_kwh` en `pvgis_server.py`** — hoy solo `pvwatts_chain` lo devuelve; bloquea comparativas mensuales entre motores. (Recomendación #1 del audit 92/100, confirmada pendiente por grep.)
+2. **Cerrar/reescribir el blocker PV** (ver BLOCKERS.md) — el doc es del 2026-04-27 y el bias de Tijuana ya se refutó empíricamente.
+3. Recomendaciones audit #2 (Service Worker offline read-only) y #3 (analytics ético sin cookies, p.ej. Plausible).
+4. Re-correr suites tras Sprint N y considerar audit full v3.
 
 ## Sprints previos en main
-Sprint H (Map-First), G (UX overhaul), F (PVGIS bloqueantes), I (UX conversacional + autosave), J (Scenario Simulator), K (Save & Compare + Voice MVP), L (cross-audit + fixes + monthly_kwh real + deploy). Detalle histórico en `.context/archive/`.
+F (PVGIS bloqueantes), G (UX overhaul), H (Map-First), I (UX conversacional + autosave), J (Scenario Simulator), K (Save & Compare + Voice MVP), L, M, N. Detalle histórico en `.context/archive/`.

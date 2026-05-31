@@ -27,18 +27,6 @@ vi.mock("react-leaflet", () => ({
   ScaleControl: (props: Record<string, unknown>) => (
     <div data-testid="scale-control" data-position={props.position as string} />
   ),
-  LayersControl: Object.assign(
-    ({ children }: { children: React.ReactNode }) => (
-      <div data-testid="layers-control">{children}</div>
-    ),
-    {
-      BaseLayer: ({ name, checked, children }: { name: string; checked: boolean; children: React.ReactNode }) => (
-        <div data-testid={`base-layer-${name}`} data-checked={checked}>
-          {children}
-        </div>
-      ),
-    },
-  ),
   useMapEvents: () => null,
   useMap: () => ({ flyTo: () => undefined }),
 }));
@@ -53,15 +41,37 @@ import { render, screen } from "@testing-library/react";
 
 import LocationMap from "./LocationMap";
 
-describe("LocationMap (Sprint G1)", () => {
-  it("renderiza dos base layers: Satélite (default) + Calles", () => {
+describe("LocationMap (Sprint G1 · redesign 2026-05-31)", () => {
+  it("default renderiza la capa satelital (Esri) — el usuario necesita ver su techo", () => {
     render(<LocationMap lat={19.62} lon={-99.32} onLocationChange={() => {}} />);
-    const satellite = screen.getByTestId("base-layer-Satélite");
-    const streets = screen.getByTestId("base-layer-Calles");
-    expect(satellite).toBeInTheDocument();
-    expect(streets).toBeInTheDocument();
-    expect(satellite).toHaveAttribute("data-checked", "true");
-    expect(streets).toHaveAttribute("data-checked", "false");
+    const tiles = screen.getAllByTestId("tile-layer");
+    const urls = tiles.map((t) => t.getAttribute("data-url"));
+    expect(urls.some((u) => u?.includes("World_Imagery"))).toBe(true);
+  });
+
+  it("baseLayer controlada: 'streets' renderiza OSM, 'dark' renderiza Carto", () => {
+    const { rerender } = render(
+      <LocationMap
+        lat={19.62}
+        lon={-99.32}
+        onLocationChange={() => {}}
+        baseLayer="streets"
+      />,
+    );
+    expect(
+      screen.getByTestId("tile-layer").getAttribute("data-url"),
+    ).toContain("openstreetmap");
+    rerender(
+      <LocationMap
+        lat={19.62}
+        lon={-99.32}
+        onLocationChange={() => {}}
+        baseLayer="dark"
+      />,
+    );
+    expect(
+      screen.getByTestId("tile-layer").getAttribute("data-url"),
+    ).toContain("cartocdn");
   });
 
   it("incluye ScaleControl en bottomleft (Gemini diagnóstico: referencia de km)", () => {
@@ -90,9 +100,7 @@ describe("LocationMap (Sprint G1)", () => {
 
   it("tile layer satelital apunta a Esri ArcGIS World Imagery", () => {
     render(<LocationMap lat={19.62} lon={-99.32} onLocationChange={() => {}} />);
-    const tiles = screen.getAllByTestId("tile-layer");
-    const urls = tiles.map((t) => t.getAttribute("data-url"));
-    expect(urls.some((u) => u?.includes("World_Imagery"))).toBe(true);
-    expect(urls.some((u) => u?.includes("openstreetmap"))).toBe(true);
+    const url = screen.getByTestId("tile-layer").getAttribute("data-url");
+    expect(url).toContain("World_Imagery");
   });
 });

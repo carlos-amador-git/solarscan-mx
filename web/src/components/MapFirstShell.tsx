@@ -17,9 +17,11 @@
  * (eliminando duplicación). Por ahora coexisten — la fuente de verdad
  * para el centro del mapa es el de fondo; el form solo refleja coords.
  */
+import { Pencil, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 
+import { BaseLayerSelector } from "@/components/BaseLayerSelector";
 import { MapShellProvider, useMapShell } from "@/components/MapShellContext";
 import { ProgressPill } from "@/components/ProgressPill";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -79,6 +81,7 @@ function BackgroundMap() {
     setFlyTo,
     drawingEnabled,
     setAreaRecommendation,
+    baseLayer,
   } = useMapShell();
   return (
     <LocationMap
@@ -90,6 +93,7 @@ function BackgroundMap() {
       }}
       registerFlyTo={setFlyTo}
       height="fullbleed"
+      baseLayer={baseLayer}
       drawingEnabled={drawingEnabled}
       onPolygonComplete={(area_m2) => {
         // Sprint I3: validar área antes de aplicar recomendación.
@@ -123,19 +127,24 @@ function DrawingToggle() {
   const { drawingEnabled, setDrawingEnabled, areaRecommendation } =
     useMapShell();
   return (
-    <div className="pointer-events-auto inline-flex flex-col items-stretch gap-2 rounded-xl border border-border/40 bg-background/85 p-3 shadow-xl backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+    <div className="pointer-events-auto inline-flex w-full flex-col items-stretch gap-2 rounded-2xl border border-border/40 bg-background/90 p-3 shadow-xl backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
       <button
         type="button"
         onClick={() => setDrawingEnabled(!drawingEnabled)}
         aria-pressed={drawingEnabled}
         className={
-          "rounded-lg px-4 py-2 text-sm font-medium transition-colors " +
+          "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors " +
           (drawingEnabled
             ? "bg-foreground text-background hover:bg-foreground/90"
             : "bg-primary text-primary-foreground hover:bg-primary/90")
         }
       >
-        {drawingEnabled ? "✕ Cancelar dibujo" : "✏️ Dibujar techo"}
+        {drawingEnabled ? (
+          <X className="size-4" aria-hidden />
+        ) : (
+          <Pencil className="size-4" aria-hidden />
+        )}
+        {drawingEnabled ? "Cancelar dibujo" : "Dibujar techo"}
       </button>
       {drawingEnabled && !areaRecommendation && (
         <p className="max-w-[200px] text-xs text-muted-foreground">
@@ -176,16 +185,28 @@ function DrawingToggle() {
 function HeroBanner() {
   const t = useTranslations("header");
   return (
-    <div className="pointer-events-none mb-6 max-w-2xl">
-      <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border bg-background/80 px-3 py-1 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-muted-foreground backdrop-blur">
+    <div className="pointer-events-none mb-4 max-w-2xl">
+      <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-border/50 bg-background/85 px-3 py-1 font-[family-name:var(--font-mono)] text-xs uppercase tracking-widest text-muted-foreground shadow-sm backdrop-blur">
         <span className="size-1.5 rounded-full bg-emerald-500" />
         {t("tag")}
       </div>
-      <h1 className="mt-3 text-4xl font-light tracking-tight text-foreground drop-shadow-sm lg:text-5xl">
+      <h1 className="mt-3 text-3xl font-light tracking-tight text-foreground [text-shadow:0_1px_12px_rgb(255_255_255/0.9),0_1px_2px_rgb(255_255_255/0.8)] lg:text-4xl dark:[text-shadow:0_1px_16px_rgb(0_0_0/0.9)]">
         {t("title")}{" "}
         <span className="font-bold">{t("titleEmphasis")}</span>
       </h1>
     </div>
+  );
+}
+
+/** Selector de capa base flotante conectado al MapShellContext. */
+function MapBaseLayerControl() {
+  const { baseLayer, setBaseLayer } = useMapShell();
+  return (
+    <BaseLayerSelector
+      active={baseLayer}
+      onChange={setBaseLayer}
+      className="pointer-events-auto"
+    />
   );
 }
 
@@ -198,6 +219,14 @@ export function MapFirstShell() {
           <BackgroundMap />
         </div>
 
+        {/* Scrim superior: gradiente protector para legibilidad del nav + hero
+            sobre el satelital brillante. pointer-events-none para no bloquear
+            el mapa. (UX audit 2026-05-31 — P0 legibilidad). */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-0 z-[5] h-64 bg-gradient-to-b from-background/80 via-background/35 to-transparent"
+        />
+
         {/* Sprint I6: FAB CFE bottom-right (capa 15, sobre el mapa pero
             debajo del SiteNav z-20). pointer-events-none en el wrapper
             para no bloquear el mapa; el botón mismo es pointer-events-auto. */}
@@ -205,11 +234,22 @@ export function MapFirstShell() {
           <CFEReceiptFAB />
         </div>
 
+        {/* Controles flotantes del mapa (redesign 2026-05-31, estilo
+            agrorentable): selector de capas + dibujar + brújula. Fixed para
+            flotar sobre el lienzo en todos los breakpoints, sin participar del
+            grid. Wrapper pointer-events-none; cada control re-habilita. */}
+        <div className="pointer-events-none fixed right-3 top-16 z-20 flex w-[176px] flex-col items-end gap-3 lg:right-6 lg:top-20">
+          <MapBaseLayerControl />
+          <DrawingToggle />
+          <div className="hidden lg:block">
+            <MapAzimuthOverlay />
+          </div>
+        </div>
+
         {/* Capa 1: contenido scroll sobre el mapa.
             Sprint H8: pointer-events-none en TODA la capa para que clicks
             sobre el satelital lleguen al mapa de fondo (drawing, click
-            marker, drag). Cada hijo interactivo (nav, form, widgets)
-            re-habilita pointer-events-auto explícito. */}
+            marker, drag). Cada hijo interactivo (nav, form) re-habilita. */}
         <div className="pointer-events-none relative z-10 flex min-h-dvh flex-col">
           {/* Nav transparente con blur */}
           <div className="pointer-events-auto sticky top-0 z-20 border-b border-border/40 bg-background/70 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -218,50 +258,27 @@ export function MapFirstShell() {
             </div>
           </div>
 
-          {/* Grid principal: form izquierda + result derecha sobre map.
-              Sprint H8: pointer-events-none en wrappers para que clicks
-              sobre el satelital LLEGUEN al mapa de fondo. Solo el form
-              panel + widgets interactivos re-habilitan pointer-events-auto. */}
-          <div className="pointer-events-none flex-1 px-4 py-6 lg:px-8 lg:py-10">
-            <div className="pointer-events-none mx-auto grid max-w-7xl gap-6 lg:grid-cols-[minmax(0,440px)_1fr]">
-              {/* Panel izquierdo: hero + progress pill + form */}
-              <div className="pointer-events-auto flex flex-col gap-4">
-                <HeroBanner />
-                {/* Sprint I2: progreso visual antes del form. */}
-                <div className="-mt-2 flex">
-                  <ProgressPill />
-                </div>
-                <div className="rounded-xl border border-border/60 bg-background/85 shadow-xl backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
-                  <div className="p-4 lg:p-6">
-                    <EstimatorForm />
-                  </div>
-                </div>
-                {/* TrustCard al final, también con glass */}
-                <div className="rounded-xl border border-emerald-200/60 bg-emerald-50/70 backdrop-blur supports-[backdrop-filter]:bg-emerald-50/55">
-                  <TrustCard />
-                </div>
-                {/* Sprint N: Footer con links secundarios en el panel. */}
-                <SiteFooter />
+          {/* Panel único izquierdo flotante (full-canvas a la derecha).
+              Una sola columna ≤440px con el wizard; controles del mapa
+              viven en la capa fixed de arriba. */}
+          <div className="pointer-events-none flex-1 px-4 py-5 lg:px-8 lg:py-8">
+            <div className="pointer-events-auto flex w-full max-w-[440px] flex-col gap-4">
+              <HeroBanner />
+              {/* Sprint I2: progreso visual antes del form. */}
+              <div className="-mt-1 flex">
+                <ProgressPill />
               </div>
-
-              {/* Panel derecho: drawing toggle (H8) + brújula (H2) +
-                  placeholder resultado (H4 → reemplazado por result real).
-                  Sprint H8: pointer-events-none en wrappers para que clicks
-                  sobre el satelital LLEGUEN al mapa. Solo los widgets
-                  interactivos (DrawingToggle, etc.) tienen pointer-events-auto. */}
-              <div className="pointer-events-none hidden flex-col gap-4 lg:flex">
-                <div className="pointer-events-none sticky top-24 flex flex-col items-end gap-4">
-                  <DrawingToggle />
-                  <MapAzimuthOverlay />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none w-full rounded-xl border border-dashed border-border/50 bg-background/40 p-8 text-center text-sm text-muted-foreground backdrop-blur"
-                  >
-                    El resultado aparecerá aquí tras estimar. Mientras tanto,
-                    el mapa de fondo te ayuda a ubicar tu techo con precisión.
-                  </div>
+              <div className="rounded-2xl border border-border/50 bg-background/95 shadow-2xl backdrop-blur-md supports-[backdrop-filter]:bg-background/90">
+                <div className="p-4 lg:p-6">
+                  <EstimatorForm />
                 </div>
               </div>
+              {/* TrustCard al final, también con glass */}
+              <div className="rounded-2xl border border-emerald-200/60 bg-emerald-50/80 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-emerald-50/65">
+                <TrustCard />
+              </div>
+              {/* Sprint N: Footer con links secundarios en el panel. */}
+              <SiteFooter />
             </div>
           </div>
         </div>

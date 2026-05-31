@@ -90,9 +90,22 @@ ALLOWED_ORIGINS = [
     for o in os.getenv("SOLARSCAN_ALLOWED_ORIGINS", _default_origins).split(",")
     if o.strip()
 ]
+# Regex opcional para orígenes dinámicos (preview deployments de Vercel, cuyo
+# subdominio cambia por deploy: solarscan-<hash>-<team>.vercel.app). Default
+# permite los previews del proyecto sin tener que listar cada hash. Override
+# vía SOLARSCAN_ALLOWED_ORIGIN_REGEX. Caveat #6 (UX audit 2026-05-31).
+# Anclas ^...$ OBLIGATORIAS: Starlette valida con re.match (ancla inicio pero
+# NO fin), así que sin `$` un origen tipo
+# `https://solarscan-x-marxs-projects-y.vercel.app.evil.com` haría bypass de
+# CORS (suffix injection). Detectado en peer review Gemini 2026-05-31.
+ALLOWED_ORIGIN_REGEX = os.getenv(
+    "SOLARSCAN_ALLOWED_ORIGIN_REGEX",
+    r"^https://solarscan-[a-z0-9-]+-marxs-projects-[a-z0-9]+\.vercel\.app$",
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )

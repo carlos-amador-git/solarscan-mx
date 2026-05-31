@@ -5,6 +5,20 @@ Solo entran aquí decisiones que impactan más de un módulo o que cierran un de
 
 ---
 
+## 2026-05-31 · Sync de docs `.context/` con Sprint M + N (corrección de drift)
+
+**Contexto:** Una recuperación de contexto (`/context`) reportó como "próximos pasos" el backlog P1.2/P1.4/P2.1, que en realidad **ya estaba cerrado por Sprint M** (`31e3f9f`, 2026-05-21). Causa raíz: `STATUS.md` y `PLAN-current.md` quedaron congelados en el cierre de Sprint L (2026-05-20) y no se actualizaron tras Sprint M ni Sprint N (`2089965`).
+
+**Decisión:** Reescribir `STATUS.md` y `PLAN-current.md` para reflejar el estado real verificado contra código y commits, no contra docs. Reescribir el blocker PV (era de 2026-04-27, pre-Sprints F–N) como **ATENUADO** en vez de ACTIVO, documentando que el bias de Tijuana fue refutado y que la API ya corre modo dual de motores.
+
+**Pendientes reales confirmados por inspección de código:**
+- `pvgis_server.py` NO devuelve `monthly_kwh` (grep vacío) → comparativa mensual entre motores aún imposible.
+- Backlog P1/P2 cerrado: `MisCalculosPage.tsx` usa Dialogs shadcn, `persistence.ts` es Storage v2, `/comparar` tiene banner de IDs inválidos.
+
+**Regla reforzada:** al cerrar un sprint, actualizar `STATUS.md`/`PLAN-current.md` en el **mismo commit** (Protocolo de Contexto v5). El mensaje de Sprint M ya advertía "STATUS.md ya documentaba estos 3 items; se actualizará en commit posterior si necesario" — ese commit nunca llegó. No diferir la actualización de contexto.
+
+---
+
 ## 2026-05-20 · Sprint L2.5 — Fix P0 cross-audit (alcance ampliado vs mínimo P0)
 
 **Contexto:** Cross-audit Gemini I+J+K (2026-05-19, `.context/CROSS-AUDIT-I-J-K-2026-05-19.md`) emitió veredicto NO-GO con 3 P0 (heurística MXN→kWh ficticia, localStorage PII sin TTL, voz sin consent expreso). Playwright L4 reportaba 3/3 golden paths verdes — el código funcionaba, pero NO era defendible técnica/legalmente ante BID.

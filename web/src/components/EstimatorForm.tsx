@@ -79,6 +79,11 @@ export function EstimatorForm() {
   // lat/lon/azimuth con el contexto compartido para que el mapa fullbleed
   // refleje el estado del form (fly-to cinematográfico, flecha azimut).
   const mapShell = useOptionalMapShell();
+  // Redesign 2026-05-31: dentro del shell map-first el form vive en un panel
+  // flotante angosto (≤440px). El layout 2-col (form|preview) se ve apretado
+  // ahí; usamos una sola columna (form → resultado debajo). Fuera del shell
+  // (no usado hoy, pero seguro) mantenemos el grid 2-col original.
+  const inPanel = !!mapShell;
   const [lat, setLat] = useState(mapShell?.lat ?? "19.62");
   const [lon, setLon] = useState(mapShell?.lon ?? "-99.32");
   const [capacity, setCapacity] = useState("5");
@@ -275,7 +280,11 @@ export function EstimatorForm() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
+    <div
+      className={
+        inPanel ? "flex flex-col gap-6" : "grid gap-8 lg:grid-cols-2"
+      }
+    >
       <Card className="border-none shadow-lg">
         <CardHeader>
           <CardTitle className="text-2xl font-light tracking-tight">

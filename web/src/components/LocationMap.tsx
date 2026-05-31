@@ -29,7 +29,6 @@
 import "leaflet/dist/leaflet.css";
 import dynamic from "next/dynamic";
 import {
-  LayersControl,
   MapContainer,
   Marker,
   ScaleControl,
@@ -38,7 +37,9 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import L from "leaflet";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+
+import { BASE_LAYERS, type BaseLayerId } from "@/components/BaseLayerSelector";
 
 // DrawLayer importa leaflet-draw (~35 kB) — lazy, solo cuando draw=true.
 const DrawLayer = dynamic(() => import("./DrawLayer"), { ssr: false });
@@ -78,6 +79,9 @@ type Props = {
   registerFlyTo?: (fn: (lat: number, lon: number, zoom?: number) => void) => void;
   /** Sprint H1: altura del contenedor. Default 320px, "fullbleed" usa 100%. */
   height?: number | "fullbleed";
+  /** Redesign 2026-05-31: capa base activa (controlada desde el shell).
+   *  Default satélite — el usuario necesita ver su techo. */
+  baseLayer?: BaseLayerId;
 };
 
 function ClickHandler({
@@ -123,10 +127,11 @@ export default function LocationMap({
   onPolygonClear,
   registerFlyTo,
   height = 320,
+  baseLayer = "satellite",
 }: Props) {
-  // Default satelital: el usuario necesita ver su techo, no calles abstractas.
-  // El toggle de capas está en la esquina superior derecha (LayersControl).
-  const [defaultLayer] = useState<"satellite" | "streets">("satellite");
+  // Capa base controlada desde el shell (BaseLayerSelector flotante).
+  const layer =
+    BASE_LAYERS.find((l) => l.id === baseLayer) ?? BASE_LAYERS[0];
 
   const containerStyle: React.CSSProperties =
     height === "fullbleed"
@@ -150,28 +155,12 @@ export default function LocationMap({
         style={{ height: "100%", width: "100%" }}
         scrollWheelZoom={true}
       >
-        <LayersControl position="topright">
-          <LayersControl.BaseLayer
-            checked={defaultLayer === "satellite"}
-            name="Satélite"
-          >
-            <TileLayer
-              attribution='Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
-              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-              maxZoom={19}
-            />
-          </LayersControl.BaseLayer>
-          <LayersControl.BaseLayer
-            checked={defaultLayer === "streets"}
-            name="Calles"
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              maxZoom={19}
-            />
-          </LayersControl.BaseLayer>
-        </LayersControl>
+        <TileLayer
+          key={layer.id}
+          attribution={layer.attribution}
+          url={layer.url}
+          maxZoom={layer.maxZoom}
+        />
         <ScaleControl position="bottomleft" imperial={false} />
         <MarkerWithRefresh key={`${lat}-${lon}`} lat={lat} lon={lon} />
         <ClickHandler onLocationChange={onLocationChange} />

@@ -218,7 +218,10 @@ export function MisCalculosPage() {
           <Card className="border-dashed bg-muted/30">
             <CardContent className="flex min-h-[20rem] flex-col items-center justify-center gap-4 pt-6 text-center text-sm text-muted-foreground">
               <p>{t("empty")}</p>
-              <Button render={<Link href="/" prefetch={false} />}>
+              <Button
+                render={<Link href="/" prefetch={false} />}
+                nativeButton={false}
+              >
                 {t("emptyCta")}
               </Button>
             </CardContent>
@@ -240,7 +243,7 @@ export function MisCalculosPage() {
             </div>
 
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {calcs.map((calc) => {
+              {calcs.map((calc, i) => {
                 const isSelected = selected.has(calc.id);
                 const disabledSelect =
                   !isSelected && selected.size >= MAX_COMPARE;
@@ -249,13 +252,20 @@ export function MisCalculosPage() {
                   calc.output?.payback?.payback_years_high ?? null;
                 const created = dateFmt.format(new Date(calc.createdAt));
                 return (
-                  <li key={calc.id}>
+                  <li
+                    key={calc.id}
+                    className="animate-in fade-in slide-in-from-bottom-2 duration-300"
+                    style={{
+                      animationDelay: `${Math.min(i, 12) * 40}ms`,
+                      animationFillMode: "backwards",
+                    }}
+                  >
                     <Card
                       className={
-                        "h-full transition-shadow " +
+                        "h-full transition-all duration-200 " +
                         (isSelected
                           ? "border-amber-400 shadow-md ring-2 ring-amber-200"
-                          : "border")
+                          : "border hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg focus-within:ring-2 focus-within:ring-primary/40")
                       }
                     >
                       <CardHeader className="pb-3">

@@ -328,7 +328,7 @@
     "pageTitle": "Comparar cálculos",
     "pageDescription": "Vista lado a lado de 2 o 3 cálculos guardados. Te ayuda a decidir entre escenarios.",
     "empty": "Selecciona 2 o 3 cálculos desde Mis cálculos para compararlos aquí.",
-    "back": "← Volver a Mis cálculos",
+    "back": "Volver a Mis cálculos",
     "winner": "Mejor en esta métrica",
     "rows": {
       "name": "Nombre",
