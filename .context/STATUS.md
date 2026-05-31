@@ -1,11 +1,20 @@
 # STATUS — solarscan-mx
-**Última actualización:** 2026-05-31 (sync docs con Sprint M + N) | **Fase:** LIVE en producción end-to-end
+**Última actualización:** 2026-05-31 (rediseño UX map-first mergeado) | **Fase:** LIVE en producción end-to-end
 **Audit full vigente:** `.context/AUDIT-FULL-2026-05-23.md` · score **92/100 (GO)** (vs 79/100 del 2026-05-16)
 **Plan vivo:** `.context/PLAN-current.md`
 **Deploy:** `.context/DEPLOY.md`
 
 ## Estado en una línea
-Producción estable. Sprint L (cross-audit + monthly_kwh real + deploy), Sprint M (cierre backlog P1/P2) y Sprint N (refinamiento diseño B2C) en main. Backlog explícito post-L **cerrado completo**. Audit full v2 = 92/100 GO.
+Producción estable. Sprints L/M/N + **rediseño UX map-first** (PR #1, squash `516bf6f`) en main. Audit full v2 = 92/100 GO.
+
+## Rediseño UX/UI map-first (2026-05-31, PR #1)
+Review por sección con `/gemini` (`.context/ux-audit-2026-05-31/`) + peer review del PR (Gemini detectó y se corrigió un CORS suffix-injection). Caveats #1–#6 cerrados:
+- **Home:** `BaseLayerSelector` flotante 4 basemaps (ref. agrorentable), scrim, columna única, controles flotantes. `EstimatorForm` 1-col en panel.
+- **/evaluacion** scorecards · **/comparar** empty state + a11y · **/mis-calculos** micro-interacciones · **/api** CopyButton.
+- **Backend:** CORS `allow_origin_regex` (anclado `^...$`) para previews Vercel.
+- Tests: pytest 512 (+4 CORS) · vitest 193 · tsc/eslint limpios.
+- **Pendiente #6:** el CORS aplica en prod cuando se **redespliegue el HF Space** (diferido al merge, decisión Gemini+Claude — no impactar prod por preview).
+- **Pendiente #7:** test `missingIds` flakea en dev (no regresión; ver `PLAN-CAVEATS.md`).
 
 ## Producción (LIVE)
 - Frontend: https://solarscan-mx.vercel.app — 5/5 rutas 200
