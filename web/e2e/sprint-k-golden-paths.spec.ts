@@ -326,8 +326,13 @@ test("M1: /comparar?ids=<inexistentes> muestra banner missingIds", async ({
   await expect(banner).toContainText("2");
 
   // 6. CTA del banner navega a /mis-calculos.
-  const cta = banner.getByRole("link", { name: /Volver a Mis cálculos/i });
+  //    Es un <a href="/mis-calculos"> pero el Button de Base UI le pone
+  //    role="button" (no "link"), así que NO usamos getByRole("link") — eso
+  //    causaba el flaky histórico (el rol esperado nunca coincidía). Lo
+  //    localizamos por el <a> con su href real y verificamos el texto.
+  const cta = banner.locator('a[href="/mis-calculos"]');
   await expect(cta).toBeVisible();
+  await expect(cta).toHaveText(/Volver a Mis cálculos/i);
 });
 
 // ---------------------------------------------------------------------------
