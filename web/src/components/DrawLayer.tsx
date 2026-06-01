@@ -112,9 +112,13 @@ export default function DrawLayer({ onPolygonComplete, onPolygonClear }: Props) 
       // Sprint H8: auto-start polygon mode al montar. Antes el usuario
       // tenía que hacer 2 clicks (botón → icono toolbar). Con auto-start,
       // un solo click activa el dibujo directo.
+      // Guardamos la ref del handler para disable()-arlo al cancelar: si queda
+      // enabled, los vértices a medio dibujar quedan pegados al mapa (bug
+      // 2026-06-01 "cancelar no cancela").
+      let polyHandler: { enable: () => void; disable: () => void } | null = null;
       try {
-        const polyHandler = new (L as unknown as {
-          Draw: { Polygon: new (map: unknown, opts: unknown) => { enable: () => void } };
+        polyHandler = new (L as unknown as {
+          Draw: { Polygon: new (map: unknown, opts: unknown) => { enable: () => void; disable: () => void } };
         }).Draw.Polygon(map, {
           showArea: false,
           allowIntersection: false,
@@ -126,8 +130,20 @@ export default function DrawLayer({ onPolygonComplete, onPolygonClear }: Props) 
       }
 
       cleanup = () => {
+        // 1. Desactivar el handler en curso (borra vértices a medias).
+        try {
+          polyHandler?.disable();
+        } catch {
+          /* no-op */
+        }
         (map as unknown as { off: (ev: string, h: unknown) => void }).off(CREATED, onCreated as unknown);
         (map as unknown as { off: (ev: string, h: unknown) => void }).off(DELETED, onDeleted as unknown);
+        // 2. Vaciar el FeatureGroup (borra el polígono ya completado).
+        try {
+          (drawnItems as unknown as { clearLayers: () => void }).clearLayers();
+        } catch {
+          /* no-op */
+        }
         (map as unknown as { removeControl: (c: unknown) => void }).removeControl(drawControl);
         (map as unknown as { removeLayer: (l: unknown) => void }).removeLayer(drawnItems);
       };

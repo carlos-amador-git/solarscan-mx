@@ -112,7 +112,7 @@ function FlyToRegistrar({
   useEffect(() => {
     if (!register) return;
     register((lat: number, lon: number, zoom?: number) => {
-      map.flyTo([lat, lon], zoom ?? 18, { animate: true, duration: 1.4 });
+      map.flyTo([lat, lon], zoom ?? 20, { animate: true, duration: 1.4 });
     });
   }, [map, register]);
   return null;
@@ -149,7 +149,7 @@ export default function LocationMap({
         center={[lat, lon]}
         zoom={13}
         minZoom={5}
-        maxZoom={19}
+        maxZoom={21}
         maxBounds={MEXICO_BOUNDS}
         maxBoundsViscosity={1.0}
         style={{ height: "100%", width: "100%" }}
@@ -159,7 +159,11 @@ export default function LocationMap({
           key={layer.id}
           attribution={layer.attribution}
           url={layer.url}
-          maxZoom={layer.maxZoom}
+          // maxNativeZoom = último zoom con tiles reales del proveedor;
+          // maxZoom=21 deja que Leaflet haga overzoom (escala el tile) para
+          // acercarse más al techo aunque el proveedor no tenga z20/21.
+          maxNativeZoom={layer.maxZoom}
+          maxZoom={21}
         />
         <ScaleControl position="bottomleft" imperial={false} />
         <MarkerWithRefresh key={`${lat}-${lon}`} lat={lat} lon={lon} />

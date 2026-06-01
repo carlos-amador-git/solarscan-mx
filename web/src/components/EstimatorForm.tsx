@@ -350,17 +350,17 @@ export function EstimatorForm() {
                   setLat(la);
                   setLon(lo);
                   setLocationTouched(true);
-                  // Sprint H2 + zoom-al-techo (2026-05-31): puntos precisos
-                  // (localidad, municipio exacto, geolocalización) vuelan a
-                  // zoom 19 (nivel techo, max permitido). Solo el fallback a
-                  // nivel estado se queda lejos (12) para ver la zona.
+                  // Sprint H2 + zoom-al-techo: puntos precisos (localidad,
+                  // municipio exacto, geolocalización) vuelan a zoom 20 (nivel
+                  // techo vía overzoom; maxZoom=21). Solo el fallback a nivel
+                  // estado se queda lejos (12) para ver la zona.
                   if (mapShell) {
                     mapShell.setLat(la);
                     mapShell.setLon(lo);
                     const imprecise =
                       r.centroid_source === "state" ||
                       r.centroid_source === "state_fallback";
-                    const targetZoom = imprecise ? 12 : 19;
+                    const targetZoom = imprecise ? 12 : 20;
                     mapShell.flyTo?.(r.lat, r.lon, targetZoom);
                   }
                 }}

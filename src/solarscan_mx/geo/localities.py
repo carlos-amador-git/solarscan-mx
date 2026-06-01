@@ -196,6 +196,27 @@ def _load_localities() -> list[Locality]:
 
 
 @lru_cache(maxsize=1)
+def _localities_index() -> list[tuple[str, Locality]]:
+    """(loc_name normalizado, Locality) precomputado UNA vez.
+
+    Sin esto, `search` normalizaría las 296k localidades en CADA request
+    (~14s para queries comunes). Precomputar el normalizado baja eso a ms.
+    """
+    return [(_normalize(loc.loc_name), loc) for loc in _load_localities()]
+
+
+@lru_cache(maxsize=1)
+def _municipios_index() -> list[tuple[str, bool, Municipality]]:
+    """(nombre normalizado, es_estado, Municipality) precomputado una vez."""
+    out: list[tuple[str, bool, Municipality]] = []
+    for m in _load():
+        is_state_row = m.inegi_mun_key == "000"
+        name_norm = _normalize(m.state_name if is_state_row else m.mun_name)
+        out.append((name_norm, is_state_row, m))
+    return out
+
+
+@lru_cache(maxsize=1)
 def list_states() -> list[State]:
     """Devuelve las 32 entidades federativas con su centroide capital."""
     out: list[State] = []
@@ -241,80 +262,72 @@ def _centroid_priority(m: Municipality) -> int:
     return {"municipal": 0, "state": 1, "state_fallback": 2}.get(m.centroid_source, 3)
 
 
-def search(query: str, limit: int = 10) -> list[Municipality | Locality]:
-    """Búsqueda fuzzy por nombre de estado, municipio o localidad.
+# Scoring unificado portado de agrorentable-geosuite
+# (frontend/src/services/localidadMatcher.ts): exact > starts-with > contains,
+# con la población como desempate (las localidades/municipios grandes primero).
+# Bandas separadas para que ningún tipo entierre a otro por población.
+_SCORE_EXACT = 3000
+_SCORE_PREFIX = 2000
+_SCORE_CONTAINS = 1000
 
-    Ranking (mayor a menor relevancia):
-      1. Alias popular exacto (Cancún → Benito Juárez QR, etc).
-      2. Prefix match en municipio (municipal > state > state_fallback).
-      3. Prefix match en localidad, por población desc (las grandes primero).
-      4. Substring match en municipio.
-      5. Substring match en localidad, por población desc.
-      6. Substring match en estado (sólo state-level rows).
 
-    Municipios antes que localidades a igual tipo de match: el usuario que
-    escribe "Mérida" suele querer el municipio; las localidades homónimas
-    quedan debajo pero accesibles.
+def _match_score(name_norm: str, q: str) -> int:
+    """-1 si no matchea; si no, banda (exact/prefix/contains)."""
+    if name_norm == q:
+        return _SCORE_EXACT
+    if name_norm.startswith(q):
+        return _SCORE_PREFIX
+    if q in name_norm:
+        return _SCORE_CONTAINS
+    return -1
+
+
+def search(query: str, limit: int = 15) -> list[Municipality | Locality]:
+    """Búsqueda por nombre de estado, municipio o localidad.
+
+    Portado del matcher de agrorentable: escanea SIEMPRE municipios Y
+    localidades (no corta localidades cuando los municipios llenan el cupo) y
+    rankea con un score unificado: exact > prefix > contains, desempatando por
+    población. Municipios reciben un pequeño bonus a igual banda (quien escribe
+    "Mérida" suele querer el municipio), pero las localidades nunca se omiten.
+
+    `limit` default 15 (igual que agro), antes 10.
     """
     q = _normalize(query)
     if not q or len(q) < 2:
         return []
 
-    rows = _load()
-    alias_hits: list[Municipality] = []
-    prefix_hits: list[Municipality] = []
-    substring_hits: list[Municipality] = []
-    state_hits: list[Municipality] = []
+    scored: list[tuple[int, int, str, Municipality | Locality]] = []
 
-    # 1. Alias exacto: si la query matches un alias, devolver ese municipio primero.
-    if q in POPULAR_ALIASES:
-        sk, target_name = POPULAR_ALIASES[q]
-        for m in rows:
-            if m.inegi_state_key == sk and m.mun_name == target_name:
-                alias_hits.append(m)
-                break
+    # 1. Alias popular (Cancún → Benito Juárez QR, etc): el municipio destino
+    #    no contiene el texto buscado, así que lo inyectamos con score máximo
+    #    para que aparezca arriba aunque exista una localidad homónima.
+    alias_target: tuple[str, str] | None = POPULAR_ALIASES.get(q)
 
-    for m in rows:
-        mun_n = _normalize(m.mun_name)
-        state_n = _normalize(m.state_name)
-        # Skip si ya está en alias_hits
-        if alias_hits and m == alias_hits[0]:
+    # 2. Municipios + estados (índice precomputado, ~2148 filas).
+    for name_norm, _is_state, m in _municipios_index():
+        is_alias = bool(
+            alias_target
+            and m.inegi_state_key == alias_target[0]
+            and m.mun_name == alias_target[1]
+        )
+        score = _match_score(name_norm, q)
+        if score < 0 and not is_alias:
             continue
-        if mun_n.startswith(q):
-            prefix_hits.append(m)
-        elif q in mun_n:
-            substring_hits.append(m)
-        elif q in state_n and m.inegi_mun_key == "000":
-            state_hits.append(m)
+        if is_alias:
+            score = _SCORE_EXACT + 10_000  # alias gana a todo
+        # Bonus municipio sobre localidad a igual banda; penaliza centroide pobre.
+        bonus = 100 - _centroid_priority(m) * 10
+        scored.append((score + bonus, 0, m.full_name, m))
 
-    # Ranking: dentro de prefix/substring, ordenar por calidad de centroide
-    # y luego alfabético.
-    prefix_hits.sort(key=lambda m: (_centroid_priority(m), m.mun_name))
-    substring_hits.sort(key=lambda m: (_centroid_priority(m), m.mun_name))
-    state_hits.sort(key=lambda m: m.state_name)
+    # 3. Localidades (índice precomputado de 296k) — SIEMPRE escaneadas,
+    #    desempate por población. Sin precompute esto tardaba ~14s/request.
+    for loc_norm, loc in _localities_index():
+        score = _match_score(loc_norm, q)
+        if score < 0:
+            continue
+        scored.append((score, loc.pop, loc.full_name, loc))
 
-    # Localidades: solo escaneamos si los municipios no llenaron el limit, o
-    # para enriquecer. Recolectamos prefix/substring por separado y ordenamos
-    # por población (las localidades grandes son las más probables).
-    loc_prefix: list[Locality] = []
-    loc_substring: list[Locality] = []
-    municipal_result = alias_hits + prefix_hits + substring_hits + state_hits
-    if len(municipal_result) < limit:
-        for loc in _load_localities():
-            loc_n = _normalize(loc.loc_name)
-            if loc_n.startswith(q):
-                loc_prefix.append(loc)
-            elif q in loc_n:
-                loc_substring.append(loc)
-        loc_prefix.sort(key=lambda x: (-x.pop, x.loc_name))
-        loc_substring.sort(key=lambda x: (-x.pop, x.loc_name))
-
-    result: list[Municipality | Locality] = [
-        *alias_hits,
-        *prefix_hits,
-        *loc_prefix,
-        *substring_hits,
-        *loc_substring,
-        *state_hits,
-    ]
-    return result[:limit]
+    # Orden: score desc, luego población desc, luego alfabético.
+    scored.sort(key=lambda t: (-t[0], -t[1], t[2]))
+    return [item for _, _, _, item in scored[:limit]]

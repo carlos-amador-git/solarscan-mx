@@ -78,6 +78,24 @@ app = FastAPI(
     description="Estimador de potencial solar para techos en México",
 )
 
+
+@app.on_event("startup")
+def _warm_geo_indices() -> None:
+    """Precalienta los índices de búsqueda geo (296k localidades) al arrancar.
+
+    Sin esto, el PRIMER `/v1/geo/search` paga ~10s construyendo el índice
+    normalizado en caliente. Precargarlo aquí lo mueve al boot del Space (que
+    de todos modos tarda por el build), así el primer usuario ve respuestas
+    de ms. Si falla (CSV ausente), no rompe el arranque.
+    """
+    try:
+        from ..geo.localities import _localities_index, _municipios_index
+
+        _municipios_index()
+        _localities_index()
+    except Exception:  # noqa: BLE001 — best-effort warmup
+        pass
+
 # Rate limiting (slowapi). Ver `api/limits.py` para configuración.
 limiter = build_limiter()
 app.state.limiter = limiter
