@@ -16,10 +16,13 @@
  *   4. Indicador visual de "state_fallback" (municipio con centroide
  *      heredado del estado → el usuario debe refinar con click).
  */
+import { LoaderCircle, LocateFixed } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { type GeoSearchResult, geoSearch } from "@/lib/api";
+import { useGeolocation } from "@/hooks/useGeolocation";
+import { validateLatLon } from "@/lib/validation";
 
 type Props = {
   onSelect: (result: GeoSearchResult) => void;
@@ -35,6 +38,35 @@ export function LocationSearch({ onSelect, placeholder, ariaLabel, id }: Props) 
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  // Geolocalización del navegador (portado de agrorentable). Complementa la
+  // búsqueda por estado/municipio/localidad: detecta dónde está el usuario.
+  // En éxito (dentro de México) reusa el wiring existente vía onSelect.
+  const geo = useGeolocation();
+  const [geoMsg, setGeoMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (geo.latitude == null || geo.longitude == null) return;
+    const lat = geo.latitude;
+    const lon = geo.longitude;
+    if (!validateLatLon(lat, lon)) {
+      setGeoMsg("Tu ubicación está fuera de México continental.");
+      return;
+    }
+    setGeoMsg(null);
+    setQuery("Mi ubicación");
+    onSelect({
+      full_name: "Mi ubicación",
+      lat,
+      lon,
+      state_key: "",
+      state_name: "",
+      mun_key: "",
+      mun_name: "",
+      centroid_source: "geolocation",
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [geo.latitude, geo.longitude]);
 
   useEffect(() => {
     if (query.trim().length < 2) {
@@ -85,6 +117,36 @@ export function LocationSearch({ onSelect, placeholder, ariaLabel, id }: Props) 
         aria-controls="location-search-listbox"
         aria-expanded={open}
       />
+
+      {/* Geolocalización: complementa la búsqueda por nombre. */}
+      <div className="mt-2 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setGeoMsg(null);
+            geo.requestLocation();
+          }}
+          disabled={geo.loading}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-background/80 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-muted disabled:opacity-60"
+        >
+          {geo.loading ? (
+            <LoaderCircle aria-hidden className="size-3.5 animate-spin" />
+          ) : (
+            <LocateFixed aria-hidden className="size-3.5 text-primary" />
+          )}
+          {geo.loading ? "Localizando…" : "Usar mi ubicación"}
+        </button>
+      </div>
+      {(geo.error || geoMsg) && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="mt-1.5 text-xs text-destructive"
+        >
+          {geoMsg ?? geo.error}
+        </p>
+      )}
+
       {open && results.length > 0 && (
         <ul
           id="location-search-listbox"

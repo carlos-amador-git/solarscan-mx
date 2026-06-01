@@ -350,13 +350,17 @@ export function EstimatorForm() {
                   setLat(la);
                   setLon(lo);
                   setLocationTouched(true);
-                  // Sprint H2: sincronizar con el shell + fly-to cinematográfico.
-                  // El zoom 17 acerca al techo sin sobrepasar el max=19.
-                  // state_fallback queda en 13 para que el usuario vea la zona.
+                  // Sprint H2 + zoom-al-techo (2026-05-31): puntos precisos
+                  // (localidad, municipio exacto, geolocalización) vuelan a
+                  // zoom 19 (nivel techo, max permitido). Solo el fallback a
+                  // nivel estado se queda lejos (12) para ver la zona.
                   if (mapShell) {
                     mapShell.setLat(la);
                     mapShell.setLon(lo);
-                    const targetZoom = r.centroid_source === "municipal" ? 17 : 13;
+                    const imprecise =
+                      r.centroid_source === "state" ||
+                      r.centroid_source === "state_fallback";
+                    const targetZoom = imprecise ? 12 : 19;
                     mapShell.flyTo?.(r.lat, r.lon, targetZoom);
                   }
                 }}

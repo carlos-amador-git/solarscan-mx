@@ -231,7 +231,15 @@ export type GeoSearchResult = {
   full_name: string;
   lat: number;
   lon: number;
-  centroid_source: "municipal" | "state_fallback" | "state";
+  /** Localidad (INEGI) cuando el resultado es a nivel localidad. */
+  loc_key?: string;
+  loc_name?: string;
+  centroid_source:
+    | "locality"
+    | "municipal"
+    | "state_fallback"
+    | "state"
+    | "geolocation";
 };
 
 export async function geoSearch(
