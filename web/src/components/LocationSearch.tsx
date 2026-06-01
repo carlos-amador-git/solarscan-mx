@@ -154,10 +154,14 @@ export function LocationSearch({ onSelect, placeholder, ariaLabel, id }: Props) 
           className="absolute z-50 mt-1 max-h-72 w-full overflow-auto rounded-md border bg-background shadow-lg"
         >
           {results.map((r) => {
-            const fallback = r.centroid_source !== "municipal" && r.mun_key !== "000";
+            // Solo el centroide a nivel estado es impreciso. Municipio y
+            // localidad ubican bien; localidad es el punto más exacto.
+            const fallback =
+              r.centroid_source === "state" ||
+              r.centroid_source === "state_fallback";
             return (
               <li
-                key={`${r.state_key}-${r.mun_key}`}
+                key={`${r.state_key}-${r.mun_key}-${r.loc_key ?? ""}`}
                 role="option"
                 aria-selected={false}
                 onMouseDown={() => handleSelect(r)}

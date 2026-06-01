@@ -52,3 +52,7 @@ solarscan-with-map.png
 web/result-*.png
 web/solarscan-with-map.png
 gemini-client-error-*.json
+
+# Localidades: JSON crudos intermedios (regenerables desde agrorentable
+# vía scripts/build_localidades_2024.py). El CSV derivado SÍ se versiona.
+data/geo-localidades/

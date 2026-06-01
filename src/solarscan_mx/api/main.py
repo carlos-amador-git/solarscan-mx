@@ -264,6 +264,8 @@ def geo_search(q: str, limit: int = 10) -> dict[str, list[dict]]:
                 "lat": r.lat,
                 "lon": r.lon,
                 "centroid_source": r.centroid_source,
+                "loc_key": getattr(r, "loc_key", ""),
+                "loc_name": getattr(r, "loc_name", ""),
             }
             for r in results
         ],

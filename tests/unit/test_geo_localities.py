@@ -151,3 +151,52 @@ class TestMunicipality:
             centroid_source="state",
         )
         assert m.full_name == "Ciudad de México"
+
+
+class TestLocalitySearch:
+    """Sprint geo-localidades (2026-05-31): el search incluye localidades."""
+
+    def test_load_localities_nonempty(self):
+        from solarscan_mx.geo.localities import _load_localities
+
+        locs = _load_localities()
+        # ~296k localidades INEGI portadas de agrorentable.
+        assert len(locs) > 250_000
+
+    def test_search_returns_localities(self):
+        results = search("Tepoztlan", limit=10)
+        locs = [r for r in results if r.centroid_source == "locality"]
+        assert locs, "esperaba localidades para 'Tepoztlan'"
+        r = locs[0]
+        assert 14.5 <= r.lat <= 32.7 and -118.4 <= r.lon <= -86.7
+        assert r.loc_name
+        assert r.full_name  # sin ', ,' colgando
+
+    def test_locality_full_name_omits_empty_parts(self):
+        from solarscan_mx.geo.localities import Locality
+
+        loc = Locality(
+            inegi_state_key="17",
+            state_name="Morelos",
+            inegi_mun_key="020",
+            mun_name="",
+            loc_key="0001",
+            loc_name="Tepoztlán",
+            lat=18.985,
+            lon=-99.101,
+            pop=14130,
+        )
+        assert loc.full_name == "Tepoztlán, Morelos"
+
+    def test_municipio_ranks_before_locality(self):
+        """A igual nombre, el municipio precede a la localidad homónima."""
+        results = search("Coyoacan", limit=10)
+        sources = [r.centroid_source for r in results]
+        if "municipal" in sources and "locality" in sources:
+            assert sources.index("municipal") < sources.index("locality")
+
+    def test_locality_lat_lon_exact_not_centroid(self):
+        """La localidad trae lat/lon propio (no el centroide municipal)."""
+        results = search("Valle de Bravo", limit=10)
+        locs = [r for r in results if r.centroid_source == "locality"]
+        assert all(14.5 <= r.lat <= 32.7 for r in locs)

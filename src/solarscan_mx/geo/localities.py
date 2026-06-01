@@ -25,15 +25,14 @@ from functools import lru_cache
 from pathlib import Path
 
 
-def _find_csv() -> Path:
-    """Localiza el CSV en distintos layouts de instalación.
+def _find_data_file(name: str) -> Path:
+    """Localiza un archivo de datos en distintos layouts de instalación.
 
     - Desarrollo: `parents[3] / data/` resuelve a la raíz del repo.
     - Docker producción: `pip install .` pone el paquete en site-packages
       y `__file__` queda lejos del data/. Fallback a /app/data y a
       `SOLARSCAN_DATA_DIR` env var.
     """
-    name = "inegi_municipios_2024.csv"
     candidates: list[Path] = [
         Path(__file__).resolve().parents[3] / "data" / name,
         Path("/app/data") / name,
@@ -49,7 +48,8 @@ def _find_csv() -> Path:
     return candidates[0]
 
 
-_CSV_PATH = _find_csv()
+_CSV_PATH = _find_data_file("inegi_municipios_2024.csv")
+_LOCALIDADES_CSV = _find_data_file("localidades_inegi_2024.csv")
 
 
 @dataclass(frozen=True)
@@ -82,6 +82,41 @@ class State:
     lon: float
 
 
+@dataclass(frozen=True)
+class Locality:
+    """Una localidad INEGI con lat/lon EXACTO (no centroide municipal).
+
+    Permite ubicar al usuario en su localidad concreta y acercar el mapa al
+    techo. Comparte la forma de `Municipality` (state_key, mun_key, lat, lon,
+    full_name, centroid_source) para reutilizar el wiring de `search`.
+    """
+
+    inegi_state_key: str
+    state_name: str
+    inegi_mun_key: str  # 3 dígitos
+    mun_name: str
+    loc_key: str  # 4 dígitos
+    loc_name: str
+    lat: float
+    lon: float
+    pop: int
+    centroid_source: str = "locality"
+
+    @property
+    def full_name(self) -> str:
+        """'Coyoacán, Coyoacán, Ciudad de México' (localidad, municipio, estado).
+
+        Omite partes vacías: si el municipio es la propia localidad o falta el
+        nombre, no duplica ni deja ', ,' colgando.
+        """
+        parts = [self.loc_name]
+        if self.mun_name and self.mun_name != self.loc_name:
+            parts.append(self.mun_name)
+        if self.state_name:
+            parts.append(self.state_name)
+        return ", ".join(parts)
+
+
 def _normalize(s: str) -> str:
     """Lowercase + sin acentos para búsqueda case/accent-insensitive."""
     decomposed = unicodedata.normalize("NFD", s)
@@ -107,6 +142,57 @@ def _load() -> list[Municipality]:
                 )
             )
     return rows
+
+
+@lru_cache(maxsize=1)
+def _name_lookup() -> dict[str, tuple[str, str]]:
+    """mun_key(5díg) -> (state_name, mun_name) y state_key+'000' -> (state_name, '').
+
+    Para construir el full_name de las localidades sin re-derivar nombres.
+    """
+    out: dict[str, tuple[str, str]] = {}
+    for m in _load():
+        key = m.inegi_state_key + m.inegi_mun_key  # "09" + "003" = "09003"
+        out[key] = (m.state_name, m.mun_name)
+    return out
+
+
+@lru_cache(maxsize=1)
+def _load_localities() -> list[Locality]:
+    """Carga las ~296k localidades del CSV. Cacheado: una lectura por proceso.
+
+    Si el CSV no existe (despliegue sin el archivo), devuelve lista vacía y la
+    búsqueda cae a solo municipios — sin romper.
+    """
+    if not _LOCALIDADES_CSV.is_file():
+        return []
+    names = _name_lookup()
+    # Fallback de nombre de estado por clave (siempre disponible): cuando el
+    # mun_key de la localidad no está en el CSV de municipios (que solo trae
+    # los ~2148 con centroide), al menos resolvemos el estado.
+    state_names = {s.inegi_key: s.name for s in list_states()}
+    out: list[Locality] = []
+    with open(_LOCALIDADES_CSV, encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            mun5 = r["mun_key"]
+            state_name, mun_name = names.get(mun5, ("", ""))
+            if not state_name:
+                state_name = state_names.get(r["state_key"], "")
+            out.append(
+                Locality(
+                    inegi_state_key=r["state_key"],
+                    state_name=state_name,
+                    inegi_mun_key=mun5[2:],
+                    mun_name=mun_name,
+                    loc_key=r["loc_key"],
+                    loc_name=r["loc_name"],
+                    lat=float(r["lat"]),
+                    lon=float(r["lon"]),
+                    pop=int(r["pop"]),
+                )
+            )
+    return out
 
 
 @lru_cache(maxsize=1)
@@ -155,15 +241,20 @@ def _centroid_priority(m: Municipality) -> int:
     return {"municipal": 0, "state": 1, "state_fallback": 2}.get(m.centroid_source, 3)
 
 
-def search(query: str, limit: int = 10) -> list[Municipality]:
-    """Búsqueda fuzzy por nombre de municipio o estado.
+def search(query: str, limit: int = 10) -> list[Municipality | Locality]:
+    """Búsqueda fuzzy por nombre de estado, municipio o localidad.
 
     Ranking (mayor a menor relevancia):
       1. Alias popular exacto (Cancún → Benito Juárez QR, etc).
-      2. Prefix match en municipio, ordenado por calidad de centroide
-         (municipal > state > state_fallback).
-      3. Substring match en municipio (mismo orden).
-      4. Substring match en estado (sólo state-level rows).
+      2. Prefix match en municipio (municipal > state > state_fallback).
+      3. Prefix match en localidad, por población desc (las grandes primero).
+      4. Substring match en municipio.
+      5. Substring match en localidad, por población desc.
+      6. Substring match en estado (sólo state-level rows).
+
+    Municipios antes que localidades a igual tipo de match: el usuario que
+    escribe "Mérida" suele querer el municipio; las localidades homónimas
+    quedan debajo pero accesibles.
     """
     q = _normalize(query)
     if not q or len(q) < 2:
@@ -202,5 +293,28 @@ def search(query: str, limit: int = 10) -> list[Municipality]:
     substring_hits.sort(key=lambda m: (_centroid_priority(m), m.mun_name))
     state_hits.sort(key=lambda m: m.state_name)
 
-    result = alias_hits + prefix_hits + substring_hits + state_hits
+    # Localidades: solo escaneamos si los municipios no llenaron el limit, o
+    # para enriquecer. Recolectamos prefix/substring por separado y ordenamos
+    # por población (las localidades grandes son las más probables).
+    loc_prefix: list[Locality] = []
+    loc_substring: list[Locality] = []
+    municipal_result = alias_hits + prefix_hits + substring_hits + state_hits
+    if len(municipal_result) < limit:
+        for loc in _load_localities():
+            loc_n = _normalize(loc.loc_name)
+            if loc_n.startswith(q):
+                loc_prefix.append(loc)
+            elif q in loc_n:
+                loc_substring.append(loc)
+        loc_prefix.sort(key=lambda x: (-x.pop, x.loc_name))
+        loc_substring.sort(key=lambda x: (-x.pop, x.loc_name))
+
+    result: list[Municipality | Locality] = [
+        *alias_hits,
+        *prefix_hits,
+        *loc_prefix,
+        *substring_hits,
+        *loc_substring,
+        *state_hits,
+    ]
     return result[:limit]
