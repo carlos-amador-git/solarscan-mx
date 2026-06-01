@@ -13,14 +13,20 @@ Review por sección con `/gemini` (`.context/ux-audit-2026-05-31/`) + peer revie
 - **/evaluacion** scorecards · **/comparar** empty state + a11y · **/mis-calculos** micro-interacciones · **/api** CopyButton.
 - **Backend:** CORS `allow_origin_regex` (anclado `^...$`) para previews Vercel.
 - Tests: pytest 512 (+4 CORS) · vitest 193 · tsc/eslint limpios.
-- **Pendiente #6:** el CORS aplica en prod cuando se **redespliegue el HF Space** (diferido al merge, decisión Gemini+Claude — no impactar prod por preview).
-- **Pendiente #7:** test `missingIds` flakea en dev (no regresión; ver `PLAN-CAVEATS.md`).
 
-## Producción (LIVE)
-- Frontend: https://solarscan-mx.vercel.app — 5/5 rutas 200
-- Backend: https://Marxito-solarscan-mx-api.hf.space — health + docs + estimate verdes
+## Ubicación: estados + municipios + localidades (2026-06-01, DESPLEGADO A PROD)
+- **Geolocalización** ("Usar mi ubicación", hook portado de agrorentable) + **zoom-al-techo** (z19 en puntos precisos).
+- **296,112 localidades INEGI** (datos portados de agrorentable-geosuite) → `data/localidades_inegi_2024.csv` (vía Git LFS en el HF Space) + `scripts/build_localidades_2024.py`. `geo/localities.py` search ahora cubre estados+municipios+localidades.
+- **fix crash:** `validateLatLon` faltaba en `web/lib/validation.ts` → la home crasheaba (lo cachó el CEO en browser; el "tsc OK" del sandbox fue salida corrupta). Ver `[[feedback_verificar_en_browser_no_tsc_sandbox]]`.
+- Commits main: `7b9b909` (localidades) `dcf498b` (fix). HF Space `f76bc1f`. Frontend prod aliased.
+- **Verificado en PROD real (2026-06-01):** `solarscan-mx.vercel.app` buscar "Tepoztlán" → localidades reales → coords 18.986,-99.101, 0 errores. HF `/v1/geo/search` hasLocality=true.
+
+## Producción (LIVE — actualizada 2026-06-01)
+- Frontend: https://solarscan-mx.vercel.app — rediseño map-first + geoloc + localidades. 5/5 rutas 200, 0 errores consola.
+- Backend: https://Marxito-solarscan-mx-api.hf.space (`f76bc1f`) — health + estimate + geo/search con localidades.
 - `pv.monthly_kwh` validado live: CDMX 5 kWp → 12 valores reales (max marzo 805, min sep 488 kWh)
 - API corre **dos motores**: `pvwatts_chain` (instrumented, primario) + `pvgis_server` (comparación). Ver blocker PV abajo.
+- **Único pendiente:** test E2E `missingIds` flakea en dev (no regresión; `PLAN-CAVEATS.md` #7).
 
 ## Últimos sprints en main (orden cronológico)
 1. **Sprint L** (`28741d0`+`a08a4c6`+`1021c7f`+`bc56b35`) — cross-audit Gemini I+J+K, fix P0/P1, `pv.monthly_kwh` real (PVGIS hourly→monthly), deploy Vercel + HF Spaces.
