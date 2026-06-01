@@ -56,19 +56,19 @@ preview estable) a `SOLARSCAN_ALLOWED_ORIGINS` del HF Space + redeploy backend
 (repo separado, clone+sync, build ~6-10 min). Outward-facing → confirmar antes.
 **Importancia:** media — afecta validación del preview, no producción.
 
-## Tech debt — #7 · Test flaky `missingIds`  ⚠ PENDIENTE (no resuelto)
-**Problema:** `sprint-k-golden-paths.spec.ts` M1 flakea (~1/4 en run completo;
-4/4 falla en aislamiento con `--repeat-each`). Funcionalidad **verificada OK en
-browser 3×** — el banner renderiza con su link.
-**Intentos fallidos (2026-05-31):**
-- `waitForLoadState("networkidle")` → EMPEORA: en dev el websocket HMR de Next
-  mantiene la red activa, networkidle nunca se cumple. Revertido.
-- Subir timeout banner 5s→15s → NO arregla (4/4 sigue fallando en aislamiento).
-**Conclusión:** la causa NO es timeout. Hipótesis: compilación lazy de la ruta
-`/comparar` en dev + race con migración localStorage v1→v2 al leer el banner.
-Requiere investigación más profunda (ej. correr E2E contra build de prod
-`next build && next start`, o esperar a un selector de "hidratado" explícito).
-NO es regresión del rediseño. **Fuera de alcance del pass de UI.**
+## Tech debt — #7 · Test flaky `missingIds`  ✅ RESUELTO (2026-06-01, d7e6111)
+**Causa raíz REAL** (al fin diagnosticada midiendo en browser, no adivinando):
+el CTA del banner es `<a href="/mis-calculos">` pero el Button de Base UI le
+pone `role="button"` (no "link"). El test usaba `banner.getByRole("link", …)`
+→ el rol esperado nunca coincidía de forma consistente. **El banner aparece en
+~930-1055ms (medido 5×) → NUNCA fue timing/hidratación.**
+**Fix:** localizar el CTA por `a[href="/mis-calculos"]` + verificar texto.
+Verificado: 6/6 repeticiones aisladas + suite E2E completa 20/20 verde.
+
+**Lección (intentos fallidos previos, 2026-05-31):** adiviné "timing" sin
+medir. `waitForLoadState("networkidle")` lo EMPEORÓ (HMR websocket nunca
+idle); subir timeout 5→15s no arregló nada. La regla: **medir el síntoma real
+en el browser antes de proponer fix.** Ver [[feedback_verificar_en_browser_no_tsc_sandbox]].
 
 ---
 

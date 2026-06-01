@@ -26,7 +26,7 @@ Review por sección con `/gemini` (`.context/ux-audit-2026-05-31/`) + peer revie
 - Backend: https://Marxito-solarscan-mx-api.hf.space (`f76bc1f`) — health + estimate + geo/search con localidades.
 - `pv.monthly_kwh` validado live: CDMX 5 kWp → 12 valores reales (max marzo 805, min sep 488 kWh)
 - API corre **dos motores**: `pvwatts_chain` (instrumented, primario) + `pvgis_server` (comparación). Ver blocker PV abajo.
-- **Único pendiente:** test E2E `missingIds` flakea en dev (no regresión; `PLAN-CAVEATS.md` #7).
+- **Sin pendientes técnicos abiertos.** El test E2E `missingIds` (flaky histórico) quedó RESUELTO 2026-06-01 (`d7e6111`): la causa era `getByRole("link")` sobre un CTA con `role="button"`, no timing. Suite E2E 20/20 verde.
 
 ## Últimos sprints en main (orden cronológico)
 1. **Sprint L** (`28741d0`+`a08a4c6`+`1021c7f`+`bc56b35`) — cross-audit Gemini I+J+K, fix P0/P1, `pv.monthly_kwh` real (PVGIS hourly→monthly), deploy Vercel + HF Spaces.
