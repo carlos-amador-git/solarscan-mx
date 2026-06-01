@@ -24,6 +24,18 @@ const MX_BBOX = {
   lonMax: -86.7,
 } as const;
 
+/** True si (lat, lon) cae dentro de México continental. */
+export function validateLatLon(lat: number, lon: number): boolean {
+  return (
+    Number.isFinite(lat) &&
+    Number.isFinite(lon) &&
+    lat >= MX_BBOX.latMin &&
+    lat <= MX_BBOX.latMax &&
+    lon >= MX_BBOX.lonMin &&
+    lon <= MX_BBOX.lonMax
+  );
+}
+
 /** Polígono dibujado: rango razonable para techos residenciales y comerciales. */
 export function validatePolygonArea(area_m2: number): ValidationIssue | null {
   if (!Number.isFinite(area_m2) || area_m2 <= 0) {
