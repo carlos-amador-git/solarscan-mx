@@ -17,7 +17,7 @@
  * (eliminando duplicación). Por ahora coexisten — la fuente de verdad
  * para el centro del mapa es el de fondo; el form solo refleja coords.
  */
-import { Pencil, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 
@@ -82,6 +82,7 @@ function BackgroundMap() {
     drawingEnabled,
     setAreaRecommendation,
     baseLayer,
+    setPanelSide,
   } = useMapShell();
   return (
     <LocationMap
@@ -91,6 +92,7 @@ function BackgroundMap() {
         setLat(la.toFixed(6));
         setLon(lo.toFixed(6));
       }}
+      onSideChange={setPanelSide}
       registerFlyTo={setFlyTo}
       height="fullbleed"
       baseLayer={baseLayer}
@@ -210,6 +212,30 @@ function MapBaseLayerControl() {
   );
 }
 
+/** Controles del mapa, ubicados al lado opuesto del panel principal. */
+function MapControls() {
+  const { panelSide } = useMapShell();
+  // Panel a la izquierda → controles a la derecha, y viceversa.
+  const side = panelSide === "left" ? "right-3 lg:right-6" : "left-3 lg:left-6";
+  const align = panelSide === "left" ? "items-end" : "items-start";
+  return (
+    <div
+      className={
+        "pointer-events-none fixed top-16 z-20 flex w-[176px] flex-col gap-3 transition-all duration-300 lg:top-20 " +
+        side +
+        " " +
+        align
+      }
+    >
+      <MapBaseLayerControl />
+      <DrawingToggle />
+      <div className="hidden lg:block">
+        <MapAzimuthOverlay />
+      </div>
+    </div>
+  );
+}
+
 export function MapFirstShell() {
   return (
     <MapShellProvider>
@@ -234,17 +260,10 @@ export function MapFirstShell() {
           <CFEReceiptFAB />
         </div>
 
-        {/* Controles flotantes del mapa (redesign 2026-05-31, estilo
-            agrorentable): selector de capas + dibujar + brújula. Fixed para
-            flotar sobre el lienzo en todos los breakpoints, sin participar del
-            grid. Wrapper pointer-events-none; cada control re-habilita. */}
-        <div className="pointer-events-none fixed right-3 top-16 z-20 flex w-[176px] flex-col items-end gap-3 lg:right-6 lg:top-20">
-          <MapBaseLayerControl />
-          <DrawingToggle />
-          <div className="hidden lg:block">
-            <MapAzimuthOverlay />
-          </div>
-        </div>
+        {/* Controles flotantes del mapa (selector capas + dibujar + brújula).
+            Se ubican al lado OPUESTO del panel principal para no solaparse
+            (clon agro: panel y controles nunca se pisan). */}
+        <MapControls />
 
         {/* Capa 1: contenido scroll sobre el mapa.
             Sprint H8: pointer-events-none en TODA la capa para que clicks
@@ -258,31 +277,92 @@ export function MapFirstShell() {
             </div>
           </div>
 
-          {/* Panel único izquierdo flotante (full-canvas a la derecha).
-              Una sola columna ≤440px con el wizard; controles del mapa
-              viven en la capa fixed de arriba. */}
-          <div className="pointer-events-none flex-1 px-4 py-5 lg:px-8 lg:py-8">
-            <div className="pointer-events-auto flex w-full max-w-[440px] flex-col gap-4">
-              <HeroBanner />
-              {/* Sprint I2: progreso visual antes del form. */}
-              <div className="-mt-1 flex">
-                <ProgressPill />
-              </div>
-              <div className="rounded-2xl border border-border/50 bg-background/95 shadow-2xl backdrop-blur-md supports-[backdrop-filter]:bg-background/90">
-                <div className="p-4 lg:p-6">
-                  <EstimatorForm />
-                </div>
-              </div>
-              {/* TrustCard al final, también con glass */}
-              <div className="rounded-2xl border border-emerald-200/60 bg-emerald-50/80 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-emerald-50/65">
-                <TrustCard />
-              </div>
-              {/* Sprint N: Footer con links secundarios en el panel. */}
-              <SiteFooter />
-            </div>
-          </div>
+          {/* Panel principal — clon del sidebar de agrorentable:
+              · Móvil: en flujo normal (scroll), una columna.
+              · Desktop (lg): panel FIXED que se desliza y se reubica al lado
+                OPUESTO de donde clicaste tu techo (panelSide), con toggle. */}
+          <MainPanel />
         </div>
       </main>
     </MapShellProvider>
+  );
+}
+
+/** Contenido del panel (form + trust + footer). Reutilizado en móvil y desktop. */
+function PanelContent() {
+  return (
+    <div className="flex w-full flex-col gap-4">
+      <HeroBanner />
+      <div className="-mt-1 flex">
+        <ProgressPill />
+      </div>
+      <div className="rounded-2xl border border-border/50 bg-background/95 shadow-2xl backdrop-blur-md supports-[backdrop-filter]:bg-background/90">
+        <div className="p-4 lg:p-6">
+          <EstimatorForm />
+        </div>
+      </div>
+      <div className="rounded-2xl border border-emerald-200/60 bg-emerald-50/80 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-emerald-50/65">
+        <TrustCard />
+      </div>
+      <SiteFooter />
+    </div>
+  );
+}
+
+function MainPanel() {
+  const { panelSide, panelOpen, setPanelOpen } = useMapShell();
+  const isRight = panelSide === "right";
+
+  return (
+    <>
+      {/* MÓVIL: flujo normal (sin reposición ni toggle). */}
+      <div className="pointer-events-none flex-1 px-4 py-5 lg:hidden">
+        <div className="pointer-events-auto max-w-[440px]">
+          <PanelContent />
+        </div>
+      </div>
+
+      {/* DESKTOP (lg+): panel fixed deslizable + reubicable. */}
+      {/* Toggle con chevron, anclado al borde del panel (clon agro). */}
+      <button
+        type="button"
+        onClick={() => setPanelOpen(!panelOpen)}
+        title={panelOpen ? "Ocultar panel" : "Mostrar panel"}
+        aria-label={panelOpen ? "Ocultar panel" : "Mostrar panel"}
+        className={
+          "pointer-events-auto fixed top-1/2 z-30 hidden h-14 w-6 -translate-y-1/2 items-center justify-center border border-border/50 bg-background/95 text-muted-foreground shadow-lg backdrop-blur transition-all duration-300 hover:bg-muted lg:flex " +
+          (isRight ? "rounded-l-lg" : "rounded-r-lg")
+        }
+        style={
+          isRight
+            ? { right: panelOpen ? "26rem" : "0px", left: "auto" }
+            : { left: panelOpen ? "26rem" : "0px", right: "auto" }
+        }
+      >
+        {panelOpen
+          ? isRight
+            ? <ChevronRight className="size-4" />
+            : <ChevronLeft className="size-4" />
+          : isRight
+            ? <ChevronLeft className="size-4" />
+            : <ChevronRight className="size-4" />}
+      </button>
+
+      <aside
+        aria-label="Panel de parámetros y resultado"
+        className={
+          "pointer-events-auto fixed bottom-0 top-[57px] z-20 hidden w-[26rem] overflow-y-auto px-4 py-5 transition-transform duration-300 ease-in-out lg:block " +
+          (isRight ? "right-0" : "left-0") +
+          " " +
+          (panelOpen
+            ? "translate-x-0"
+            : isRight
+              ? "translate-x-full"
+              : "-translate-x-full")
+        }
+      >
+        <PanelContent />
+      </aside>
+    </>
   );
 }

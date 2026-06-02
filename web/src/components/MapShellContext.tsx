@@ -49,6 +49,14 @@ type MapShellState = {
   /** Capa base activa del mapa (redesign 2026-05-31). Default satélite. */
   baseLayer: BaseLayerId;
   setBaseLayer: (v: BaseLayerId) => void;
+  /** Lado del panel principal (clon agro 2026-06-01): se reubica al lado
+   *  OPUESTO de donde está el techo en el mapa para no taparlo. Lo calcula
+   *  LocationMap al hacer click/seleccionar (clickPoint.x > ancho/2 → left). */
+  panelSide: "left" | "right";
+  setPanelSide: (v: "left" | "right") => void;
+  /** Panel abierto/colapsado (toggle con chevron, como agro). */
+  panelOpen: boolean;
+  setPanelOpen: (v: boolean) => void;
   /** Paso actual del wizard (Sprint I2). 1=ubicación, 2=sistema, 3=consumo CFE.
    *  EstimatorForm escribe vía useEffect cuando cambian touched flags;
    *  ProgressPill lee para renderizar el chip flotante. */
@@ -100,6 +108,8 @@ export function MapShellProvider({
   const [areaRecommendation, setAreaRecommendation] =
     useState<AreaRecommendation | null>(null);
   const [baseLayer, setBaseLayer] = useState<BaseLayerId>("satellite");
+  const [panelSide, setPanelSide] = useState<"left" | "right">("left");
+  const [panelOpen, setPanelOpen] = useState(true);
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
   const [pendingReceiptExtraction, setPendingReceiptExtraction] =
     useState<unknown | null>(null);
@@ -130,6 +140,10 @@ export function MapShellProvider({
         setAreaRecommendation,
         baseLayer,
         setBaseLayer,
+        panelSide,
+        setPanelSide,
+        panelOpen,
+        setPanelOpen,
         currentStep,
         setCurrentStep,
         pendingReceiptExtraction,

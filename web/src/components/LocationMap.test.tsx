@@ -80,10 +80,11 @@ describe("LocationMap (Sprint G1 · redesign 2026-05-31)", () => {
     expect(scale).toHaveAttribute("data-position", "bottomleft");
   });
 
-  it("MapContainer aplica zoom cap (minZoom=5, maxZoom=19) y maxBounds México", () => {
+  it("MapContainer aplica zoom cap (minZoom=5, maxZoom=21 overzoom) y maxBounds México", () => {
     render(<LocationMap lat={19.62} lon={-99.32} onLocationChange={() => {}} />);
     expect(mapContainerProps.minZoom).toBe(5);
-    expect(mapContainerProps.maxZoom).toBe(19);
+    // maxZoom=21 permite overzoom (escala tiles) para acercarse más al techo.
+    expect(mapContainerProps.maxZoom).toBe(21);
     expect(mapContainerProps.maxBoundsViscosity).toBe(1.0);
     const bounds = mapContainerProps.maxBounds as number[][];
     // SW: 14.5°N, -118.4°W (Chiapas/Pacífico). NE: 32.7°N, -86.7°W.

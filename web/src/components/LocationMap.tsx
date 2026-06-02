@@ -82,14 +82,24 @@ type Props = {
   /** Redesign 2026-05-31: capa base activa (controlada desde el shell).
    *  Default satélite — el usuario necesita ver su techo. */
   baseLayer?: BaseLayerId;
+  /** Clon agro 2026-06-01: al hacer click reportamos a qué lado debe ir el
+   *  panel (opuesto al click) para no tapar el techo. */
+  onSideChange?: (side: "left" | "right") => void;
 };
 
 function ClickHandler({
   onLocationChange,
-}: Pick<Props, "onLocationChange">) {
-  useMapEvents({
+  onSideChange,
+}: Pick<Props, "onLocationChange" | "onSideChange">) {
+  const map = useMapEvents({
     click(e) {
       onLocationChange(e.latlng.lat, e.latlng.lng);
+      // Lógica idéntica a agrorentable (GeoMapPage): si clicas en la mitad
+      // derecha del mapa, el panel va a la izquierda, y viceversa.
+      if (onSideChange) {
+        const pt = map.latLngToContainerPoint(e.latlng);
+        onSideChange(pt.x > map.getSize().x / 2 ? "left" : "right");
+      }
     },
   });
   return null;
@@ -128,6 +138,7 @@ export default function LocationMap({
   registerFlyTo,
   height = 320,
   baseLayer = "satellite",
+  onSideChange,
 }: Props) {
   // Capa base controlada desde el shell (BaseLayerSelector flotante).
   const layer =
@@ -167,7 +178,10 @@ export default function LocationMap({
         />
         <ScaleControl position="bottomleft" imperial={false} />
         <MarkerWithRefresh key={`${lat}-${lon}`} lat={lat} lon={lon} />
-        <ClickHandler onLocationChange={onLocationChange} />
+        <ClickHandler
+          onLocationChange={onLocationChange}
+          onSideChange={onSideChange}
+        />
         <FlyToRegistrar register={registerFlyTo} />
         {drawingEnabled && onPolygonComplete && (
           <DrawLayer
