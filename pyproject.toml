@@ -34,7 +34,11 @@ dependencies = [
 detection = [
     "osmnx>=1.9",
     "rasterio>=1.4",
-    "fiona<1.10",
+    # fiona>=1.10 trae wheels binarios manylinux con GDAL incluido — no
+    # necesita compilar desde source ni libgdal-dev del sistema. El pin viejo
+    # `<1.10` rompía el build limpio (Coolify) contra GDAL nuevo de Debian
+    # Trixie (error CSLAddString const char**). Verificado 2026-06-01.
+    "fiona>=1.10",
 ]
 api = [
     "fastapi>=0.110",

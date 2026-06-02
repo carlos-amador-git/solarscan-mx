@@ -14,6 +14,10 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY src/ ./src/
+# data/ es OBLIGATORIO en runtime: tarifas CFE, mapeo de municipios y las
+# 296k localidades INEGI (geo/search). El código las busca en /app/data. Sin
+# esto, la búsqueda de ubicación y el cálculo económico fallan en producción.
+COPY data/ ./data/
 
 RUN pip install --upgrade pip && pip install '.[api,detection]'
 

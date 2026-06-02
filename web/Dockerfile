@@ -9,6 +9,13 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# NEXT_PUBLIC_* se hornean en build. Coolify los pasa como build args; sin
+# estos ARG el bundle quedaría con los defaults de constants.ts
+# (localhost:8000) y el web no podría hablar con la API en producción.
+ARG NEXT_PUBLIC_API_BASE
+ARG NEXT_PUBLIC_PRIVACY_NOTICE_VERSION
+ENV NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE
+ENV NEXT_PUBLIC_PRIVACY_NOTICE_VERSION=$NEXT_PUBLIC_PRIVACY_NOTICE_VERSION
 RUN npm run build
 
 FROM node:20-alpine AS runner

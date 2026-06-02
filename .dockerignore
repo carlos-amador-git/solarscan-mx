@@ -9,3 +9,6 @@ node_modules
 .git
 .context
 docs
+
+# JSON crudos de localidades (intermedios, el CSV derivado sí entra)
+data/geo-localidades/
