@@ -1,11 +1,17 @@
 # STATUS — solarscan-mx
-**Última actualización:** 2026-05-31 (rediseño UX map-first mergeado) | **Fase:** LIVE en producción end-to-end
+**Última actualización:** 2026-06-01 (UX fixes + panel lateral + Coolify-ready) | **Fase:** LIVE; deploy a Coolify en preparación (Carlos)
 **Audit full vigente:** `.context/AUDIT-FULL-2026-05-23.md` · score **92/100 (GO)** (vs 79/100 del 2026-05-16)
 **Plan vivo:** `.context/PLAN-current.md`
-**Deploy:** `.context/DEPLOY.md`
+**Deploy:** `.context/DEPLOY.md` · **Readiness Coolify:** `.context/DEPLOY-READINESS.md` · **Handoff:** `.context/HANDOFF-deploy.md`
 
 ## Estado en una línea
-Producción estable. Sprints L/M/N + **rediseño UX map-first** (PR #1, squash `516bf6f`) en main. Audit full v2 = 92/100 GO.
+Producción LIVE (Vercel + HF). Sesión 2026-06-01: búsqueda localidades como agro + cancelar dibujo + zoom + panel lateral deslizable + Coolify-ready. main = `abc29bb`.
+
+## Sesión 2026-06-01 (commits en main)
+- `bf97c9d` fix geo: search estados+municipios+296k localidades con scoring de agro (índice precomputado, 14s→<1s) + cancelar dibujo limpia + zoom maxZoom 21.
+- `1ade076` feat: panel lateral deslizable/reubicable (clon de agro GeoMapPage — cambia de lado según dónde clicas el techo + toggle chevron). Verificado en browser.
+- `abc29bb` fix deploy: Coolify-ready (data/ en imagen, fiona>=1.10 wheels, web build args). Verificado con docker build+run. Ver `HANDOFF-deploy.md`.
+- ⚠️ Lo de esta sesión (UX fixes + panel) está en main+local PERO **falta validación del CEO en browser** antes de redesplegar a prod Vercel/HF. Coolify lo tomará de GH directo.
 
 ## Rediseño UX/UI map-first (2026-05-31, PR #1)
 Review por sección con `/gemini` (`.context/ux-audit-2026-05-31/`) + peer review del PR (Gemini detectó y se corrigió un CORS suffix-injection). Caveats #1–#6 cerrados:
