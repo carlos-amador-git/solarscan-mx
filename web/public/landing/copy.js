@@ -123,11 +123,11 @@ window.SX_COPY = {
     showcase: {
       eyebrow: "VI · Producto",
       title: ["No es una calculadora. Es ", { it: "tu informe" }, "."],
-      sub: "Mapa con techos detectados, dashboard ejecutivo y reporte descargable en PDF — listo para que un instalador cotice contra él, o para que un municipio agregue por zona.",
+      sub: "Mapa satelital, generación hora a hora y análisis financiero — el cálculo real para tu coordenada, no un número genérico.",
       shots: [
-        { tag: "Mapa interactivo", num: "01 / 03", title: "Detección por polígono", desc: "Cada techo aparece con su área, azimut y kWp potencial. Click para abrir el panel con datos hora a hora." },
-        { tag: "Dashboard ejecutivo", num: "02 / 03", title: "KPIs y benchmark", desc: "Para cuentas empresariales: comparativa entre plantas, ranking de techos por payback, alertas si la generación real se desvía." },
-        { tag: "Reporte PDF", num: "03 / 03", title: "Para cotizar y firmar", desc: "Documento de 4 páginas con metodología, supuestos, sensibilidades y disclaimer técnico. El instalador lo recibe contigo." },
+        { tag: "Mapa satelital", num: "01 / 03", title: "Ubica tu techo en el mapa", desc: "Imagen satelital de tu coordenada. Ajustas capacidad, inclinación y azimut con la brújula — sin sensores ni visita en sitio." },
+        { tag: "Resultado físico", num: "02 / 03", title: "Generación hora a hora", desc: "kWh anuales y distribución mensual reales, calculados con PVGIS (TMY) + pvlib (NREL) para tu ubicación exacta." },
+        { tag: "Resultado financiero", num: "03 / 03", title: "Inversión y payback", desc: "Rango de inversión turnkey en MXN y simulación de escenarios. Se cruza con tu tarifa CFE para estimar el ahorro real." },
       ],
     },
     casos: {
@@ -330,11 +330,11 @@ window.SX_COPY = {
     showcase: {
       eyebrow: "VI · Product",
       title: ["Not a calculator. ", { it: "Your report" }, "."],
-      sub: "Map with detected roofs, executive dashboard and downloadable PDF — ready for an installer to quote against, or for a municipality to aggregate by zone.",
+      sub: "Satellite map, hour-by-hour generation and financial analysis — the real calculation for your coordinate, not a generic number.",
       shots: [
-        { tag: "Interactive map", num: "01 / 03", title: "Polygon-level detection", desc: "Each roof shows area, azimuth and potential kWp. Click to open the hourly-data panel." },
-        { tag: "Executive dashboard", num: "02 / 03", title: "KPIs and benchmarks", desc: "For enterprise: site-vs-site comparison, payback ranking, alerts when real generation drifts." },
-        { tag: "PDF report", num: "03 / 03", title: "Ready to quote and sign", desc: "Four-page document with methodology, assumptions, sensitivities and disclaimer. The installer gets it with you." },
+        { tag: "Satellite map", num: "01 / 03", title: "Place your roof on the map", desc: "Satellite imagery of your coordinate. Tune capacity, tilt and azimuth with the compass — no sensors, no site visit." },
+        { tag: "Physical result", num: "02 / 03", title: "Hour-by-hour generation", desc: "Real annual kWh and monthly distribution, computed with PVGIS (TMY) + pvlib (NREL) for your exact location." },
+        { tag: "Financial result", num: "03 / 03", title: "Investment and payback", desc: "Turnkey investment range in MXN and scenario simulation. Crossed with your CFE tariff to estimate real savings." },
       ],
     },
     casos: {

@@ -1231,7 +1231,55 @@ function Diff({ t }) {
 }
 function Showcase({ t }) {
   const shots = t.showcase.shots;
-  return /* @__PURE__ */ React.createElement("section", { className: "showcase" }, /* @__PURE__ */ React.createElement("div", { className: "head" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "eyebrow" }, t.showcase.eyebrow), /* @__PURE__ */ React.createElement("h2", { className: "display h2", style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement(RichText, { value: t.showcase.title }))), /* @__PURE__ */ React.createElement("p", null, t.showcase.sub)), /* @__PURE__ */ React.createElement("div", { className: "scroller" }, shots.map((s, i) => /* @__PURE__ */ React.createElement("div", { className: "shot", key: i }, /* @__PURE__ */ React.createElement("div", { className: "frame" }, i === 0 && /* @__PURE__ */ React.createElement(ShotMap, null), i === 1 && /* @__PURE__ */ React.createElement(ShotDashboard, null), i === 2 && /* @__PURE__ */ React.createElement(ShotReport, null)), /* @__PURE__ */ React.createElement("div", { className: "meta" }, /* @__PURE__ */ React.createElement("h4", null, s.title), /* @__PURE__ */ React.createElement("span", { className: "num" }, s.num, " \xB7 ", s.tag)), /* @__PURE__ */ React.createElement("p", null, s.desc)))));
+  const imgs = [
+    "/landing/shots/estimar-map.jpg",
+    "/landing/shots/estimar-result.jpg",
+    "/landing/shots/estimar-financial.jpg"
+  ];
+  const sectionRef = React.useRef(null);
+  const trackRef = React.useRef(null);
+  React.useEffect(() => {
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!section || !track) return;
+    let raf = 0, maxX = 0, enabled = false;
+    function measure() {
+      enabled = window.matchMedia("(min-width: 1024px)").matches;
+      if (!enabled) {
+        section.style.height = "";
+        track.style.transform = "";
+        return;
+      }
+      maxX = Math.max(0, track.scrollWidth - window.innerWidth + 24);
+      section.style.height = window.innerHeight + maxX + "px";
+      update();
+    }
+    function update() {
+      if (!enabled) return;
+      const rect = section.getBoundingClientRect();
+      const total = section.offsetHeight - window.innerHeight;
+      const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
+      track.style.transform = "translate3d(" + -(p * maxX).toFixed(1) + "px,0,0)";
+    }
+    function onScroll() {
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0;
+        update();
+      });
+    }
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure);
+    track.querySelectorAll("img").forEach((im) => {
+      if (!im.complete) im.addEventListener("load", measure, { once: true });
+    });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  return /* @__PURE__ */ React.createElement("section", { className: "showcase", ref: sectionRef }, /* @__PURE__ */ React.createElement("div", { className: "showcase-pin" }, /* @__PURE__ */ React.createElement("div", { className: "head" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "eyebrow" }, t.showcase.eyebrow), /* @__PURE__ */ React.createElement("h2", { className: "display h2", style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement(RichText, { value: t.showcase.title }))), /* @__PURE__ */ React.createElement("p", null, t.showcase.sub)), /* @__PURE__ */ React.createElement("div", { className: "scroller", ref: trackRef }, shots.map((s, i) => /* @__PURE__ */ React.createElement("div", { className: "shot", key: i }, /* @__PURE__ */ React.createElement("div", { className: "frame" }, /* @__PURE__ */ React.createElement("img", { src: imgs[i], alt: s.title, loading: "lazy", decoding: "async" })), /* @__PURE__ */ React.createElement("div", { className: "meta" }, /* @__PURE__ */ React.createElement("h4", null, s.title), /* @__PURE__ */ React.createElement("span", { className: "num" }, s.num, " \xB7 ", s.tag)), /* @__PURE__ */ React.createElement("p", null, s.desc))))));
 }
 function ShotMap() {
   return /* @__PURE__ */ React.createElement("div", { className: "mock-map" }, /* @__PURE__ */ React.createElement("div", { className: "roof", style: { top: "22%", left: "18%", width: "70px", height: "44px", transform: "rotate(-8deg)" } }), /* @__PURE__ */ React.createElement("div", { className: "roof", style: { top: "30%", left: "38%", width: "120px", height: "78px", transform: "rotate(4deg)" } }), /* @__PURE__ */ React.createElement("div", { className: "roof", style: { top: "58%", left: "24%", width: "84px", height: "56px", transform: "rotate(-12deg)" } }), /* @__PURE__ */ React.createElement("div", { className: "roof", style: { top: "62%", left: "52%", width: "98px", height: "62px", transform: "rotate(2deg)" } }), /* @__PURE__ */ React.createElement("div", { className: "roof", style: { top: "16%", left: "60%", width: "70px", height: "48px", transform: "rotate(14deg)" } }), /* @__PURE__ */ React.createElement("div", { className: "label", style: { top: "22%", left: "32%" } }, "62 m\xB2 \xB7 8.4 kWp"), /* @__PURE__ */ React.createElement("div", { className: "label", style: { top: "62%", left: "70%" } }, "148 m\xB2 \xB7 22 kWp"), /* @__PURE__ */ React.createElement("div", { className: "label", style: { bottom: "12%", left: "12%", background: "rgba(242,183,1,0.95)", color: "#14110A" } }, "\u25CF 142 techos \xB7 CDMX-03 \xB7 tarifa 1D detectada"));

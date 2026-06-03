@@ -180,30 +180,82 @@ function Diff({ t }) {
 
 function Showcase({ t }) {
   const shots = t.showcase.shots;
+  // Capturas REALES del /estimar (no mockups).
+  const imgs = [
+    "/landing/shots/estimar-map.jpg",
+    "/landing/shots/estimar-result.jpg",
+    "/landing/shots/estimar-financial.jpg",
+  ];
+  const sectionRef = React.useRef(null);
+  const trackRef = React.useRef(null);
+
+  // Scroll-jack: en desktop, el scroll vertical "fija" la sección y desplaza el
+  // carrusel a la derecha. En móvil/tablet cae a scroll horizontal normal (CSS).
+  React.useEffect(() => {
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!section || !track) return;
+    let raf = 0, maxX = 0, enabled = false;
+
+    function measure() {
+      enabled = window.matchMedia("(min-width: 1024px)").matches;
+      if (!enabled) {
+        section.style.height = "";
+        track.style.transform = "";
+        return;
+      }
+      maxX = Math.max(0, track.scrollWidth - window.innerWidth + 24);
+      section.style.height = window.innerHeight + maxX + "px";
+      update();
+    }
+    function update() {
+      if (!enabled) return;
+      const rect = section.getBoundingClientRect();
+      const total = section.offsetHeight - window.innerHeight;
+      const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
+      track.style.transform = "translate3d(" + -(p * maxX).toFixed(1) + "px,0,0)";
+    }
+    function onScroll() {
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); });
+    }
+
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure);
+    track.querySelectorAll("img").forEach((im) => {
+      if (!im.complete) im.addEventListener("load", measure, { once: true });
+    });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
-    <section className="showcase">
-      <div className="head">
-        <div>
-          <div className="eyebrow">{t.showcase.eyebrow}</div>
-          <h2 className="display h2" style={{ marginTop: 12 }}><RichText value={t.showcase.title} /></h2>
-        </div>
-        <p>{t.showcase.sub}</p>
-      </div>
-      <div className="scroller">
-        {shots.map((s, i) => (
-          <div className="shot" key={i}>
-            <div className="frame">
-              {i === 0 && <ShotMap />}
-              {i === 1 && <ShotDashboard />}
-              {i === 2 && <ShotReport />}
-            </div>
-            <div className="meta">
-              <h4>{s.title}</h4>
-              <span className="num">{s.num} · {s.tag}</span>
-            </div>
-            <p>{s.desc}</p>
+    <section className="showcase" ref={sectionRef}>
+      <div className="showcase-pin">
+        <div className="head">
+          <div>
+            <div className="eyebrow">{t.showcase.eyebrow}</div>
+            <h2 className="display h2" style={{ marginTop: 12 }}><RichText value={t.showcase.title} /></h2>
           </div>
-        ))}
+          <p>{t.showcase.sub}</p>
+        </div>
+        <div className="scroller" ref={trackRef}>
+          {shots.map((s, i) => (
+            <div className="shot" key={i}>
+              <div className="frame">
+                <img src={imgs[i]} alt={s.title} loading="lazy" decoding="async" />
+              </div>
+              <div className="meta">
+                <h4>{s.title}</h4>
+                <span className="num">{s.num} · {s.tag}</span>
+              </div>
+              <p>{s.desc}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
