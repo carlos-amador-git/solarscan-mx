@@ -62,7 +62,6 @@ function Hero({ t }) {
             preload={i === 0 ? "auto" : "none"}
           ></video>
         ))}
-        <div className="video-stub">{`video · ${active + 1}/3`}</div>
       </div>
       <div className="scanline"></div>
       <div className="sweep-line"></div>

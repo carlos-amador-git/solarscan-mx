@@ -180,29 +180,15 @@
   background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.92) 100%);
   z-index: 2;
 }
+/* El placeholder ES el poster (frame 0 de hero-1): preboot -> placeholder ->
+   video son la misma imagen, así el crossfade del primer clip es imperceptible
+   (el still "cobra vida"). Sin gradiente abstracto ni overlays. */
 .sx-landing .hero .video .placeholder {
   position: absolute; inset: 0;
-  background:
-    radial-gradient(ellipse 80% 60% at 60% 40%, rgba(242,183,1,0.35), transparent 60%),
-    radial-gradient(ellipse 90% 70% at 20% 90%, rgba(201,90,58,0.25), transparent 65%),
-    linear-gradient(135deg, #1a1408 0%, #2a1f0e 40%, #0a0805 100%);
-  filter: saturate(1.1);
+  background: #14110A url("/landing/videos/hero-1-poster.jpg") center / cover no-repeat;
 }
-.sx-landing .hero .video .placeholder::before {
-  content: "";
-  position: absolute; inset: 0;
-  background-image:
-    repeating-linear-gradient(60deg, transparent 0 36px, rgba(255,255,255,0.04) 36px 37px),
-    repeating-linear-gradient(-60deg, transparent 0 36px, rgba(255,255,255,0.04) 36px 37px),
-    repeating-linear-gradient(0deg, transparent 0 36px, rgba(255,255,255,0.04) 36px 37px);
-  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
-}
-.sx-landing .hero .video .placeholder::after {
-  content: "";
-  position: absolute; inset: 0;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.12 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  opacity: 0.6;
-}
+.sx-landing .hero .video .placeholder::before,
+.sx-landing .hero .video .placeholder::after { content: none; }
 .sx-landing .hero .hud {
   position: absolute; z-index: 3;
   font-family: var(--mono); font-size: 11px;
