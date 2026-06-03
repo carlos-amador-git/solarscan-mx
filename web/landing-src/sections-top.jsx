@@ -27,65 +27,42 @@ function Nav({ t, lang, setLang, onOpenLead }) {
 
 function Hero({ t }) {
   const sources = ["/landing/videos/hero-1.mp4", "/landing/videos/hero-2.mp4", "/landing/videos/hero-3.mp4"];
-  const [urls, setUrls] = React.useState([]);
   const [active, setActive] = React.useState(0);
   const refs = React.useRef([]);
 
-  // The preview server returns 200 without range/content-length, which makes
-  // <video src> fail (err 4). Fetch each clip as a Blob and play via object URL.
+  // Streaming nativo: Vercel sirve los mp4 con range requests y los clips tienen
+  // faststart (moov al inicio), así que <video src> arranca sin descargar todo el
+  // archivo. Solo el primer clip se precarga (preload auto + poster para pintado
+  // instantáneo); los demás cargan al activarse.
   React.useEffect(() => {
-    let revoked = false;
-    const made = [];
-    Promise.all(
-      sources.map((s) =>
-        fetch(s)
-          .then((r) => r.blob())
-          .then((b) => {
-            const u = URL.createObjectURL(b.type ? b : new Blob([b], { type: "video/mp4" }));
-            made.push(u);
-            return u;
-          })
-          .catch(() => null)
-      )
-    ).then((list) => { if (!revoked) setUrls(list); });
-    return () => { revoked = true; made.forEach((u) => URL.revokeObjectURL(u)); };
+    const id = setInterval(() => setActive((a) => (a + 1) % sources.length), 9000);
+    return () => clearInterval(id);
   }, []);
 
   React.useEffect(() => {
-    if (!urls.length) return;
-    const id = setInterval(() => setActive((a) => (a + 1) % sources.length), 9000);
-    return () => clearInterval(id);
-  }, [urls]);
-
-  React.useEffect(() => {
-    refs.current.forEach((v, i) => {
-      if (!v) return;
-      if (i === active) { try { v.currentTime = 0; v.play().catch(() => {}); } catch (e) {} }
-    });
-  }, [active, urls]);
-
-  const ready = urls.length === sources.length && urls.some(Boolean);
+    const v = refs.current[active];
+    if (v) { try { v.currentTime = 0; v.play().catch(() => {}); } catch (e) {} }
+  }, [active]);
 
   return (
     <header className="hero" id="top">
       <div className="video">
         <div className="placeholder"></div>
-        {ready && sources.map((s, i) => (
-          urls[i] ? (
-            <video
-              key={i}
-              ref={(el) => (refs.current[i] = el)}
-              className={i === active ? "is-active" : ""}
-              src={urls[i]}
-              muted
-              loop
-              playsInline
-              autoPlay={i === 0}
-              preload="auto"
-            ></video>
-          ) : null
+        {sources.map((s, i) => (
+          <video
+            key={i}
+            ref={(el) => (refs.current[i] = el)}
+            className={i === active ? "is-active" : ""}
+            src={s}
+            poster={i === 0 ? "/landing/videos/hero-1-poster.jpg" : undefined}
+            muted
+            loop
+            playsInline
+            autoPlay={i === 0}
+            preload={i === 0 ? "auto" : "none"}
+          ></video>
         ))}
-        <div className="video-stub">{ready ? `video · ${active + 1}/3` : "cargando video…"}</div>
+        <div className="video-stub">{`video · ${active + 1}/3`}</div>
       </div>
       <div className="scanline"></div>
       <div className="sweep-line"></div>

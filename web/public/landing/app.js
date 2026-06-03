@@ -1134,61 +1134,38 @@ function Nav({ t, lang, setLang, onOpenLead }) {
 }
 function Hero({ t }) {
   const sources = ["/landing/videos/hero-1.mp4", "/landing/videos/hero-2.mp4", "/landing/videos/hero-3.mp4"];
-  const [urls, setUrls] = React.useState([]);
   const [active, setActive] = React.useState(0);
   const refs = React.useRef([]);
   React.useEffect(() => {
-    let revoked = false;
-    const made = [];
-    Promise.all(
-      sources.map(
-        (s) => fetch(s).then((r) => r.blob()).then((b) => {
-          const u = URL.createObjectURL(b.type ? b : new Blob([b], { type: "video/mp4" }));
-          made.push(u);
-          return u;
-        }).catch(() => null)
-      )
-    ).then((list) => {
-      if (!revoked) setUrls(list);
-    });
-    return () => {
-      revoked = true;
-      made.forEach((u) => URL.revokeObjectURL(u));
-    };
-  }, []);
-  React.useEffect(() => {
-    if (!urls.length) return;
     const id = setInterval(() => setActive((a) => (a + 1) % sources.length), 9e3);
     return () => clearInterval(id);
-  }, [urls]);
+  }, []);
   React.useEffect(() => {
-    refs.current.forEach((v, i) => {
-      if (!v) return;
-      if (i === active) {
-        try {
-          v.currentTime = 0;
-          v.play().catch(() => {
-          });
-        } catch (e) {
-        }
+    const v = refs.current[active];
+    if (v) {
+      try {
+        v.currentTime = 0;
+        v.play().catch(() => {
+        });
+      } catch (e) {
       }
-    });
-  }, [active, urls]);
-  const ready = urls.length === sources.length && urls.some(Boolean);
-  return /* @__PURE__ */ React.createElement("header", { className: "hero", id: "top" }, /* @__PURE__ */ React.createElement("div", { className: "video" }, /* @__PURE__ */ React.createElement("div", { className: "placeholder" }), ready && sources.map((s, i) => urls[i] ? /* @__PURE__ */ React.createElement(
+    }
+  }, [active]);
+  return /* @__PURE__ */ React.createElement("header", { className: "hero", id: "top" }, /* @__PURE__ */ React.createElement("div", { className: "video" }, /* @__PURE__ */ React.createElement("div", { className: "placeholder" }), sources.map((s, i) => /* @__PURE__ */ React.createElement(
     "video",
     {
       key: i,
       ref: (el) => refs.current[i] = el,
       className: i === active ? "is-active" : "",
-      src: urls[i],
+      src: s,
+      poster: i === 0 ? "/landing/videos/hero-1-poster.jpg" : void 0,
       muted: true,
       loop: true,
       playsInline: true,
       autoPlay: i === 0,
-      preload: "auto"
+      preload: i === 0 ? "auto" : "none"
     }
-  ) : null), /* @__PURE__ */ React.createElement("div", { className: "video-stub" }, ready ? `video \xB7 ${active + 1}/3` : "cargando video\u2026")), /* @__PURE__ */ React.createElement("div", { className: "scanline" }), /* @__PURE__ */ React.createElement("div", { className: "sweep-line" }), /* @__PURE__ */ React.createElement("div", { className: "hud hud-tl" }, t.hero.hud_tl), /* @__PURE__ */ React.createElement("div", { className: "hud hud-tr" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "dot" }), t.hero.hud_tr[0]), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 4 } }, t.hero.hud_tr[1])), /* @__PURE__ */ React.createElement("div", { className: "hud hud-bl" }, /* @__PURE__ */ React.createElement("span", { className: "dot" }), t.hero.hud_bl), /* @__PURE__ */ React.createElement("div", { className: "hud hud-br" }, t.hero.hud_br), /* @__PURE__ */ React.createElement("div", { className: "hero-content" }, /* @__PURE__ */ React.createElement("div", { className: "wrap" }, /* @__PURE__ */ React.createElement("div", { className: "eyebrow reveal", style: { color: "rgba(255,255,255,0.65)" } }, t.hero.tag), /* @__PURE__ */ React.createElement("h1", { className: "display h1 reveal", "data-delay": "1", style: { marginTop: 18 } }, /* @__PURE__ */ React.createElement(RichText, { value: t.hero.title })), /* @__PURE__ */ React.createElement("p", { className: "lede reveal", "data-delay": "2" }, /* @__PURE__ */ React.createElement(RichText, { value: t.hero.lede })), /* @__PURE__ */ React.createElement("div", { className: "actions reveal", "data-delay": "3" }, /* @__PURE__ */ React.createElement("a", { href: "/estimar", className: "btn btn-primary" }, t.hero.cta_primary, " ", /* @__PURE__ */ React.createElement(Icon.arrow, null)), /* @__PURE__ */ React.createElement("a", { href: "#escaner", className: "btn btn-ghost" }, t.hero.cta_ghost)))));
+  )), /* @__PURE__ */ React.createElement("div", { className: "video-stub" }, `video \xB7 ${active + 1}/3`)), /* @__PURE__ */ React.createElement("div", { className: "scanline" }), /* @__PURE__ */ React.createElement("div", { className: "sweep-line" }), /* @__PURE__ */ React.createElement("div", { className: "hud hud-tl" }, t.hero.hud_tl), /* @__PURE__ */ React.createElement("div", { className: "hud hud-tr" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "dot" }), t.hero.hud_tr[0]), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 4 } }, t.hero.hud_tr[1])), /* @__PURE__ */ React.createElement("div", { className: "hud hud-bl" }, /* @__PURE__ */ React.createElement("span", { className: "dot" }), t.hero.hud_bl), /* @__PURE__ */ React.createElement("div", { className: "hud hud-br" }, t.hero.hud_br), /* @__PURE__ */ React.createElement("div", { className: "hero-content" }, /* @__PURE__ */ React.createElement("div", { className: "wrap" }, /* @__PURE__ */ React.createElement("div", { className: "eyebrow reveal", style: { color: "rgba(255,255,255,0.65)" } }, t.hero.tag), /* @__PURE__ */ React.createElement("h1", { className: "display h1 reveal", "data-delay": "1", style: { marginTop: 18 } }, /* @__PURE__ */ React.createElement(RichText, { value: t.hero.title })), /* @__PURE__ */ React.createElement("p", { className: "lede reveal", "data-delay": "2" }, /* @__PURE__ */ React.createElement(RichText, { value: t.hero.lede })), /* @__PURE__ */ React.createElement("div", { className: "actions reveal", "data-delay": "3" }, /* @__PURE__ */ React.createElement("a", { href: "/estimar", className: "btn btn-primary" }, t.hero.cta_primary, " ", /* @__PURE__ */ React.createElement(Icon.arrow, null)), /* @__PURE__ */ React.createElement("a", { href: "#escaner", className: "btn btn-ghost" }, t.hero.cta_ghost)))));
 }
 function Marquee({ items }) {
   const all = [...items, ...items];
