@@ -180,9 +180,9 @@ function StepDiagram({ idx }) {
         <circle cx="230" cy="90" r="3" fill="#F2B701" />
         <circle cx="220" cy="140" r="3" fill="#F2B701" />
         <circle cx="70" cy="135" r="3" fill="#F2B701" />
-        <text x="240" y="65" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.65)">azim 184°</text>
-        <text x="240" y="80" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.65)">tilt 8°</text>
-        <text x="240" y="95" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.65)">62 m²</text>
+        <text x="240" y="65" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.65)">azimut</text>
+        <text x="240" y="80" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.65)">inclinación</text>
+        <text x="240" y="95" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.65)">área útil</text>
       </svg>
     );
   }
@@ -191,7 +191,7 @@ function StepDiagram({ idx }) {
     return (
       <svg viewBox="0 0 300 180" style={{ width: "100%", height: "100%", display: "block" }}>
         {Array.from({ length: 48 }).map((_, i) => {
-          const h = 20 + Math.abs(Math.sin((i / 48) * Math.PI * 4)) * 110 + Math.random() * 0;
+          const h = 20 + Math.abs(Math.sin((i / 48) * Math.PI * 4)) * 110;
           return <rect key={i} x={10 + i * 6} y={170 - h} width="3.5" height={h} fill={i % 2 ? "#F2B701" : "#E89512"} opacity={0.5 + (i % 7) * 0.05} />;
         })}
         <line x1="10" y1="170" x2="300" y2="170" stroke="rgba(255,255,255,0.2)" />
@@ -208,7 +208,7 @@ function StepDiagram({ idx }) {
           <rect key={i} x={20 + i * 22} y={170 - v / 2.4} width="14" height={v / 2.4} fill="#F2B701" opacity={0.85} />
         ))}
         <line x1="20" y1="170" x2="284" y2="170" stroke="rgba(255,255,255,0.2)" />
-        <text x="20" y="20" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.65)">kWh / mes · pvlib output</text>
+        <text x="20" y="20" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.65)">generación mensual · kWh</text>
         <text x="248" y="170" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.55)" textAnchor="end">Dic</text>
         <text x="20" y="170" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.55)">Ene</text>
       </svg>
@@ -221,9 +221,8 @@ function StepDiagram({ idx }) {
       <path d="M20 145 Q 100 130 160 100 T 280 30" fill="none" stroke="#F2B701" strokeWidth="2" />
       <circle cx="160" cy="100" r="5" fill="#F2B701" />
       <line x1="160" y1="100" x2="160" y2="170" stroke="#F2B701" strokeDasharray="2 3" opacity="0.5" />
-      <text x="160" y="160" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="#FFE074" textAnchor="middle">payback · mes 23</text>
-      <text x="20" y="20" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.65)">MXN acumulado · tarifa CFE 1D</text>
-      <text x="280" y="40" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="#FFE074" textAnchor="end">+$184k @ 10yr</text>
+      <text x="160" y="160" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="#FFE074" textAnchor="middle">payback</text>
+      <text x="20" y="20" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="rgba(255,255,255,0.65)">ahorro acumulado · MXN</text>
     </svg>
   );
 }
