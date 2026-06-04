@@ -1,5 +1,5 @@
 # HANDOFF — Deploy (Coolify + Vercel/HF)
-**Área:** infraestructura / deploy | **Última actualización:** 2026-06-01
+**Área:** infraestructura / deploy | **Última actualización:** 2026-06-04 (ver Addendum al final)
 
 ## Estado: LISTO para Coolify (build limpio verificado)
 Guía completa para Carlos: **`.context/DEPLOY-READINESS.md`** (patrón de renta-saas).
@@ -32,3 +32,45 @@ Guía completa para Carlos: **`.context/DEPLOY-READINESS.md`** (patrón de renta
 ## Pendiente / no bloqueante
 - Endpoint `/detect` (osmnx) depende de Overpass externo; si Coolify bloquea outbound, `/detect` falla pero `/estimate` y `/geo` siguen.
 - `@app.on_event("startup")` usa API deprecada de FastAPI (warning, no rompe); migrar a lifespan cuando se toque.
+
+---
+
+## Addendum 2026-06-04 — Coolify local (InterServer): config de las 2 variables
+
+Verificado de nuevo en el runtime de Coolify (`node server.js` standalone): landing en `/`,
+estimador en `/estimar`, todos los assets 200. La landing NO depende del backend (carga
+completa aunque el API esté caído). El `/estimar` funcional depende SOLO de estas 2 vars.
+
+### ⚠️ Error frecuente detectado: cruzar las variables
+Cada variable vive en un servicio y su valor apunta al **otro**. Es el cruce más fácil de
+equivocar (ya pasó: se agregó `SOLARSCAN_ALLOWED_ORIGINS` al servicio WEB por error — ahí
+es variable muerta, Next.js no la lee; solo la lee el API en `api/main.py:108`).
+
+| Variable | Va en el servicio | Su valor = dominio del | Tipo |
+|---|---|---|---|
+| `NEXT_PUBLIC_API_BASE` | **WEB** | **API** | **BUILD arg** (se hornea) |
+| `SOLARSCAN_ALLOWED_ORIGINS` | **API** | **WEB** | runtime env |
+
+### Pasos exactos
+**Servicio WEB:**
+1. Env var `NEXT_PUBLIC_API_BASE` = URL pública del API, **sin `/` final**.
+2. ✅ Marcar casilla **Build Variable / Build Time** (si no, queda el default
+   `http://127.0.0.1:8000` de `web/src/lib/constants.ts:21` y el navegador le pega a su
+   propia laptop).
+3. **Redeploy CON rebuild** (no restart) — es build arg, hay que reconstruir la imagen.
+4. (La `SOLARSCAN_ALLOWED_ORIGINS` que se agregó aquí por error: borrar o ignorar, es inocua.)
+
+**Servicio API:**
+1. Env var `SOLARSCAN_ALLOWED_ORIGINS` = origen público del WEB (esquema+host, **sin `/`
+   final, sin path**). Múltiples = separados por coma.
+2. Restart basta (no necesita rebuild).
+
+### Caveat "local InterServer"
+`/estimar` hace fetch **client-side** → el navegador del experto debe poder resolver la URL
+del API. El API DEBE tener dominio público propio en Coolify; si solo es accesible por la
+red interna de Docker, el navegador no lo alcanza y el estimador falla aunque CORS esté bien.
+
+### Diagnóstico rápido (DevTools → Network en `/estimar`)
+- Request va a `127.0.0.1:8000` → build arg no horneado (casilla build-time o faltó rebuild).
+- Request va al dominio correcto pero error CORS en consola → mismatch de
+  `SOLARSCAN_ALLOWED_ORIGINS` (revisar `http`/`https`, `www`/no-`www`, `/` final).
