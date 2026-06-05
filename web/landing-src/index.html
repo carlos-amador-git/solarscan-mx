@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Solarscan MX · Tu techo ya factura</title>
+<meta name="description" content="Estimador de potencial solar para techos en México. pvlib (NREL) + PVGIS TMY + tarifa CFE. kWh, MXN y payback por coordenada o municipio." />
+<link rel="icon" href="/favicon.ico" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="/landing/styles.css" />
+
+<!-- Arranque instantáneo del hero: el navegador baja el poster (visible al
+     instante) en paralelo con el JS, antes de que React monte el <video>. -->
+<link rel="preload" as="image" href="/landing/videos/hero-1-poster.jpg" />
+
+<!-- React + landing DEFERIDOS: el HTML (incluido el poster pre-boot del body)
+     pinta primero; estos scripts corren en orden tras el parse, no lo bloquean.
+     Orden obligatorio: react -> react-dom -> copy.js (datos) -> app.js. -->
+<script defer src="/landing/vendor/react.production.min.js"></script>
+<script defer src="/landing/vendor/react-dom.production.min.js"></script>
+<script defer src="/landing/copy.js"></script>
+<script defer src="/landing/app.js"></script>
+</head>
+<body>
+<div id="root">
+  <!-- Poster a pantalla completa mientras React monta. Coincide con el frame 0
+       de hero-1, así la transición a movimiento es imperceptible. React reemplaza
+       este contenido al renderizar (createRoot limpia #root). -->
+  <div aria-hidden="true" style="position:fixed;inset:0;background:#14110A url('/landing/videos/hero-1-poster.jpg') center/cover no-repeat"></div>
+</div>
+</body>
+</html>
